@@ -1,0 +1,52 @@
+Field,Type,en-US
+ProductName,Text,Kairos-Pomodoro
+Description,Text,"Kairos-Pomodoro is a beautifully crafted desktop application that helps you stay focused and productive using the proven Pomodoro Technique — work in focused 25-minute sessions, take short breaks, and repeat.
+
+Focus timer with Work, Short Break, and Long Break phases
+Task management with Pomodoro estimates and progress tracking
+Custom color-coded categories and intentions
+Daily and weekly analytics with category breakdowns
+Weekly calendar view of completed sessions
+System tray and global hotkey support (Ctrl+Alt+S)
+Desktop notifications and sound alerts
+Light, Dark, and System theme modes
+All data stored locally with SQLite — fully offline"
+ProductFeatures1,Text,Pomodoro focus timer with Work, Short Break, and Long Break phases
+ProductFeatures2,Text,Fully customizable timer durations to match your workflow
+ProductFeatures3,Text,Task management with Pomodoro estimates and progress tracking
+ProductFeatures4,Text,Custom color-coded categories and session intentions
+ProductFeatures5,Text,Daily and weekly productivity analytics with charts
+ProductFeatures6,Text,Weekly calendar timeline of completed focus sessions
+ProductFeatures7,Text,System tray integration and global keyboard shortcuts
+ProductFeatures8,Text,Desktop notifications and sound alerts
+ProductFeatures9,Text,100% offline — all data stored locally with SQLite
+ProductFeatures10,Text,No accounts, no cloud sync, no telemetry or tracking
+ProductFeatures11,Text,Light, Dark, and System theme modes
+ProductFeatures12,Text,Built with Tauri 2 and Rust — lightweight and secure
+ShortDescription,Text,A beautiful, local-first focus timer and productivity tracker. No accounts. No cloud. Your data stays on your device.
+SearchTerms1,Text,pomodoro
+SearchTerms2,Text,focus timer
+SearchTerms3,Text,productivity
+SearchTerms4,Text,time management
+SearchTerms5,Text,task manager
+SearchTerms6,Text,study timer
+SearchTerms7,Text,offline
+Applicable license terms,Text,"MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the Software), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+Copyright,Text,© 2026 Kairos-Pomodoro. MIT License.
+DevelopedBy,Text,Kairos-Pomodoro
+RequirementsMinimum1,Text,Windows 10 version 1903 or later
+RequirementsMinimum2,Text,x64 or ARM64 processor
+StoreLogos1,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,icon.png
+StoreLogos2,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,
+Screenshots1,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,
+Screenshots2,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,
+Screenshots3,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,
+Screenshots4,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,
+HeroArts,Text,
+Trailers,Text,
