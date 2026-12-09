@@ -60,7 +60,7 @@ export function CategoryBreakdown({ breakdowns }: CategoryBreakdownProps) {
                   style={{ 
                     maskImage: 'linear-gradient(to right, transparent, white, transparent)',
                     maskSize: '200% 100%',
-                    animation: 'shimmer 800ms infinite linear'
+                    animation: 'shimmer 2s infinite linear'
                   }}
                 />
               </div>

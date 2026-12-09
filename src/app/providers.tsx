@@ -8,7 +8,6 @@ import { useHotkeys } from "@/features/system/use-hotkeys";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { UpdateProvider } from "@/components/providers/update-provider";
 import { useNotificationStore } from "@/features/notifications/use-notification-store";
-import { LazyMotion, domAnimation } from "framer-motion";
 
 interface ProvidersProps {
   children: ReactNode;
@@ -90,11 +89,9 @@ export function Providers({ children }: ProvidersProps) {
 
   return (
     <ThemeProvider>
-      <LazyMotion features={domAnimation} strict>
-        <UpdateProvider>
-          {children}
-        </UpdateProvider>
-      </LazyMotion>
+      <UpdateProvider>
+        {children}
+      </UpdateProvider>
     </ThemeProvider>
   );
 }

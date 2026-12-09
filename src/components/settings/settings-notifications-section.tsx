@@ -67,7 +67,7 @@ export function SettingsNotifications({
           <div className="flex items-center gap-3">
             <Bell className="size-4 md:w-5 md:h-5 text-sahara-primary shrink-0" />
             <div>
-              <h4 className="font-semibold text-sahara-text-secondary text-sm">
+              <h4 className="font-bold text-sahara-text-secondary text-sm">
                 System Notifications
               </h4>
               <p className="text-[10px] md:text-[11px] text-sahara-text-muted mt-0.5">
