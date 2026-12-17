@@ -52,6 +52,19 @@ export function SettingsBackupSection() {
     }
   };
 
+  // Default action in the restore confirmation: put a fresh backup on disk
+  // before anything is replaced. A cancelled export stays on the panel so the
+  // user can choose again.
+  const handleExportThenRestore = async () => {
+    const res = await exportBackup();
+    if (res.error === "Cancelled") return;
+    if (!res.ok) {
+      setRestoreStatus({ kind: "error", label: res.error ?? "Backup failed." });
+      return;
+    }
+    await handleRestoreConfirmed();
+  };
+
   const handleRestoreConfirmed = async () => {
     setConfirming(false);
     if (!isTauri()) return;
@@ -157,32 +170,46 @@ export function SettingsBackupSection() {
           </div>
 
           {confirming && (
-            <div className="flex items-center gap-3 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
-              <AlertTriangle className="size-4 text-amber-600 shrink-0" />
-              <p className="text-xs text-sahara-text-secondary flex-1">
-                This will <strong>replace all current data</strong>. A snapshot
-                of your current data is saved automatically first, so you can
-                come back to it. Continue?
-              </p>
-              <div className="flex gap-2 shrink-0">
-                <Button
-                  variant="ghost"
-                  intent="default"
-                  size="xs"
-                  onClick={() => setConfirming(false)}
-                  className="text-[10px]"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant="solid"
-                  intent="red"
-                  size="xs"
-                  onClick={handleRestoreConfirmed}
-                  className="text-[10px]"
-                >
-                  Restore
-                </Button>
+            <div className="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
+              <AlertTriangle className="size-4 text-amber-600 shrink-0 mt-0.5" />
+              <div className="flex-1 space-y-2">
+                <p className="text-xs text-sahara-text-secondary leading-relaxed">
+                  Restoring <strong>replaces all current data</strong> — tasks,
+                  sessions, categories, presets, settings, time blocks, journal
+                  entries, and badges. A snapshot of what you have now is saved
+                  first as a kairos-pre-restore-*.json file in the app data
+                  folder, and its location is shown when the restore finishes.
+                </p>
+                <div className="flex gap-2 flex-wrap">
+                  <Button
+                    variant="ghost"
+                    intent="default"
+                    size="xs"
+                    onClick={() => setConfirming(false)}
+                    className="text-[10px]"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="outline"
+                    intent="sahara"
+                    size="xs"
+                    autoFocus
+                    onClick={handleExportThenRestore}
+                    className="text-[10px]"
+                  >
+                    Export first, then restore
+                  </Button>
+                  <Button
+                    variant="solid"
+                    intent="red"
+                    size="xs"
+                    onClick={handleRestoreConfirmed}
+                    className="text-[10px]"
+                  >
+                    Restore without export
+                  </Button>
+                </div>
               </div>
             </div>
           )}

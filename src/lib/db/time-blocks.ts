@@ -1,4 +1,4 @@
-import type Database from "@tauri-apps/plugin-sql";
+import type { DbDriver } from "./driver";
 import { getDb } from "./schema";
 import type { TimeBlock, TimeBlockWithMeta } from "./types";
 
@@ -26,7 +26,7 @@ export function validateRange(start: string, end: string): void {
 
 export async function addTimeBlock(
   input: TimeBlockInput,
-  database?: Database,
+  database?: DbDriver,
 ): Promise<number> {
   validateRange(input.start_time, input.end_time);
   const connection = database ?? (await getDb());
@@ -49,7 +49,7 @@ export async function addTimeBlock(
 export async function updateTimeBlock(
   id: number,
   input: Partial<TimeBlockInput>,
-  database?: Database,
+  database?: DbDriver,
 ): Promise<void> {
   const connection = database ?? (await getDb());
 

@@ -1,45 +1,35 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const { execute, load } = vi.hoisted(() => {
-  const execute = vi
-    .fn()
-    .mockResolvedValue({ lastInsertId: 1, rowsAffected: 0 });
-  // Version 0 so initDb runs every migration, not just the base DDL: four of
-  // the tables (presets, time_blocks, journal_entries, badge_awards) are only
-  // created by migrations and would be invisible at the latest version.
-  const select = vi.fn().mockResolvedValue([{ value: 0 }]);
-  const database = { execute, select };
-  const load = vi.fn().mockResolvedValue(database);
-  return { execute, load };
-});
-
-vi.mock("@tauri-apps/plugin-sql", () => ({
-  default: { load },
-}));
-
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { WIPED_TABLES } from "@/lib/data-wipe";
-import { initDb } from "@/lib/db/schema";
+import { getDb } from "@/lib/db";
+import { installRealDb } from "@/test/helpers/real-db";
 
-/** Tables initDb actually issues CREATE TABLE for, read from the recorded SQL. */
-async function tablesCreatedBySchema(): Promise<string[]> {
-  execute.mockClear();
-  await initDb();
-  const names = execute.mock.calls
-    .map(
-      ([sql]) => String(sql).match(/CREATE TABLE IF NOT EXISTS\s+(\w+)/i)?.[1],
-    )
-    .filter((name): name is string => Boolean(name));
-  return [...new Set(names)].sort();
+/** Tables the real schema creates, observed rather than parsed out of SQL. */
+async function createdTables(): Promise<string[]> {
+  const db = await getDb();
+  const rows = await db.select<{ name: string }[]>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+  );
+  return rows.map((row) => row.name);
 }
 
-beforeEach(() => {
-  execute.mockClear();
-  execute.mockResolvedValue({ lastInsertId: 1, rowsAffected: 0 });
-});
-
 describe("Clear All Data", () => {
-  it("wipes every table the schema creates", async () => {
-    expect([...WIPED_TABLES].sort()).toEqual(await tablesCreatedBySchema());
+  let teardown: () => void;
+
+  beforeEach(async () => {
+    teardown = await installRealDb();
+  });
+
+  afterEach(() => {
+    teardown();
+  });
+
+  it("wipes every table the real schema creates", async () => {
+    const tables = await createdTables();
+    expect(tables.length).toBeGreaterThan(0);
+    // _schema_meta is wiped too, so the two sets must match exactly: wiping less
+    // would leave data behind, wiping more would delete something the schema
+    // does not own.
+    expect(new Set([...WIPED_TABLES])).toEqual(new Set(tables));
   });
 
   it("has no duplicates", () => {

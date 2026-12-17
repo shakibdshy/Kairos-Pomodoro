@@ -1,97 +1,74 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const { execute, select } = vi.hoisted(() => ({
-  execute: vi.fn().mockResolvedValue({ lastInsertId: 1 }),
-  select: vi.fn().mockResolvedValue([]),
-}));
-
-vi.mock("@/lib/db/schema", () => ({
-  getDb: vi.fn().mockResolvedValue({ execute, select }),
-}));
-
-import type { JournalEntry } from "@/lib/db";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   addJournalEntry,
   deleteJournalEntry,
   getJournalEntries,
   updateJournalEntry,
-} from "@/lib/db/journal";
+} from "@/lib/db";
+import { installRealDb } from "@/test/helpers/real-db";
 
-beforeEach(() => {
-  vi.clearAllMocks();
-});
+describe("journal repository against real SQLite", () => {
+  let teardown: () => void;
 
-describe("journal repository", () => {
-  it("addJournalEntry inserts with today's date by default", async () => {
-    execute.mockResolvedValueOnce({ lastInsertId: 42 });
+  beforeEach(async () => {
+    teardown = await installRealDb();
+  });
+
+  afterEach(() => {
+    teardown();
+  });
+
+  it("adds an entry with today's date by default", async () => {
     const id = await addJournalEntry("Morning reflection");
-    expect(id).toBe(42);
-    const [sql, params] = execute.mock.calls[0];
-    expect(sql).toMatch(
-      /INSERT INTO journal_entries \(date, content\) VALUES \(\$1, \$2\)/,
-    );
-    expect(params[1]).toBe("Morning reflection");
-    expect(params[0]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+
+    const entries = await getJournalEntries();
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({ id, content: "Morning reflection" });
+    expect(entries[0].date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it("addJournalEntry accepts an explicit date", async () => {
-    execute.mockResolvedValueOnce({ lastInsertId: 3 });
-    await addJournalEntry("Backdated", "2025-01-15");
-    const [, params] = execute.mock.calls[0];
-    expect(params).toEqual(["2025-01-15", "Backdated"]);
+  it("accepts an explicit date", async () => {
+    const id = await addJournalEntry("Backdated", "2025-01-15");
+
+    const entries = await getJournalEntries();
+    expect(entries[0]).toMatchObject({ id, date: "2025-01-15" });
   });
 
-  it("updateJournalEntry updates content and timestamp", async () => {
-    await updateJournalEntry(5, "Updated content");
-    const [sql, params] = execute.mock.calls[0];
-    expect(sql).toMatch(
-      /UPDATE journal_entries SET content = \$1, updated_at = CURRENT_TIMESTAMP WHERE id = \$2/,
-    );
-    expect(params).toEqual(["Updated content", 5]);
+  it("updates content in place", async () => {
+    const id = await addJournalEntry("First draft");
+
+    await updateJournalEntry(id, "Updated content");
+
+    const entries = await getJournalEntries();
+    expect(entries).toHaveLength(1);
+    expect(entries[0].content).toBe("Updated content");
   });
 
-  it("deleteJournalEntry deletes by id", async () => {
-    await deleteJournalEntry(9);
-    const [sql, params] = execute.mock.calls[0];
-    expect(sql).toMatch(/DELETE FROM journal_entries WHERE id = \$1/);
-    expect(params).toEqual([9]);
+  it("deletes by id", async () => {
+    const id = await addJournalEntry("Gone soon");
+
+    await deleteJournalEntry(id);
+
+    expect(await getJournalEntries()).toHaveLength(0);
   });
 
-  it("getJournalEntries returns all rows when no range is given", async () => {
-    const sample: JournalEntry[] = [
-      {
-        id: 1,
-        date: "2026-07-03",
-        content: "Entry one",
-        created_at: "2026-07-03T10:00:00Z",
-        updated_at: "2026-07-03T10:00:00Z",
-      },
-    ];
-    select.mockResolvedValueOnce(sample);
-    const result = await getJournalEntries();
-    expect(result).toEqual(sample);
-    const [sql, params] = select.mock.calls[0];
-    expect(sql).toMatch(
-      /SELECT \* FROM journal_entries ORDER BY date DESC, created_at DESC/,
-    );
-    expect(params).toBeUndefined();
+  it("orders newest date first", async () => {
+    await addJournalEntry("Earlier", "2026-07-03");
+    await addJournalEntry("Later", "2026-07-05");
+
+    const entries = await getJournalEntries();
+
+    expect(entries[0].date).toBe("2026-07-05");
+    expect(entries[1].date).toBe("2026-07-03");
   });
 
-  it("getJournalEntries filters by date range", async () => {
-    const sample: JournalEntry[] = [
-      {
-        id: 2,
-        date: "2026-07-02",
-        content: "Entry two",
-        created_at: "2026-07-02T10:00:00Z",
-        updated_at: "2026-07-02T10:00:00Z",
-      },
-    ];
-    select.mockResolvedValueOnce(sample);
-    const result = await getJournalEntries("2026-07-01", "2026-07-07");
-    expect(result).toEqual(sample);
-    const [sql, params] = select.mock.calls[0];
-    expect(sql).toMatch(/WHERE date >= \$1 AND date <= \$2/);
-    expect(params).toEqual(["2026-07-01", "2026-07-07"]);
+  it("filters to a date range", async () => {
+    await addJournalEntry("In range", "2026-07-02");
+    await addJournalEntry("Out of range", "2026-07-05");
+
+    const entries = await getJournalEntries("2026-07-01", "2026-07-03");
+
+    expect(entries).toHaveLength(1);
+    expect(entries[0].date).toBe("2026-07-02");
   });
 });

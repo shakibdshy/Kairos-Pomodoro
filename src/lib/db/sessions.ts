@@ -1,4 +1,4 @@
-import type Database from "@tauri-apps/plugin-sql";
+import type { DbDriver } from "./driver";
 import { getDb } from "./schema";
 import type { Session, WeekSession, WeekSummary } from "./types";
 
@@ -31,7 +31,7 @@ export async function addLoggedSession(
     categoryId?: number | null;
     intention?: string | null;
   },
-  database?: Database,
+  database?: DbDriver,
 ): Promise<number> {
   const connection = database ?? (await getDb());
   const result = await connection.execute(
@@ -66,7 +66,7 @@ export async function updateLoggedSession(
     categoryId?: number | null;
     intention?: string | null;
   },
-  database?: Database,
+  database?: DbDriver,
 ): Promise<void> {
   const connection = database ?? (await getDb());
   await connection.execute(

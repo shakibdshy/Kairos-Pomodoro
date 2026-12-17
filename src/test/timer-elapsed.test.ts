@@ -45,7 +45,7 @@ function createWorkerSandbox() {
   };
 }
 
-describe("elapsed time accounting", () => {
+describe("focused time accounting", () => {
   it("counts real elapsed overtime, not the number of ticks", () => {
     const worker = createWorkerSandbox();
     worker.send({ command: "start_overtime", startFrom: 0 });
@@ -102,6 +102,21 @@ describe("elapsed time accounting", () => {
     worker.advanceSeconds(3); // normal ticking resumes
 
     expect(worker.lastOfType("tick")).toEqual({ type: "tick", remaining: 595 });
+  });
+
+  it("credits overtime from the moment the countdown actually ended", () => {
+    // A hidden window can delay the "done" tick well past the deadline; the
+    // span between deadline and tick is real overtime, not lost time.
+    const worker = createWorkerSandbox();
+    worker.send({ command: "start", seconds: 10 });
+    worker.advanceSeconds(25);
+    worker.send({ command: "start_overtime", startFrom: 0 });
+    worker.advanceSeconds(0);
+
+    expect(worker.lastOfType("overtime_tick")).toEqual({
+      type: "overtime_tick",
+      overtime: 15,
+    });
   });
 
   it("does not count paused time as overtime", () => {

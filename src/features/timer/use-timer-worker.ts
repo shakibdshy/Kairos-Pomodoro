@@ -44,7 +44,13 @@ export const timerWorkerCode = `
     clearInterval(interval);
     // Overtime is anchored to the wall clock, not incremented per callback, so
     // coalesced ticks cannot undercount it. Suspended spans are dropped.
-    overtimeAnchor = Date.now() - overtime * 1000;
+    // When the countdown just completed, anchor at the deadline itself: a
+    // throttled hidden window can delay the "done" tick, and the seconds
+    // between the deadline and that tick are real overtime.
+    overtimeAnchor =
+      overtime === 0 && targetEndTime > 0
+        ? targetEndTime
+        : Date.now() - overtime * 1000;
     suspendedMs = 0;
     lastTickAt = Date.now();
     interval = setInterval(() => {

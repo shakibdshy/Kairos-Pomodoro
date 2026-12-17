@@ -3,7 +3,6 @@ import { reconcileAchievements } from "@/features/achievements/achievement-servi
 import { useAchievementStore } from "@/features/achievements/use-achievement-store";
 import {
   addLoggedSession,
-  addSession,
   abandonSession as dbAbandonSession,
   closeSession as dbCloseSession,
   finishSession as dbFinishSession,
@@ -59,19 +58,6 @@ export const SessionService = {
     completed: boolean,
   ): Promise<void> {
     await dbCloseSession(sessionId, durationSec, completed);
-  },
-
-  async recordSkip(
-    activeTaskId: number | null,
-    phase: string,
-    elapsedSec: number,
-    completed: boolean,
-  ): Promise<void> {
-    await addSession(activeTaskId, phase, elapsedSec, completed);
-    if (completed && phase === "work") {
-      const unlocked = await safeReconcile(null);
-      useAchievementStore.getState().enqueue(unlocked);
-    }
   },
 
   async recordLoggedSession(input: {

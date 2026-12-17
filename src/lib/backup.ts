@@ -405,6 +405,12 @@ export function validateBackupPayload(
           reject(`${path} should be an integer but is ${value}`);
           continue;
         }
+        // A defined ceiling as well as a floor: a value beyond the safe integer
+        // range would pass validation and then misbehave downstream.
+        if (Math.abs(value) > Number.MAX_SAFE_INTEGER) {
+          reject(`${path} is outside the supported numeric range`);
+          continue;
+        }
         if (column.min !== undefined && value < column.min) {
           reject(`${path} is ${value}, below the minimum ${column.min}`);
         }
