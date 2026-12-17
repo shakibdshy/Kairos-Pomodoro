@@ -61,12 +61,23 @@ export function getNextPhase(
   durations: TimerDurations,
   /** Cadence for the long break; falls back to the default when unset. */
   pomosBeforeLongBreak: number = POMOS_BEFORE_LONG_BREAK,
+  /**
+   * Whether a pomodoro was completed in the transition being resolved. A long
+   * break needs this as well as the cadence: the modulo alone grants one to a
+   * work phase abandoned at exactly the cadence, because the counter has not
+   * moved.
+   */
+  pomodoroJustCompleted: boolean = true,
 ): { phase: TimerPhase; duration: number } {
   if (currentPhase === "work") {
     const cadence = resolveLongBreakCadence(pomosBeforeLongBreak);
     // Zero completions means no focus session has finished — skipping an
     // unfinished first session must not jump straight to a long break.
-    if (pomosCompleted > 0 && pomosCompleted % cadence === 0) {
+    if (
+      pomodoroJustCompleted &&
+      pomosCompleted > 0 &&
+      pomosCompleted % cadence === 0
+    ) {
       return { phase: "long_break", duration: durations.long };
     }
     return { phase: "short_break", duration: durations.short };
