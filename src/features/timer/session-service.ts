@@ -1,6 +1,7 @@
 import {
   startSession as dbStartSession,
   finishSession as dbFinishSession,
+  closeSession as dbCloseSession,
   abandonSession as dbAbandonSession,
   addSession,
   addLoggedSession,
@@ -45,6 +46,19 @@ export const SessionService = {
 
   async abandon(sessionId: number): Promise<void> {
     await dbAbandonSession(sessionId);
+  },
+
+  /**
+   * Close the session this timer opened, keeping the focused time it accrued.
+   * Used when a phase is skipped: the countdown may not have finished, so the
+   * session is recorded as started but not completed on the same row.
+   */
+  async end(
+    sessionId: number,
+    durationSec: number,
+    completed: boolean,
+  ): Promise<void> {
+    await dbCloseSession(sessionId, durationSec, completed);
   },
 
   async recordSkip(

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { initDb } from "@/lib/db";
+import { initDb, reconcileStaleSessions } from "@/lib/db";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { useTaskStore } from "@/features/tasks/use-task-store";
 import { useTimerStore } from "@/features/timer/use-timer-store";
@@ -27,6 +27,17 @@ function useDbInit() {
 
   useEffect(() => {
     initDb()
+      .then(async () => {
+        // A session row left open by an unclean exit has no recoverable focused
+        // time, so drop it instead of letting it count as a started session.
+        const swept = await reconcileStaleSessions().catch((err) => {
+          console.warn("[Providers] Failed to reconcile stale sessions:", err);
+          return 0;
+        });
+        if (swept > 0) {
+          console.warn(`[Providers] Reconciled ${swept} stale session row(s).`);
+        }
+      })
       .then(() => {
         return Promise.all([
           loadSettings(),

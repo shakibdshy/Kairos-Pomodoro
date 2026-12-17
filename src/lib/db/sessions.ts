@@ -139,6 +139,48 @@ export async function abandonSession(sessionId: number): Promise<void> {
   );
 }
 
+/**
+ * Close a session in place with the focused time it actually accrued.
+ *
+ * `completed` is false when the countdown never reached zero — the case a skip
+ * produces. The session then counts as started but not completed, so it must be
+ * this row rather than a second one.
+ */
+export async function closeSession(
+  sessionId: number,
+  durationSec: number,
+  completed: boolean,
+): Promise<void> {
+  const database = await getDb();
+  await database.execute(
+    `
+    UPDATE sessions
+    SET ended_at = datetime('now', 'localtime'),
+        duration_sec = $2,
+        completed = $3
+    WHERE id = $1
+  `,
+    [sessionId, durationSec, completed ? 1 : 0],
+  );
+}
+
+/**
+ * Abandon session rows left open by an unclean exit. Their focused time cannot
+ * be recovered, so they are discarded rather than left behind counting as
+ * started sessions.
+ */
+export async function reconcileStaleSessions(): Promise<number> {
+  const database = await getDb();
+  const stale = await database.select<{ id: number }[]>(
+    "SELECT id FROM sessions WHERE completed = 0 AND ended_at IS NULL",
+  );
+  if (stale.length === 0) return 0;
+  await database.execute(
+    "DELETE FROM sessions WHERE completed = 0 AND ended_at IS NULL",
+  );
+  return stale.length;
+}
+
 export async function getSessions(): Promise<Session[]> {
   const database = await getDb();
   return database.select<Session[]>(

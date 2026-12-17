@@ -155,16 +155,20 @@ export const useTimerStore = create<TimerStore>((set, get) => {
 
       const completed = secondsRemaining <= 0 || overtimeSeconds > 0;
       const elapsed = focusedSeconds(state);
+      // Close the row this session opened. Writing a second row here is what
+      // turned one skip into two sessions, and the stray row still counted
+      // toward the daily score's started total.
       // Fire-and-forget by design (skip must not block on the DB write), but a
       // failed write must not surface as an unhandled rejection.
-      void SessionService.recordSkip(
-        activeTaskId,
-        phase,
-        elapsed,
-        completed,
-      ).catch((err) => {
-        console.error("[Timer] Failed to record skipped session:", err);
-      });
+      if (state.currentSessionId) {
+        void SessionService.end(
+          state.currentSessionId,
+          elapsed,
+          completed,
+        ).catch((err) => {
+          console.error("[Timer] Failed to close skipped session:", err);
+        });
+      }
 
       if (completed) {
         recordPomoCompletion(phase, activeTaskId);
@@ -180,6 +184,8 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         newPomos,
         state.durations,
         useSettingsStore.getState().settings.pomosBeforeLongBreak,
+        // A long break requires this skip to have completed a pomodoro.
+        completed,
       );
 
       set({
@@ -199,25 +205,42 @@ export const useTimerStore = create<TimerStore>((set, get) => {
     },
 
     reset: () => {
+      const state = get();
       engine.terminate();
-      const duration = getPhaseDuration(get().phase, get().durations);
+      // Reset discards the session, so abandon its row instead of stranding it.
+      if (state.currentSessionId) {
+        void SessionService.abandon(state.currentSessionId).catch((err) => {
+          console.error("[Timer] Failed to abandon session on reset:", err);
+        });
+      }
+      const duration = getPhaseDuration(state.phase, state.durations);
       set({
         status: "idle",
         secondsRemaining: duration,
         totalSeconds: duration,
+        currentSessionId: null,
         startedAt: null,
         overtimeSeconds: 0,
       });
     },
 
     setPhase: (phase: TimerPhase) => {
+      const state = get();
       engine.terminate();
-      const duration = getPhaseDuration(phase, get().durations);
+      // Changing phase discards the current session; resolve its row rather
+      // than letting the next start overwrite the id.
+      if (state.currentSessionId) {
+        void SessionService.abandon(state.currentSessionId).catch((err) => {
+          console.error("[Timer] Failed to abandon session on phase change:", err);
+        });
+      }
+      const duration = getPhaseDuration(phase, state.durations);
       set({
         phase,
         status: "idle",
         secondsRemaining: duration,
         totalSeconds: duration,
+        currentSessionId: null,
         startedAt: null,
         overtimeSeconds: 0,
       });

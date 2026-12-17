@@ -28,6 +28,7 @@ vi.mock("@/lib/db", () => ({
   addSession: vi.fn().mockResolvedValue(1),
   startSession: vi.fn().mockResolvedValue(1),
   finishSession: vi.fn().mockResolvedValue(undefined),
+  closeSession: vi.fn().mockResolvedValue(undefined),
   abandonSession: vi.fn().mockResolvedValue(undefined),
   incrementTaskPomos: vi.fn().mockResolvedValue(undefined),
   getSessionsByDateRange: vi.fn().mockResolvedValue([]),
@@ -347,13 +348,11 @@ describe("useTimerStore", () => {
 
       useTimerStore.getState().skip();
 
-      const { addSession } = await import("@/lib/db");
-      expect(addSession).toHaveBeenCalledWith(
-        null,
-        "work",
-        DEFAULT_WORK_SEC,
-        true,
-      );
+      const { addSession, closeSession } = await import("@/lib/db");
+      // The row the session already opened is closed in place; a skip must not
+      // create a second row.
+      expect(closeSession).toHaveBeenCalledWith(1, DEFAULT_WORK_SEC, true);
+      expect(addSession).not.toHaveBeenCalled();
 
       const state = useTimerStore.getState();
       expect(state.completedPomos).toBe(1);
@@ -366,13 +365,13 @@ describe("useTimerStore", () => {
 
       useTimerStore.getState().skip();
 
-      const { addSession } = await import("@/lib/db");
-      expect(addSession).toHaveBeenCalledWith(
-        null,
-        "work",
+      const { addSession, closeSession } = await import("@/lib/db");
+      expect(closeSession).toHaveBeenCalledWith(
+        1,
         DEFAULT_WORK_SEC - 500,
         false,
       );
+      expect(addSession).not.toHaveBeenCalled();
 
       const state = useTimerStore.getState();
       expect(state.completedPomos).toBe(0);
