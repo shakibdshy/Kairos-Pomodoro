@@ -67,11 +67,13 @@ the macOS build published in each stable GitHub release.
   <sup><strong>v1.7.0</strong> &nbsp;·&nbsp; MIT Licensed &nbsp;·&nbsp; <a href="#getting-started">Build from source →</a></sup>
 </p>
 
-## 🆕 What's New in v1.3 — Engagement + Lightweight Insights
+## 🆕 What's New in v1.7.0
+
+Current release highlights, all present in the codebase:
 
 - **Custom color themes** — pick from Sahara, Forest, Ocean, or Mono palettes alongside light/dark/system mode
 - **Productivity score & streaks** — a daily 0–100 score plus current/best streaks surfaced on the Timer and Analytics pages
-- **Real achievement badges** — Early Bird, Marathon Runner, and Consistency King now evaluate from your actual session history
+- **Real achievement badges** — Early Bird, Marathon Runner, and Consistency King evaluate from your actual session history
 - **Time-blocking on the calendar** — plan focus blocks (click any time slot or "Add Time"), link them to a task/category, and start a focus session straight from a block
 - **Journal page** — write free-form daily reflections, with your completed session notes pulled in alongside
 - **Free-text session intentions** — name what you're focusing on for each session, beyond just a category
@@ -153,11 +155,6 @@ This README is written for developers and contributors who want to:
 - run the project locally
 - build the desktop app
 - know where the important code lives
-
-## What Kairos-Pomodoro Does
-
-Kairos-Pomodoro is designed around focused work sessions and local-first productivity
-tracking.
 
 Core features currently present in the codebase:
 
@@ -242,7 +239,7 @@ Common examples:
 ### 1. Clone the repository
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/shakibdshy/Kairos-Pomodoro.git
 cd Kairos-Pomodoro
 ```
 
@@ -292,6 +289,46 @@ bun run tauri build
 
 Builds packaged desktop binaries/installers through Tauri.
 
+```bash
+bun run test
+```
+
+Runs the unit/component test suite (Vitest) over `src/test/`.
+
+```bash
+bun run test:watch
+```
+
+Runs Vitest in watch mode.
+
+```bash
+bun run typecheck
+```
+
+Type-checks the app with `tsc --noEmit`.
+
+```bash
+bun run typecheck:e2e
+```
+
+Type-checks the e2e sources against `tsconfig.e2e.json`.
+
+```bash
+bun run test:e2e
+```
+
+Runs the Playwright end-to-end suite in `e2e/` (it starts the dev server automatically in the browser-mock mode below).
+
+### Browser-mock mode
+
+```bash
+E2E=true bun run dev
+```
+
+Renders the full UI in a plain browser with mock data. With `E2E=true`, `vite.config.ts` injects a `window.__TAURI_INTERNALS__` stub and aliases the Tauri plugins (SQL, core API, events, notifications) to the mocks in `e2e/mocks/*`, so no Tauri shell or real SQLite is required. This is the mode Playwright uses for `bun run test:e2e`.
+
+> Without `E2E=true`, opening the Vite dev URL in a plain browser (outside the Tauri shell) shows a "Failed to initialize database" screen — that is expected, since the Tauri SQL plugin is not available there. Run `bun run tauri dev` for the real desktop app.
+
 ## First Run Behavior
 
 On startup, the app:
@@ -338,7 +375,10 @@ Kairos-Pomodoro/
 │   ├── components/      # UI, layouts, settings, task/timer/calendar pieces
 │   ├── features/        # Zustand stores and system integrations
 │   ├── lib/             # DB, notifications, helpers, constants
-│   └── pages/           # Top-level routes
+│   ├── pages/           # Top-level routes
+│   └── test/            # Vitest unit/component tests (+ helpers/)
+├── e2e/                 # Playwright end-to-end specs
+│   └── mocks/           # Tauri plugin mocks for the browser-mock mode
 ├── src-tauri/           # Native Tauri/Rust app
 │   ├── src/
 │   │   ├── commands/    # Native commands (hotkey, menubar)
