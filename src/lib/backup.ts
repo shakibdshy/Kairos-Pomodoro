@@ -1,5 +1,6 @@
 import { save, open } from "@tauri-apps/plugin-dialog";
 import { writeFile, readTextFile } from "@tauri-apps/plugin-fs";
+import { appDataDir, join } from "@tauri-apps/api/path";
 import { getDb } from "@/lib/db/schema";
 import { isTauri } from "@/lib/tauri";
 
@@ -180,6 +181,12 @@ export interface BackupResult {
   error?: string;
   /** Counts restored per table (import only). */
   counts?: Record<string, number>;
+  /** Validation failures, when the payload was refused (import only). */
+  problems?: string[];
+  /** Rows the payload contained that were not restored (import only). */
+  skipped?: number;
+  /** Where the pre-restore snapshot was written (import only). */
+  snapshotPath?: string;
 }
 
 export interface RestoreOutcome {
@@ -189,6 +196,19 @@ export interface RestoreOutcome {
   problems?: string[];
   /** Counts restored per table. */
   counts?: Record<string, number>;
+  /** Rows the payload contained that the database did not accept. */
+  skipped?: number;
+  /** Where the pre-restore snapshot was written, when one was taken. */
+  snapshotPath?: string;
+}
+
+export interface RestoreOptions {
+  /**
+   * Write a snapshot of the current data before anything is replaced, and
+   * return the path it went to. Injection point so the destructive path is
+   * testable without the file system; `importBackup` supplies the real writer.
+   */
+  writeSnapshot?: (json: string) => Promise<string>;
 }
 
 async function dumpTable(db: Awaited<ReturnType<typeof getDb>>, table: string) {
@@ -200,6 +220,34 @@ async function dumpTable(db: Awaited<ReturnType<typeof getDb>>, table: string) {
   }
 }
 
+/** Read the whole database into a backup payload. */
+async function buildBackupPayload(
+  db: Awaited<ReturnType<typeof getDb>>,
+): Promise<BackupFile> {
+  const data: BackupFile["data"] = {};
+  for (const table of TABLES) {
+    data[table] = await dumpTable(db, table);
+  }
+
+  let schemaVersion = 0;
+  try {
+    const rows = await db.select<{ value: string }[]>(
+      "SELECT value FROM _schema_meta WHERE key = 'version'",
+    );
+    if (rows.length > 0) schemaVersion = Number(rows[0].value);
+  } catch {
+    // ignore
+  }
+
+  return {
+    app: BACKUP_APP_ID,
+    formatVersion: BACKUP_FORMAT_VERSION,
+    exportedAt: new Date().toISOString(),
+    schemaVersion,
+    data,
+  };
+}
+
 /**
  * Export the entire local database to a versioned JSON file.
  * Returns BACKUP_RESULT with the written path, or an error.
@@ -209,29 +257,7 @@ export async function exportBackup(): Promise<BackupResult> {
 
   try {
     const db = await getDb();
-
-    const data: BackupFile["data"] = {};
-    for (const table of TABLES) {
-      data[table] = await dumpTable(db, table);
-    }
-
-    let schemaVersion = 0;
-    try {
-      const rows = await db.select<{ value: string }[]>(
-        "SELECT value FROM _schema_meta WHERE key = 'version'",
-      );
-      if (rows.length > 0) schemaVersion = Number(rows[0].value);
-    } catch {
-      // ignore
-    }
-
-    const payload: BackupFile = {
-      app: BACKUP_APP_ID,
-      formatVersion: BACKUP_FORMAT_VERSION,
-      exportedAt: new Date().toISOString(),
-      schemaVersion,
-      data,
-    };
+    const payload = await buildBackupPayload(db);
 
     const defaultFilename = `kairos-backup-${new Date()
       .toISOString()
@@ -336,7 +362,14 @@ export function validateBackupPayload(
         reject(`data.${table}[${i}] is not an object`);
         continue;
       }
-      for (const [key, value] of Object.entries(row as Record<string, unknown>)) {
+      const entries = Object.entries(row as Record<string, unknown>);
+      if (entries.length === 0) {
+        // A row with no columns has nothing to insert, so it cannot be
+        // restored faithfully.
+        reject(`data.${table}[${i}] has no columns`);
+        continue;
+      }
+      for (const [key, value] of entries) {
         const path = `data.${table}[${i}].${key}`;
         if (FORBIDDEN_KEYS.has(key)) {
           reject(`${path} uses a forbidden key name`);
@@ -394,6 +427,7 @@ export function validateBackupPayload(
  */
 export async function restoreBackupPayload(
   payload: unknown,
+  options: RestoreOptions = {},
 ): Promise<RestoreOutcome> {
   const validation = validateBackupPayload(payload);
   if (!validation.ok) {
@@ -405,9 +439,20 @@ export async function restoreBackupPayload(
   }
 
   const data = validation.payload.data;
+  let snapshotPath: string | undefined;
 
   try {
     const db = await getDb();
+
+    // Snapshot before the first destructive statement. The plugin cannot give
+    // us a reliable transaction across this shared connection, so the snapshot
+    // is the recovery path when a restore does not finish.
+    if (options.writeSnapshot) {
+      const snapshot = await buildBackupPayload(db);
+      snapshotPath = await options.writeSnapshot(
+        JSON.stringify(snapshot, null, 2),
+      );
+    }
 
     const counts: Record<string, number> = {};
 
@@ -529,15 +574,39 @@ export async function restoreBackupPayload(
       }
     }
 
-    return { ok: true, counts };
+    // A row the payload contained but the database refused is data loss the
+    // user has to hear about, so it is never reported as success.
+    const expected = TABLES.reduce(
+      (total, table) => total + (data[table]?.length ?? 0),
+      0,
+    );
+    const restored = Object.values(counts).reduce((a, b) => a + b, 0);
+    const skipped = expected - restored;
+    const snapshotNote = snapshotPath
+      ? ` Your previous data was snapshotted to ${snapshotPath}.`
+      : "";
+
+    if (skipped > 0) {
+      return {
+        ok: false,
+        counts,
+        skipped,
+        snapshotPath,
+        error: `Restore incomplete: ${restored} of ${expected} rows were restored and ${skipped} could not be saved.${snapshotNote}`,
+      };
+    }
+
+    return { ok: true, counts, skipped: 0, snapshotPath };
   } catch (e) {
     console.error("[backup] Restore failed:", e);
     const err = e as Error;
+    const snapshotNote = snapshotPath
+      ? ` Your previous data was snapshotted to ${snapshotPath}.`
+      : "";
     return {
       ok: false,
-      error: err?.message
-        ? `${err.message} (see dev console for details)`
-        : "Unknown error (see dev console for details)",
+      snapshotPath,
+      error: `${err?.message ?? "Unknown error"} The database may be partly restored, not in its original state.${snapshotNote} (see dev console for details)`,
     };
   }
 }
@@ -569,7 +638,23 @@ export async function importBackup(): Promise<BackupResult> {
       throw new Error("Could not parse backup file: invalid JSON.");
     }
 
-    const outcome = await restoreBackupPayload(payload);
+    const outcome = await restoreBackupPayload(payload, {
+      writeSnapshot: async (json) => {
+        // Snapshots live in this app's own data directory, so no file dialog is
+        // needed and nothing outside the app's sandbox is touched.
+        const directory = await appDataDir();
+        const stamp = new Date()
+          .toISOString()
+          .slice(0, 19)
+          .replace(/[:T]/g, "-");
+        const snapshotPath = await join(
+          directory,
+          `kairos-pre-restore-${stamp}.json`,
+        );
+        await writeFile(snapshotPath, new TextEncoder().encode(json));
+        return snapshotPath;
+      },
+    });
     return { ...outcome, path: filePath };
   } catch (e) {
     console.error("[backup] Import failed:", e);

@@ -78,6 +78,10 @@ describe("restore refuses payloads it cannot faithfully restore", () => {
       validPayload({ data: { ...validPayload().data, tasks: ["nope"] } }),
     ],
     [
+      "a row with no columns",
+      validPayload({ data: { ...validPayload().data, tasks: [{}] } }),
+    ],
+    [
       "a row with a column the table does not have",
       validPayload({
         data: {

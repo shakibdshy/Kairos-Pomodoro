@@ -71,7 +71,11 @@ export function SettingsBackupSection() {
         : "";
       setRestoreStatus({
         kind: "success",
-        label: `Restored ${total} records${detail ? ` (${detail})` : ""}. Restart the app to see all changes.`,
+        label: `Restored ${total} records${detail ? ` (${detail})` : ""}.${
+          res.snapshotPath
+            ? ` Your previous data was saved to ${res.snapshotPath}.`
+            : ""
+        } Restart the app to see all changes.`,
       });
     } else if (res.error === "Cancelled") {
       setRestoreStatus({ kind: "idle" });
@@ -155,8 +159,9 @@ export function SettingsBackupSection() {
             <div className="flex items-center gap-3 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
               <AlertTriangle className="size-4 text-amber-600 shrink-0" />
               <p className="text-xs text-sahara-text-secondary flex-1">
-                This will <strong>replace all current data</strong>. Export a
-                backup first if you might want it back. Continue?
+                This will <strong>replace all current data</strong>. A snapshot
+                of your current data is saved automatically first, so you can
+                come back to it. Continue?
               </p>
               <div className="flex gap-2 shrink-0">
                 <Button
