@@ -1,9 +1,11 @@
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { AnimatePresence, m } from "framer-motion";
 import { Minimize2 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useUIStore } from "@/features/ui/use-ui-store";
 import { cn } from "@/lib/cn";
+import { isTauri } from "@/lib/tauri";
 import { MobileNav } from "./mobile-nav";
 import { Sidebar } from "./sidebar";
 
@@ -14,6 +16,32 @@ interface MainLayoutProps {
 export function MainLayout({ children }: MainLayoutProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const isFullscreenFocus = useUIStore((s) => s.isFullscreenFocus);
+
+  // Focus Mode takes the window fullscreen as well as hiding the in-app chrome.
+  // Hiding chrome alone is not what the expand control promises — the window
+  // stayed windowed, which is why the mode looked like it did nothing.
+  //
+  // Every entry and exit path goes through the store, so mirroring the state
+  // here covers all of them (idle control, running control, floating exit,
+  // sidebar, and the focus-complete actions). The capability
+  // `core:window:allow-set-fullscreen` is what makes this call permitted; if it
+  // is missing the call rejects, we log, and the in-app layout still works.
+  useEffect(() => {
+    if (!isTauri()) return;
+
+    // Two error paths on purpose: getCurrentWindow() can throw synchronously in
+    // a webview stub that has no window metadata, while setFullscreen rejects
+    // asynchronously when the capability is not granted.
+    try {
+      void getCurrentWindow()
+        .setFullscreen(isFullscreenFocus)
+        .catch((error) => {
+          console.warn("[FocusMode] Could not set window fullscreen:", error);
+        });
+    } catch (error) {
+      console.warn("[FocusMode] Window API unavailable:", error);
+    }
+  }, [isFullscreenFocus]);
 
   return (
     <div className="flex h-screen bg-sahara-bg text-sahara-text font-sans overflow-hidden">
