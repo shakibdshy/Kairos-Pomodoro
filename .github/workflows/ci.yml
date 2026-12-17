@@ -8,7 +8,7 @@ on:
 
 jobs:
   quality:
-    name: Typecheck & Test
+    name: Lint, Typecheck & Test
     runs-on: ubuntu-22.04
 
     steps:
@@ -22,8 +22,32 @@ jobs:
         with:
           bun-version: latest
 
+      # The unit suite's database tests run on node:sqlite, which needs Node
+      # >= 22.5. Bun is the package manager, but vitest executes under Node, so
+      # this version decides whether those tests can run at all.
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: ubuntu-cargo-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: ubuntu-cargo-
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
 
       - name: Typecheck
         run: bun run typecheck
@@ -33,6 +57,16 @@ jobs:
 
       - name: Unit tests
         run: bun run test
+
+      # bun audit exits non-zero when any advisory is found.
+      - name: Audit dependencies
+        run: bun audit
+
+      # Compiles the native layer. Without this step a Rust build error is only
+      # discovered when a release tag is cut — after the tag has been pushed.
+      - name: Compile check (Rust)
+        working-directory: src-tauri
+        run: cargo check --all-targets
 
       - name: Install Playwright browsers
         run: bunx playwright install --with-deps chromium
