@@ -2,18 +2,22 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getDb } from "@/lib/db";
 import { isTauri } from "@/lib/tauri";
-import { WIPED_TABLES } from "@/lib/data-wipe";
+import { WIPED_ITEM_LABELS, WIPED_TABLES } from "@/lib/data-wipe";
+import { exportBackup } from "@/lib/backup";
+import { AlertTriangle, Download } from "lucide-react";
 
 type ClearState =
   | { status: "idle" }
+  | { status: "exporting" }
   | { status: "clearing" }
   | { status: "cleared" }
-  | { status: "error"; failed: string[] };
+  | { status: "error"; failed: string[]; message?: string };
 
 export function SettingsPrivacySection() {
   const [state, setState] = useState<ClearState>({ status: "idle" });
+  const [confirming, setConfirming] = useState(false);
 
-  const handleClearAllData = async () => {
+  const wipe = async () => {
     if (!isTauri()) return;
     setState({ status: "clearing" });
     try {
@@ -42,7 +46,36 @@ export function SettingsPrivacySection() {
     }
   };
 
-  const clearing = state.status === "clearing";
+  /**
+   * The default action: save a backup, then wipe. If the save dialog is
+   * dismissed, nothing is deleted — the export is the point of this path.
+   */
+  const handleExportFirst = async () => {
+    if (!isTauri()) return;
+    setState({ status: "exporting" });
+    const res = await exportBackup();
+    if (!res.ok) {
+      if (res.error === "Cancelled") {
+        setState({ status: "idle" });
+        return;
+      }
+      setState({
+        status: "error",
+        failed: [],
+        message: res.error ?? "Backup failed.",
+      });
+      return;
+    }
+    setConfirming(false);
+    await wipe();
+  };
+
+  const handleClearConfirmed = async () => {
+    setConfirming(false);
+    await wipe();
+  };
+
+  const busy = state.status === "exporting" || state.status === "clearing";
 
   return (
     <section>
@@ -61,29 +94,96 @@ export function SettingsPrivacySection() {
             </p>
           ) : (
             <>
-              <Button
-                variant="outline"
-                intent="red"
-                size="sm"
-                shape="rounded-xl"
-                disabled={clearing}
-                onClick={handleClearAllData}
-                className="gap-2 text-[11px]"
-              >
-                {clearing ? "Clearing…" : "Clear All Data"}
-              </Button>
+              {!confirming && (
+                <Button
+                  variant="outline"
+                  intent="red"
+                  size="sm"
+                  shape="rounded-xl"
+                  disabled={busy}
+                  onClick={() => setConfirming(true)}
+                  className="gap-2 text-[11px]"
+                >
+                  {state.status === "clearing" ? "Clearing…" : "Clear All Data"}
+                </Button>
+              )}
+
+              {confirming && (
+                <div className="space-y-3 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className="size-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="flex-1 space-y-2">
+                      <p className="text-xs text-sahara-text-secondary">
+                        This will <strong>permanently delete</strong> everything
+                        stored on this device, including your settings and
+                        history. A backup is the only way to get it back.
+                      </p>
+                      <ul className="list-disc pl-4 text-xs text-sahara-text-secondary space-y-0.5">
+                        {WIPED_ITEM_LABELS.map((label) => (
+                          <li key={label}>{label}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <Button
+                      variant="ghost"
+                      intent="default"
+                      size="xs"
+                      onClick={() => {
+                        // Cancelling before anything has run leaves every row
+                        // as it was; this path only closes the panel.
+                        setConfirming(false);
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="solid"
+                      intent="red"
+                      size="xs"
+                      onClick={handleClearConfirmed}
+                    >
+                      Delete Everything
+                    </Button>
+                    <Button
+                      variant="solid"
+                      intent="sahara"
+                      size="xs"
+                      autoFocus
+                      onClick={handleExportFirst}
+                      className="gap-1.5"
+                    >
+                      <Download className="size-3" />
+                      Export First, Then Clear
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {state.status === "exporting" && (
+                <p className="text-xs text-sahara-text-muted uppercase tracking-wider">
+                  Preparing backup…
+                </p>
+              )}
+
               {state.status === "error" && (
                 <div
                   role="alert"
                   className="text-xs font-semibold text-red-600 tracking-wide space-y-1"
                 >
-                  <p className="uppercase">
-                    Could not clear all data
-                    {state.failed.length > 0 && (
-                      <> — failed: {state.failed.join(", ")}</>
-                    )}
-                    . Some data may still be present. Try again.
-                  </p>
+                  {state.failed.length > 0 ? (
+                    <p className="uppercase">
+                      Could not clear all data — failed:{" "}
+                      {state.failed.join(", ")}. Some data may still be present.
+                      Try again.
+                    </p>
+                  ) : (
+                    <p className="uppercase">
+                      Could not export a backup, so nothing was deleted
+                      {state.message ? ` — ${state.message}` : ""}.
+                    </p>
+                  )}
                 </div>
               )}
             </>
