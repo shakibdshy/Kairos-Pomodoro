@@ -9,7 +9,8 @@ vi.mock("@tauri-apps/plugin-fs", () => fs);
 vi.mock("@tauri-apps/api/path", () => path);
 
 import { exportBackup, importBackup } from "@/lib/backup";
-import { addTask, getTasks } from "@/lib/db";
+import { addTask, getDb, getPresets, getTasks } from "@/lib/db";
+import { setDriverFactory } from "@/lib/db/driver";
 import { installRealDb } from "@/test/helpers/real-db";
 
 /**
@@ -32,6 +33,18 @@ const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 const taskNames = async () =>
   (await getTasks()).map((task) => task.name).sort();
 
+/**
+ * Models the fs capability rather than accepting anything: the save dialog
+ * grants a one-off write to the file the user picked, and the capability file
+ * grants $APPDATA — nothing else is writable. A permissive mock here would let
+ * a snapshot written to the wrong directory pass unnoticed, which is one of the
+ * failures this file exists to catch.
+ */
+function assertInScope(target: string): void {
+  const allowed = target.startsWith(`${APP_DATA}/`) || target === EXPORT_PATH;
+  if (!allowed) throw new Error(`forbidden path: ${target}`);
+}
+
 describe("backup against the desktop APIs", () => {
   let teardown: () => void;
   let files: Map<string, Uint8Array>;
@@ -47,6 +60,7 @@ describe("backup against the desktop APIs", () => {
     path.join.mockImplementation(async (...parts: string[]) => parts.join("/"));
     fs.writeFile.mockImplementation(
       async (target: string, data: Uint8Array) => {
+        assertInScope(target);
         files.set(target, data);
       },
     );
@@ -88,6 +102,7 @@ describe("backup against the desktop APIs", () => {
     const snapshotted: string[][] = [];
     fs.writeFile.mockImplementation(
       async (target: string, data: Uint8Array) => {
+        assertInScope(target);
         files.set(target, data);
         if (target.startsWith(`${APP_DATA}/kairos-pre-restore-`)) {
           const payload = JSON.parse(decode(data));
@@ -121,10 +136,6 @@ describe("backup against the desktop APIs", () => {
       new RegExp(`^${APP_DATA}/kairos-pre-restore-.+\\.json$`),
     );
     expect(path.appDataDir).toHaveBeenCalled();
-    expect(path.join).toHaveBeenCalledWith(
-      APP_DATA,
-      expect.stringMatching(/^kairos-pre-restore-.+\.json$/),
-    );
     // The snapshot must be a real file, not just a reported path.
     expect(files.has(restored.snapshotPath as string)).toBe(true);
   });
@@ -155,6 +166,54 @@ describe("backup against the desktop APIs", () => {
     // A wrong fs scope or path helper surfaces here. The restore must stop
     // before deleting anything, and say so rather than claiming partial damage.
     fs.writeFile.mockRejectedValue(new Error("fs scope denied"));
+
+    const restored = await importBackup();
+
+    expect(restored.ok).toBe(false);
+    expect(restored.error).toContain("Nothing was changed");
+    expect(await taskNames()).toEqual(before);
+  });
+
+  it("says the restore may be partial when it fails after the wipe starts", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await addTask("Keep me", 1);
+    await exportBackup();
+    const before = await taskNames();
+
+    // Refuse the task delete. The wipe runs in reverse dependency order, so
+    // tables earlier in that order have already been emptied by this point.
+    const installed = await getDb();
+    setDriverFactory(async () => ({
+      execute: async (sql: string, params?: unknown[]) => {
+        if (/^\s*DELETE\s+FROM\s+tasks/i.test(sql)) {
+          throw new Error("disk I/O error");
+        }
+        return installed.execute(sql, params);
+      },
+      select: (sql: string, params?: unknown[]) =>
+        installed.select(sql, params) as Promise<never>,
+    }));
+
+    const restored = await importBackup();
+
+    expect(restored.ok).toBe(false);
+    expect(restored.error).toContain("partly restored");
+    expect(restored.snapshotPath).toBeDefined();
+    // Genuinely partial: presets are gone, tasks survived.
+    expect(await getPresets()).toHaveLength(0);
+    expect(await taskNames()).toEqual(before);
+  });
+
+  it("writes the snapshot only under the app data directory", async () => {
+    // The capability grants $APPDATA and nothing else, so a snapshot aimed
+    // anywhere else must be refused and must fail closed rather than write the
+    // safety net somewhere Tauri will not allow it to be read back from.
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await addTask("Keep me", 1);
+    await exportBackup();
+    const before = await taskNames();
+
+    path.appDataDir.mockResolvedValue("/not-granted");
 
     const restored = await importBackup();
 

@@ -42,6 +42,10 @@ test.describe("Backup & Restore UI", () => {
     await expect(
       page.getByRole("button", { name: /restore without export/i }),
     ).toBeVisible();
+    // Exporting first is the default action, not merely an option.
+    await expect(
+      page.getByRole("button", { name: /export first, then restore/i }),
+    ).toBeFocused();
     await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
 
     // Cancel dismisses it

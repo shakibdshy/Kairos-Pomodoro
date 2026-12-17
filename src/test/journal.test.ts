@@ -24,7 +24,13 @@ describe("journal repository against real SQLite", () => {
     const entries = await getJournalEntries();
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatchObject({ id, content: "Morning reflection" });
-    expect(entries[0].date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+
+    // Computed independently of the repository: the local calendar date. A
+    // UTC or yesterday default would fail this, which a shape check would not.
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    expect(entries[0].date).toBe(`${now.getFullYear()}-${month}-${day}`);
   });
 
   it("accepts an explicit date", async () => {

@@ -1,4 +1,3 @@
-import type { DbDriver } from "./driver";
 import { getDb } from "./schema";
 import type { Session, WeekSession, WeekSummary } from "./types";
 
@@ -21,19 +20,16 @@ export async function addSession(
  * timestamps (not "now"), plus category + intention, so the logged session
  * reflects the block the user planned. Returns the new session id.
  */
-export async function addLoggedSession(
-  input: {
-    taskId: number | null;
-    phase: string;
-    startedAt: string;
-    endedAt: string;
-    durationSec: number;
-    categoryId?: number | null;
-    intention?: string | null;
-  },
-  database?: DbDriver,
-): Promise<number> {
-  const connection = database ?? (await getDb());
+export async function addLoggedSession(input: {
+  taskId: number | null;
+  phase: string;
+  startedAt: string;
+  endedAt: string;
+  durationSec: number;
+  categoryId?: number | null;
+  intention?: string | null;
+}): Promise<number> {
+  const connection = await getDb();
   const result = await connection.execute(
     `INSERT INTO sessions
        (task_id, phase, started_at, ended_at, duration_sec, completed, category_id, intention)
@@ -66,9 +62,8 @@ export async function updateLoggedSession(
     categoryId?: number | null;
     intention?: string | null;
   },
-  database?: DbDriver,
 ): Promise<void> {
-  const connection = database ?? (await getDb());
+  const connection = await getDb();
   await connection.execute(
     `UPDATE sessions
      SET task_id = $1,
