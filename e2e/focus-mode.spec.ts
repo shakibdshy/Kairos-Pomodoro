@@ -10,6 +10,8 @@ test.describe("Focus mode", () => {
     page,
   }) => {
     // The shared fixture has already loaded the app on the timer page.
+    const aside = page.locator("aside");
+    await expect(aside).toBeVisible();
 
     // Idle controls advertise "Enter Focus Mode" and no exit control exists.
     await expect(page.getByTitle("Enter Focus Mode")).toBeVisible();
@@ -17,8 +19,15 @@ test.describe("Focus mode", () => {
 
     await page.getByTitle("Enter Focus Mode").click();
 
-    // The exit affordances appear: the floating one in the layout and the one
-    // in the timer controls.
+    // The sidebar is the load-bearing part of this mode: it animates to zero
+    // width so the countdown centres on the screen. Asserting only that the
+    // exit control exists would pass even if every animation were dead.
+    await expect(aside).toHaveCSS("opacity", "0");
+    const width = await aside.evaluate(
+      (el) => el.getBoundingClientRect().width,
+    );
+    expect(width).toBeLessThan(2);
+
     await expect(page.getByTitle("Exit Focus Mode").first()).toBeVisible();
   });
 
