@@ -163,6 +163,7 @@ export function PresetSelector() {
             </p>
           </div>
           <button
+            type="button"
             onClick={() => dispatch({ type: "CLOSE" })}
             className="p-2 hover:bg-sahara-card rounded-full transition-colors"
           >
@@ -176,6 +177,10 @@ export function PresetSelector() {
             const blocked = overLimitDurations(preset);
             const selectable = blocked.length === 0;
             return (
+              // A real <button> is unusable here: each row nests its own edit and
+              // delete buttons, so a <button> would be invalid HTML and would also
+              // switch `display` to inline-block and centre-align the label.
+              // biome-ignore lint/a11y/useSemanticElements: nested action buttons make <button> invalid here and would change layout
               <div
                 key={preset.id}
                 role="button"
@@ -252,6 +257,7 @@ export function PresetSelector() {
                   ) : (
                     <>
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           dispatch({ type: "START_EDIT", preset });
@@ -261,6 +267,7 @@ export function PresetSelector() {
                         <Pencil className="size-4" />
                       </button>
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           removePreset(preset.id);
@@ -285,6 +292,7 @@ export function PresetSelector() {
                   Edit Preset
                 </span>
                 <button
+                  type="button"
                   onClick={() => dispatch({ type: "END_EDIT" })}
                   className="text-sahara-text-muted cursor-pointer hover:text-sahara-text transition-colors"
                 >
@@ -346,6 +354,7 @@ export function PresetSelector() {
                   New Preset Details
                 </span>
                 <button
+                  type="button"
                   onClick={() => dispatch({ type: "END_SAVE" })}
                   className="text-sahara-text-muted hover:text-sahara-text transition-colors"
                 >
@@ -424,6 +433,7 @@ export function PresetSelector() {
             </div>
           ) : (
             <button
+              type="button"
               onClick={() => dispatch({ type: "START_SAVE" })}
               className="w-full py-4 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest text-sahara-text-muted hover:text-sahara-primary transition-all border border-dashed border-sahara-border/30 rounded-2xl hover:border-sahara-primary/30 hover:bg-sahara-primary/5 group cursor-pointer"
             >
@@ -476,6 +486,7 @@ function DurationControl({
         </span>
         <div className="flex gap-1">
           <button
+            type="button"
             aria-label={`Decrease ${label.toLowerCase()} duration`}
             disabled={atFloor}
             onClick={() => nudge(-step)}
@@ -484,6 +495,7 @@ function DurationControl({
             -
           </button>
           <button
+            type="button"
             aria-label={`Increase ${label.toLowerCase()} duration`}
             disabled={atCeiling}
             onClick={() => nudge(step)}

@@ -114,7 +114,8 @@ describe("useTaskStore", () => {
       useTaskStore.setState({ tasks: [...mockTasks] });
       await useTaskStore.getState().updateTask(1, "Updated Name", 10);
       const state = useTaskStore.getState();
-      const updated = state.tasks.find((t) => t.id === 1)!;
+      const updated = state.tasks.find((t) => t.id === 1);
+      if (!updated) throw new Error("task 1 missing after updateTask");
       expect(updated.name).toBe("Updated Name");
       expect(updated.estimated_pomos).toBe(10);
       expect(updated.completed_pomos).toBe(1);
@@ -125,7 +126,8 @@ describe("useTaskStore", () => {
       await useTaskStore
         .getState()
         .updateTask(1, undefined, undefined, "NewProject");
-      const updated = useTaskStore.getState().tasks.find((t) => t.id === 1)!;
+      const updated = useTaskStore.getState().tasks.find((t) => t.id === 1);
+      if (!updated) throw new Error("task 1 missing after updateTask");
       expect(updated.name).toBe("Task A");
       expect(updated.project).toBe("NewProject");
     });
@@ -161,14 +163,16 @@ describe("useTaskStore", () => {
     it("optimistically increments completed_pomos", async () => {
       useTaskStore.setState({ tasks: [...mockTasks] });
       await useTaskStore.getState().incrementPomos(1);
-      const updated = useTaskStore.getState().tasks.find((t) => t.id === 1)!;
+      const updated = useTaskStore.getState().tasks.find((t) => t.id === 1);
+      if (!updated) throw new Error("task 1 missing after incrementPomos");
       expect(updated.completed_pomos).toBe(2);
     });
 
     it("does not affect other tasks", async () => {
       useTaskStore.setState({ tasks: [...mockTasks] });
       await useTaskStore.getState().incrementPomos(1);
-      const other = useTaskStore.getState().tasks.find((t) => t.id === 2)!;
+      const other = useTaskStore.getState().tasks.find((t) => t.id === 2);
+      if (!other) throw new Error("task 2 missing after incrementPomos");
       expect(other.completed_pomos).toBe(5);
     });
   });

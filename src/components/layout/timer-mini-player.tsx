@@ -64,6 +64,7 @@ export function TimerMiniPlayer() {
       <div className="bg-sahara-surface/80 backdrop-blur-2xl border border-sahara-border/20 rounded-2xl p-3 md:p-4 shadow-2xl shadow-black/20 flex items-center gap-4 md:gap-6">
         {/* Progress & Exit */}
         <button
+          type="button"
           onClick={() => navigate("/")}
           className="group relative size-12 md:w-14 md:h-14 rounded-xl flex items-center justify-center shrink-0 overflow-hidden"
         >
@@ -127,6 +128,7 @@ export function TimerMiniPlayer() {
           <div className="flex items-center gap-2">
             {status === "running" ? (
               <button
+                type="button"
                 onClick={pause}
                 className="size-10 md:w-11 md:h-11 rounded-full bg-sahara-surface border border-sahara-border/10 flex items-center justify-center text-sahara-text hover:bg-sahara-card transition-colors shadow-sm"
               >
@@ -134,6 +136,7 @@ export function TimerMiniPlayer() {
               </button>
             ) : (
               <button
+                type="button"
                 onClick={resume}
                 className="size-10 md:w-11 md:h-11 rounded-full bg-sahara-primary flex items-center justify-center text-white hover:brightness-110 transition-all shadow-lg shadow-sahara-primary/20 scale-105"
               >
@@ -143,6 +146,7 @@ export function TimerMiniPlayer() {
 
             {status === "focus_complete" ? (
               <button
+                type="button"
                 onClick={() => runDetached("Finish session", finishSession)}
                 className="size-10 md:w-11 md:h-11 rounded-full bg-emerald-500 flex items-center justify-center text-white hover:brightness-110 transition-all shadow-lg shadow-emerald-500/20"
               >
@@ -150,6 +154,7 @@ export function TimerMiniPlayer() {
               </button>
             ) : (
               <button
+                type="button"
                 onClick={skip}
                 className="size-10 md:w-11 md:h-11 rounded-full bg-sahara-surface border border-sahara-border/10 flex items-center justify-center text-sahara-text-muted hover:text-sahara-text hover:bg-sahara-card transition-colors"
                 title="Skip Phase"

@@ -13,7 +13,7 @@
       "!src-tauri/gen",
       "!src-tauri/target",
       "!**/test-results",
-      "!public/fonts"
+      "!public"
     ]
   },
   "formatter": {
@@ -36,27 +36,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
-      "a11y": {
-        "useButtonType": "warn",
-        "useSemanticElements": "warn",
-        "noLabelWithoutControl": "warn",
-        "noSvgWithoutTitle": "warn",
-        "noStaticElementInteractions": "warn",
-        "useKeyWithClickEvents": "warn",
-        "noAutofocus": "warn",
-        "useAriaPropsSupportedByRole": "warn"
-      },
-      "correctness": {
-        "useExhaustiveDependencies": "warn"
-      },
-      "style": {
-        "noNonNullAssertion": "warn",
-        "useTemplate": "warn"
-      },
-      "suspicious": {
-        "noArrayIndexKey": "warn"
-      }
+      "recommended": true
     }
   },
   "assist": {

@@ -47,6 +47,34 @@ export function CalendarTimeBlock({
   // of dashed, and drop the "start focus" action.
   const isLogged = block.session_id != null;
 
+  // `text-left`/`items-stretch` compensate for the button UA defaults
+  // (centered text, flex-start children) so the card renders as before.
+  const cardClassName = cn(
+    "h-full w-full rounded-lg border-2 px-2 py-1.5 flex flex-col justify-start items-stretch overflow-hidden transition-all text-left hover:shadow-md",
+    isLogged
+      ? "bg-sahara-bg/80 backdrop-blur-sm"
+      : "border-dashed bg-sahara-bg/60 backdrop-blur-sm",
+  );
+
+  const cardContent = (
+    <div className="flex items-start gap-1.5">
+      <span
+        className="size-2 rounded-full shrink-0 mt-0.5"
+        style={{ backgroundColor: color }}
+      />
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-bold text-sahara-text leading-tight truncate">
+          {label}
+        </p>
+        {!isShort && (
+          <p className="text-[9px] text-sahara-text-muted tabular-nums mt-0.5">
+            {formatRange(block.start_time, block.end_time)}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <div
       className="absolute left-0 z-20 group cursor-pointer"
@@ -61,90 +89,71 @@ export function CalendarTimeBlock({
         paddingLeft: 4,
         paddingRight: 4,
       }}
-      onClick={(e) => {
-        e.stopPropagation();
-        onView?.(block);
-      }}
-      onKeyDown={(e) => {
-        if ((e.key === "Enter" || e.key === " ") && onView) {
-          e.preventDefault();
-          onView(block);
-        }
-      }}
-      role={onView ? "button" : undefined}
-      tabIndex={onView ? 0 : undefined}
-      aria-label={onView ? `View details for ${label}` : undefined}
     >
-      <div
-        className={cn(
-          "h-full w-full rounded-lg border-2 px-2 py-1.5 flex flex-col justify-start overflow-hidden transition-all hover:shadow-md",
-          isLogged
-            ? "bg-sahara-bg/80 backdrop-blur-sm"
-            : "border-dashed bg-sahara-bg/60 backdrop-blur-sm",
-        )}
-        style={{ borderColor: color }}
-      >
-        <div className="flex items-start gap-1.5">
-          <span
-            className="size-2 rounded-full shrink-0 mt-0.5"
-            style={{ backgroundColor: color }}
-          />
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold text-sahara-text leading-tight truncate">
-              {label}
-            </p>
-            {!isShort && (
-              <p className="text-[9px] text-sahara-text-muted tabular-nums mt-0.5">
-                {formatRange(block.start_time, block.end_time)}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Hover actions. The buttons stop propagation on both click and
-            keydown so Enter/Space stay exclusive to their own action and never
-            bubble up to the card-level onView keyboard handler. */}
-        <div
-          className="absolute top-1 right-1 flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
-          onKeyDown={(e) => e.stopPropagation()}
+      {/* The card is a real button when it has a view action. The hover actions
+          live outside it so a button is never nested inside another button. */}
+      {onView ? (
+        <button
+          type="button"
+          className={cn(cardClassName, "cursor-pointer")}
+          style={{ borderColor: color }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onView(block);
+          }}
+          aria-label={`View details for ${label}`}
         >
-          {onStartFocus && !isLogged && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onStartFocus(block);
-              }}
-              className="p-1 rounded bg-sahara-surface/90 shadow-sm text-sahara-primary hover:bg-sahara-surface"
-              title="Start focus session"
-            >
-              <Play className="size-3" />
-            </button>
-          )}
-          {onEdit && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onEdit(block);
-              }}
-              className="p-1 rounded bg-sahara-surface/90 shadow-sm text-sahara-text-muted hover:text-sahara-primary hover:bg-sahara-surface"
-              title="Edit"
-            >
-              <Pencil className="size-3" />
-            </button>
-          )}
-          {onDelete && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete(block);
-              }}
-              className="p-1 rounded bg-sahara-surface/90 shadow-sm text-sahara-text-muted hover:text-red-500 hover:bg-sahara-surface"
-              title="Delete"
-            >
-              <Trash2 className="size-3" />
-            </button>
-          )}
+          {cardContent}
+        </button>
+      ) : (
+        <div className={cardClassName} style={{ borderColor: color }}>
+          {cardContent}
         </div>
+      )}
+
+      {/* Hover actions. They are siblings of the card button and stop
+          propagation so their click never reaches the card or the grid cell
+          underneath. */}
+      <div className="absolute top-1 right-1 flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+        {onStartFocus && !isLogged && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onStartFocus(block);
+            }}
+            className="p-1 rounded bg-sahara-surface/90 shadow-sm text-sahara-primary hover:bg-sahara-surface"
+            title="Start focus session"
+          >
+            <Play className="size-3" />
+          </button>
+        )}
+        {onEdit && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onEdit(block);
+            }}
+            className="p-1 rounded bg-sahara-surface/90 shadow-sm text-sahara-text-muted hover:text-sahara-primary hover:bg-sahara-surface"
+            title="Edit"
+          >
+            <Pencil className="size-3" />
+          </button>
+        )}
+        {onDelete && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(block);
+            }}
+            className="p-1 rounded bg-sahara-surface/90 shadow-sm text-sahara-text-muted hover:text-red-500 hover:bg-sahara-surface"
+            title="Delete"
+          >
+            <Trash2 className="size-3" />
+          </button>
+        )}
       </div>
     </div>
   );

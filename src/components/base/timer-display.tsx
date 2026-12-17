@@ -106,9 +106,10 @@ function WavyRing({
     }
   });
 
+  // `frequency` is a constant in this scope, so it is not a reactive dep.
   const staticD = useMemo(
     () => generateWavyCirclePath(cx, cy, r, amplitude, frequency, 0),
-    [cx, cy, r, amplitude, frequency],
+    [cx, cy, r, amplitude],
   );
 
   return (
@@ -194,6 +195,8 @@ export function TimerDisplay({
         width={SIZE_DESKTOP}
         height={SIZE_DESKTOP}
         className="-rotate-90 hidden md:block"
+        aria-hidden="true"
+        focusable="false"
       >
         {/* Full faded track — static */}
         <WavyRing
@@ -240,6 +243,8 @@ export function TimerDisplay({
         width={SIZE_MOBILE}
         height={SIZE_MOBILE}
         className="-rotate-90 md:hidden"
+        aria-hidden="true"
+        focusable="false"
       >
         {/* Full faded track — static */}
         <WavyRing

@@ -97,9 +97,11 @@ export function TimerControls() {
         >
           {/* Top Controls */}
           <div className="flex items-center gap-3">
-            <div
+            {/* A fieldset is the native grouping element. Tailwind's preflight
+                zeroes its default margin/padding/border, so it renders exactly
+                like the previous div. */}
+            <fieldset
               className="flex bg-sahara-card p-1 rounded-full border border-sahara-border/20"
-              role="group"
               aria-label="Timer phase"
             >
               <Button
@@ -126,7 +128,7 @@ export function TimerControls() {
               >
                 Break
               </Button>
-            </div>
+            </fieldset>
             <div className="w-px h-6 bg-sahara-border/20" />
             <PresetSelector />
           </div>

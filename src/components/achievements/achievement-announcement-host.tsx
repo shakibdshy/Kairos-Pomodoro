@@ -107,6 +107,7 @@ export function AchievementAnnouncementHost() {
           transition={{ duration: reducedMotion ? 0 : 0.22 }}
         >
           <button
+            type="button"
             data-achievement-backdrop
             className="absolute inset-0 cursor-default bg-sahara-text/30 backdrop-blur-md"
             aria-label="Close achievement announcement"
@@ -124,6 +125,7 @@ export function AchievementAnnouncementHost() {
             transition={{ type: "spring", stiffness: 230, damping: 18 }}
           >
             <button
+              type="button"
               className="absolute right-4 top-4 rounded-full p-2 text-sahara-text-muted transition-colors hover:bg-sahara-card hover:text-sahara-text"
               onClick={() => void dismissCurrent()}
               aria-label="Dismiss achievement"

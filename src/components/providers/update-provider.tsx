@@ -195,12 +195,15 @@ export function UpdateProvider({ children }: UpdateProviderProps) {
   };
 
   const showBanner = pendingUpdate && !dismissedRef.current;
+  // showBanner is a boolean, so it cannot narrow pendingUpdate for the banner
+  // body; this alias can.
+  const bannerUpdate = showBanner ? pendingUpdate : null;
 
   return (
     <UpdateContext.Provider value={value}>
       {children}
 
-      {showBanner && (
+      {bannerUpdate && (
         <div className="fixed bottom-4 right-4 z-200 max-w-sm animate-in slide-in-from-right-4 fade-in duration-300">
           <div className="bg-sahara-surface border border-sahara-border/30 rounded-2xl shadow-xl p-5 space-y-4">
             <div className="flex items-start justify-between gap-3">
@@ -213,11 +216,12 @@ export function UpdateProvider({ children }: UpdateProviderProps) {
                     Update Available
                   </p>
                   <p className="text-[11px] text-sahara-text-muted">
-                    v{pendingUpdate!.version}
+                    v{bannerUpdate.version}
                   </p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={handleDismiss}
                 aria-label="Dismiss update"
                 className="p-1 rounded-lg text-sahara-text-muted hover:text-sahara-text hover:bg-sahara-card transition-colors cursor-pointer"
@@ -226,9 +230,9 @@ export function UpdateProvider({ children }: UpdateProviderProps) {
               </button>
             </div>
 
-            {pendingUpdate!.body && (
+            {bannerUpdate.body && (
               <p className="text-xs text-sahara-text-secondary leading-relaxed line-clamp-3">
-                {pendingUpdate!.body}
+                {bannerUpdate.body}
               </p>
             )}
 
@@ -299,6 +303,7 @@ export function UpdateProvider({ children }: UpdateProviderProps) {
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setInstalledPendingRestart(false)}
                 aria-label="Dismiss"
                 className="p-1 rounded-lg text-sahara-text-muted hover:text-sahara-text hover:bg-sahara-card transition-colors cursor-pointer"

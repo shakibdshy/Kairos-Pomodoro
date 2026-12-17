@@ -237,11 +237,11 @@ export async function getCategoryAnalytics(
   endDate?: string,
 ): Promise<CategoryAnalytics[]> {
   const database = await getDb();
-  const hasRange = Boolean(startDate && endDate);
-  const rangeClause = hasRange
+  const range = startDate && endDate ? { startDate, endDate } : null;
+  const rangeClause = range
     ? "AND date(s.started_at) >= $1 AND date(s.started_at) <= $2"
     : "";
-  const params = hasRange ? [startDate!, endDate!] : [];
+  const params = range ? [range.startDate, range.endDate] : [];
   const rows = await database.select<
     {
       category_id: number | null;
@@ -274,7 +274,7 @@ export async function getCategoryAnalytics(
     (sum, row) => sum + row.total_focus_seconds,
     0,
   );
-  const dayCount = hasRange
+  const dayCount = range
     ? Math.max(
         1,
         Math.round(

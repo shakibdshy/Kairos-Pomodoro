@@ -273,6 +273,7 @@ export function TasksList() {
           {doneTasks.length > 0 && (
             <div>
               <button
+                type="button"
                 onClick={() => dispatch({ type: "TOGGLE_DONE" })}
                 className="flex items-center gap-2 mb-4 w-full text-left"
               >

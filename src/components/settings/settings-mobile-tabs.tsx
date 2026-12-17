@@ -17,6 +17,7 @@ export function SettingsMobileTabs({
       <div className="flex gap-2 min-w-max pb-1">
         {tabs.map((tab) => (
           <button
+            type="button"
             key={tab.id}
             onClick={() => onTabChange(tab.id)}
             className={cn(

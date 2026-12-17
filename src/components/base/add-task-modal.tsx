@@ -5,6 +5,7 @@ import {
   useEffectEvent,
   useMemo,
   useReducer,
+  useRef,
 } from "react";
 import { Button } from "@/components/ui/button";
 import type { Task } from "@/features/tasks/task-types";
@@ -105,17 +106,27 @@ export function AddTaskModal({
   // whenever we transition into an open state — otherwise editing shows blanks.
   // Key on `editTask?.id`, not the object: a new reference for the *same* task
   // (e.g. a background store refetch) must not blow away in-progress edits.
+  // The field reads go through a ref (updated below) so the effect depends only
+  // on the task's identity; listing `editTask` itself would re-seed on every
+  // refetch and defeat that guard.
+  const editTaskRef = useRef(editTask);
+  useEffect(() => {
+    editTaskRef.current = editTask;
+  }, [editTask]);
+
   useEffect(() => {
     if (!open) return;
-    if (editTask) {
+    const taskId = editTask?.id ?? null;
+    const task = editTaskRef.current;
+    if (task && task.id === taskId) {
       dispatch({
         type: "SET_ALL",
         payload: {
-          name: editTask.name,
-          estimatedPomos: editTask.estimated_pomos,
-          project: editTask.project || "",
-          priority: editTask.priority || "",
-          categoryId: editTask.category_id ?? null,
+          name: task.name,
+          estimatedPomos: task.estimated_pomos,
+          project: task.project || "",
+          priority: task.priority || "",
+          categoryId: task.category_id ?? null,
         },
       });
     } else {
@@ -160,9 +171,9 @@ export function AddTaskModal({
       key={editTask?.id ?? "new"}
       className="fixed inset-0 z-50 flex items-center justify-center"
     >
-      <div
+      <button
+        type="button"
         className="absolute inset-0 bg-sahara-text/30 backdrop-blur-sm"
-        role="button"
         tabIndex={0}
         onClick={onClose}
         onKeyDown={handleOverlayKeyDown}

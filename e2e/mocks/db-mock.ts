@@ -40,11 +40,13 @@ const columnDefaults = new Map<string, Map<string, unknown>>();
 })();
 
 function getTable(name: string): Map<number, Row> {
-  if (!tables.has(name)) {
-    tables.set(name, new Map());
-    autoInc.set(name, 0);
-  }
-  return tables.get(name)!;
+  const existing = tables.get(name);
+  if (existing) return existing;
+
+  const created = new Map<number, Row>();
+  tables.set(name, created);
+  autoInc.set(name, 0);
+  return created;
 }
 
 function allRows(name: string): Row[] {
@@ -217,8 +219,8 @@ export class Database {
         return { lastInsertId: 0, rowsAffected: 1 };
       }
 
-      if (id && tbl.has(id)) {
-        const row = tbl.get(id)!;
+      const row = id === null ? undefined : tbl.get(id);
+      if (row) {
         // Handle col = col + 1
         const incM = sql.match(/(\w+)\s*=\s*\1\s*\+\s*1/i);
         if (incM) {

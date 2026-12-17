@@ -81,11 +81,11 @@ describe("surfaces agree on the duration ceiling", () => {
       // The input clamps on change; simulate one step past the ceiling.
       const clamped = Math.min(maxMinutes, Math.max(1, maxMinutes + 1));
       expect(clamped).toBe(maxMinutes);
-      expect(maxMinutes).toBe(
-        MAX_DURATION_MINUTES[
-          DURATION_CONFIGS.find((c) => c.settingsKey === settingsKey)!.kind
-        ],
+      const config = DURATION_CONFIGS.find(
+        (c) => c.settingsKey === settingsKey,
       );
+      if (!config) throw new Error(`no config for ${settingsKey}`);
+      expect(maxMinutes).toBe(MAX_DURATION_MINUTES[config.kind]);
     },
   );
 

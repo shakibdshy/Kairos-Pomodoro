@@ -40,7 +40,7 @@ export function CalendarWeekStats({ summary }: CalendarWeekStatsProps) {
       icon: TrendingUp,
       label: "Peak Day",
       value: summary.peak_day
-        ? `${new Date(summary.peak_day + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} (${formatHours(summary.peak_day_seconds)})`
+        ? `${new Date(`${summary.peak_day}T00:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} (${formatHours(summary.peak_day_seconds)})`
         : "—",
       color: "text-emerald-600 dark:text-emerald-400",
       bg: "bg-emerald-50 dark:bg-emerald-950/30",

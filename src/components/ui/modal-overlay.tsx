@@ -40,20 +40,17 @@ export function ModalOverlay({
 
   return createPortal(
     <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
-      <div
+      {/* Click-to-dismiss backdrop. A real (unfocusable) button so the click
+          target has button semantics without adding a tab stop. */}
+      <button
+        type="button"
+        aria-label="Close"
         className={cn(
           "absolute inset-0 backdrop-blur-sm kairos-modal-backdrop-in",
           backdropClassName,
         )}
-        role="button"
         tabIndex={-1}
         onClick={onClose}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onClose();
-          }
-        }}
       />
       <div
         className={cn(
@@ -63,6 +60,7 @@ export function ModalOverlay({
       >
         {showCloseButton && (
           <button
+            type="button"
             onClick={onClose}
             className="absolute top-4 right-4 z-10 p-2 text-sahara-text-muted hover:text-sahara-text hover:bg-sahara-card rounded-full transition-colors"
           >

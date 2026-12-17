@@ -44,7 +44,10 @@ function createWorkerSandbox() {
       if (tick) tick();
     },
     send(data: Record<string, unknown>) {
-      self.onmessage!({ data });
+      if (!self.onmessage) {
+        throw new Error("worker script did not install an onmessage handler");
+      }
+      self.onmessage({ data });
     },
   };
 }
