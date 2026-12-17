@@ -32,10 +32,15 @@ test.describe("Backup & Restore UI", () => {
 
     await page.getByRole("button", { name: "Restore Backup" }).click();
 
-    // Confirmation prompt appears with destructive wording
+    // Confirmation prompt appears with destructive wording and an inventory
     await expect(page.getByText(/replace all current data/i)).toBeVisible();
+    await expect(page.getByText(/snapshot/i)).toBeVisible();
+    // Exporting first is the default action; a bare restore is still offered.
     await expect(
-      page.getByRole("button", { name: "Restore", exact: true }),
+      page.getByRole("button", { name: /export first, then restore/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /restore without export/i }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
 
