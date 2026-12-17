@@ -80,6 +80,7 @@ export function SettingsPage() {
                   onTimerStyleChange={(s) => updateSetting("timerStyle", s)}
                   settings={{
                     autoStartBreaks: settings.autoStartBreaks,
+                    autoUpdateCheck: settings.autoUpdateCheck,
                   }}
                   onToggle={(key, value) => updateSetting(key, value)}
                 />

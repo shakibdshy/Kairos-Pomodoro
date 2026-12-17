@@ -10,6 +10,7 @@ import {
 import type { Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { isTauri } from "@/lib/tauri";
+import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { X, Download, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -61,6 +62,10 @@ export function UpdateProvider({ children }: UpdateProviderProps) {
   const [installedPendingRestart, setInstalledPendingRestart] = useState(false);
   const dismissedRef = useRef(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Whether the automatic update check (launch + repeating interval) runs.
+  // Users can turn this off in Settings; manual checks stay available.
+  const autoUpdateCheck = useSettingsStore((s) => s.settings.autoUpdateCheck);
 
   // Read the running app's version (sourced from package.json via Tauri at
   // build time). Used to show "Current version: vX.Y.Z" in Settings so users
@@ -146,6 +151,10 @@ export function UpdateProvider({ children }: UpdateProviderProps) {
 
   useEffect(() => {
     if (!isTauri()) return;
+    // Respect the user's setting: skip scheduling the launch check and the
+    // repeating interval entirely when automatic checks are disabled. Manual
+    // checks via checkForUpdate() are unaffected.
+    if (!autoUpdateCheck) return;
 
     let cancelled = false;
 
@@ -164,7 +173,7 @@ export function UpdateProvider({ children }: UpdateProviderProps) {
         clearInterval(intervalRef.current);
       }
     };
-  }, [checkForUpdate]);
+  }, [checkForUpdate, autoUpdateCheck]);
 
   const handleDismiss = () => {
     dismissedRef.current = true;

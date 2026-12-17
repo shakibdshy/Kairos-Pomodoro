@@ -17,6 +17,7 @@ const DEFAULTS: Settings = {
   autoStartBreaks: false,
   hotkey: HOTKEY_DEFAULT,
   soundEnabled: true,
+  autoUpdateCheck: true,
   theme: "system",
   themePreset: "sahara",
   timerStyle: "solid",
