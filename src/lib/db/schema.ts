@@ -1,12 +1,6 @@
-import Database from "@tauri-apps/plugin-sql";
 import { DEFAULT_CATEGORY_COLOR } from "@/lib/constants";
+import { getDriver, type DbDriver } from "./driver";
 
-const DB_NAME = import.meta.env.DEV
-  ? "sqlite:Kairos-Pomodoro-dev.db"
-  : "sqlite:Kairos-Pomodoro.db";
-
-let db: Database | null = null;
-let dbPromise: Promise<Database> | null = null;
 let writeQueue: Promise<void> = Promise.resolve();
 
 /**
@@ -15,7 +9,7 @@ let writeQueue: Promise<void> = Promise.resolve();
  * explicit transaction control can leave COMMIT with no active transaction.
  */
 export async function withSerializedWrite<T>(
-  work: (database: Database) => Promise<T>,
+  work: (database: DbDriver) => Promise<T>,
 ): Promise<T> {
   const previous = writeQueue;
   let release!: () => void;
@@ -31,26 +25,12 @@ export async function withSerializedWrite<T>(
   }
 }
 
-export async function getDb(): Promise<Database> {
-  if (db) return db;
-
-  // Several pages load data with Promise.all during startup. Share the
-  // in-flight native connection load so those callers cannot open multiple
-  // SQLite connections to the same file and contend for the write lock.
-  if (!dbPromise) {
-    dbPromise = Database.load(DB_NAME)
-      .then(async (connection) => {
-        await connection.execute("PRAGMA busy_timeout = 10000");
-        db = connection;
-        return connection;
-      })
-      .catch((error) => {
-        dbPromise = null;
-        throw error;
-      });
-  }
-
-  return dbPromise;
+/**
+ * The data layer's only handle on the database. The connection itself, and how
+ * it is obtained, live behind the driver seam in `./driver`.
+ */
+export async function getDb(): Promise<DbDriver> {
+  return getDriver();
 }
 
 export async function initDb(): Promise<void> {
