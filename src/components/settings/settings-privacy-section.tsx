@@ -1,10 +1,10 @@
+import { AlertTriangle, Download } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { exportBackup } from "@/lib/backup";
+import { WIPED_ITEM_LABELS, WIPED_TABLES } from "@/lib/data-wipe";
 import { getDb } from "@/lib/db";
 import { isTauri } from "@/lib/tauri";
-import { WIPED_ITEM_LABELS, WIPED_TABLES } from "@/lib/data-wipe";
-import { exportBackup } from "@/lib/backup";
-import { AlertTriangle, Download } from "lucide-react";
 
 type ClearState =
   | { status: "idle" }
@@ -85,7 +85,8 @@ export function SettingsPrivacySection() {
       <div className="bg-sahara-bg/50 border border-sahara-border/15 rounded-xl md:rounded-2xl p-4 md:p-6 space-y-4">
         <p className="text-sm text-sahara-text-secondary leading-relaxed">
           All your data is stored locally on this device using SQLite. No data
-          is sent to any external server.
+          is sent to any external server; the only outbound request is the
+          optional update check, which you can turn off in General → Updates.
         </p>
         <div className="pt-4 border-t border-sahara-border/20 space-y-3">
           {state.status === "cleared" ? (
