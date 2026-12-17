@@ -30,6 +30,10 @@ _Avoid_: extra time, overrun
 A temporary halt of the countdown. Paused time counts toward neither focused time nor overtime.
 _Avoid_: break (Break is a scheduled phase, not a user-initiated halt)
 
+**Suspended time**:
+Time during which the countdown was not running because the machine was asleep or the system throttled the timer. Counts toward neither focused time nor overtime.
+_Avoid_: sleep, idle, background time, closed-lid time
+
 **Break**:
 The scheduled rest phase that follows a completed focus session.
 _Avoid_: pause, rest
@@ -37,6 +41,10 @@ _Avoid_: pause, rest
 **Finish**:
 Ending a session before its countdown reaches zero, keeping it in history with its focused time.
 _Avoid_: stop, complete (complete means the countdown ran out on its own)
+
+**Skip**:
+Ending the current phase before its countdown reaches zero, to move straight to the next phase. A work phase skipped after its countdown already ran out counts as completed. One skipped before that counts as started but not completed — a third outcome, distinct from Finish (kept in history) and from Abandon (discarded entirely).
+_Avoid_: abort, cancel, jump
 
 **Abandon**:
 Ending a session and discarding it entirely; it never appears in history or stats.

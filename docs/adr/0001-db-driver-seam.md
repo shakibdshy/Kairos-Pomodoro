@@ -1,0 +1,7 @@
+# A database driver seam, so migrations and restore run against real SQLite
+
+The data layer imports the Tauri SQL plugin directly and every module goes through one access point, which means the two riskiest paths — migrations and restore — could only ever be tested against hand-written fakes, and one of those fakes cannot even parse the application's own seed statements. We decided that the data layer depends on a narrow driver contract (execute a statement, select rows, return a last-insert identifier) with two adapters: the plugin in production, real SQLite in tests. The cost is one indirection that a future reader may mistake for ceremony; the benefit is that the SQL we ship is the SQL we test.
+
+**Considered Options**: keep the fakes and unit-test only the pure validation logic (rejected: leaves the restore path's SQL unverified, which is exactly where data is destroyed); drive the packaged app through WebDriver (rejected: disproportionate effort, and WebKitGTK WebDriver in CI is fragile, for less coverage than a driver swap).
+
+**Consequences**: tests gain a real database, so assertions move from emitted SQL strings to observed rows. The existing test that asserts SQL text becomes redundant and should be retired rather than extended. Any future second store must be added behind the same contract rather than reached around it. Sequencing matters: the seam lands before the restore and migration work, because it exists to make that work testable.
