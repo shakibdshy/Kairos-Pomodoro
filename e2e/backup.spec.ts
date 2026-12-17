@@ -32,9 +32,9 @@ test.describe("Backup & Restore UI", () => {
 
     await page.getByRole("button", { name: "Restore Backup" }).click();
 
-    // Confirmation prompt appears with destructive wording and an inventory
-    await expect(page.getByText(/replace all current data/i)).toBeVisible();
-    await expect(page.getByText(/snapshot/i)).toBeVisible();
+    // Confirmation prompt appears with the data inventory and the snapshot name
+    await expect(page.getByText(/journal entries, and badges/i)).toBeVisible();
+    await expect(page.getByText(/kairos-pre-restore-/i)).toBeVisible();
     // Exporting first is the default action; a bare restore is still offered.
     await expect(
       page.getByRole("button", { name: /export first, then restore/i }),
