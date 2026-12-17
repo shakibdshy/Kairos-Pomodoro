@@ -452,6 +452,8 @@ export async function restoreBackupPayload(
 
   const data = validation.payload.data;
   let snapshotPath: string | undefined;
+  /** Only once this flips can the database differ from its original state. */
+  let wipeStarted = false;
 
   try {
     const db = await getDb();
@@ -506,6 +508,7 @@ export async function restoreBackupPayload(
     };
 
     // Wipe (reverse dependency order so FK refs clear cleanly).
+    wipeStarted = true;
     for (const table of [...TABLES].reverse()) {
       try {
         await execWithRetry(`DELETE FROM ${table}`);
@@ -622,10 +625,15 @@ export async function restoreBackupPayload(
     const snapshotNote = snapshotPath
       ? ` Your previous data was snapshotted to ${snapshotPath}.`
       : "";
+    // A failure before the wipe left the database exactly as it was; saying it
+    // "may be partly restored" there would be alarming and wrong.
+    const stateNote = wipeStarted
+      ? " The database may be partly restored, not in its original state."
+      : " Nothing was changed: the restore stopped before replacing any data.";
     return {
       ok: false,
       snapshotPath,
-      error: `${err?.message ?? "Unknown error"} The database may be partly restored, not in its original state.${snapshotNote} (see dev console for details)`,
+      error: `${err?.message ?? "Unknown error"}${stateNote}${snapshotNote} (see dev console for details)`,
     };
   }
 }
