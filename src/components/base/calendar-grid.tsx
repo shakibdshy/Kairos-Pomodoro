@@ -68,8 +68,12 @@ function buildSessionsByDay(
   for (const s of sessions) {
     if (hiddenSessionIds.has(s.id)) continue;
     const key = toDateString(new Date(s.started_at));
-    if (!map.has(key)) map.set(key, []);
-    map.get(key)!.push(s);
+    let list = map.get(key);
+    if (!list) {
+      list = [];
+      map.set(key, list);
+    }
+    list.push(s);
   }
   return map;
 }
@@ -80,8 +84,12 @@ function buildBlocksByDay(
   const map = new Map<string, TimeBlockWithMeta[]>();
   for (const b of blocks) {
     const key = toDateString(new Date(b.start_time));
-    if (!map.has(key)) map.set(key, []);
-    map.get(key)!.push(b);
+    let list = map.get(key);
+    if (!list) {
+      list = [];
+      map.set(key, list);
+    }
+    list.push(b);
   }
   return map;
 }
@@ -267,7 +275,14 @@ export function computeDayLayout(
         (durationMin / 60) * BASE_HOUR_HEIGHT,
         MIN_BLOCK_HEIGHT,
       );
-      const { columnIndex, columnCount, stackIndex } = blockColumns.get(index)!;
+      // Every block gets a column entry in assignBlockColumns; the fallback
+      // keeps this total without a non-null assertion.
+      const column = blockColumns.get(index) ?? {
+        columnIndex: 0,
+        columnCount: 1,
+        stackIndex: 0,
+      };
+      const { columnIndex, columnCount, stackIndex } = column;
       return { block, topPx, heightPx, columnIndex, columnCount, stackIndex };
     });
 
@@ -370,17 +385,25 @@ function CalendarMobileView({
               today && "bg-sahara-primary-light/10",
             )}
             style={{ minHeight: layout.totalHeight }}
-            onClick={(e) => {
-              if (!onCreateBlock) return;
-              const target = e.currentTarget.getBoundingClientRect();
-              const y = e.clientY - target.top;
-              const hour = resolveHourFromY(y, layout, hours);
-              onCreateBlock(dayDate, hour);
-            }}
           >
-            {hours.map((_, hIdx) => (
+            {/* Empty-slot click target. It stays a real button (rather than a
+                click handler on the column) so the slot is keyboard reachable
+                and sits beneath the cards, which handle their own clicks. */}
+            <button
+              type="button"
+              aria-label="Create time block"
+              className="absolute inset-0 z-0"
+              onClick={(e) => {
+                if (!onCreateBlock) return;
+                const target = e.currentTarget.getBoundingClientRect();
+                const y = e.clientY - target.top;
+                const hour = resolveHourFromY(y, layout, hours);
+                onCreateBlock(dayDate, hour);
+              }}
+            />
+            {hours.map((hour, hIdx) => (
               <div
-                key={hIdx}
+                key={hour}
                 className="border-b border-sahara-border/8"
                 style={{
                   height: layout.hourTopPx[hIdx + 1] - layout.hourTopPx[hIdx],
@@ -565,21 +588,27 @@ function CalendarDesktopView({
               <div
                 key={day.toDateString()}
                 className={cn(
-                  "relative border-r last:border-r-0 border-sahara-border/15 cursor-pointer",
+                  "relative border-r last:border-r-0 border-sahara-border/15",
                   today && "bg-sahara-primary-light/30",
                 )}
                 style={{ minHeight: layout.totalHeight }}
-                onClick={(e) => {
-                  if (!onCreateBlock) return;
-                  const target = e.currentTarget.getBoundingClientRect();
-                  const y = e.clientY - target.top;
-                  const hour = resolveHourFromY(y, layout, hours);
-                  onCreateBlock(day, hour);
-                }}
               >
-                {hours.map((_, hIdx) => (
+                {/* Empty-slot click target, same pattern as the mobile view. */}
+                <button
+                  type="button"
+                  aria-label="Create time block"
+                  className="absolute inset-0 z-0 cursor-pointer"
+                  onClick={(e) => {
+                    if (!onCreateBlock) return;
+                    const target = e.currentTarget.getBoundingClientRect();
+                    const y = e.clientY - target.top;
+                    const hour = resolveHourFromY(y, layout, hours);
+                    onCreateBlock(day, hour);
+                  }}
+                />
+                {hours.map((hour, hIdx) => (
                   <div
-                    key={hIdx}
+                    key={hour}
                     className="border-b border-sahara-border/10"
                     style={{
                       height:
@@ -710,7 +739,7 @@ export function CalendarGrid({
   const todayIdx = weekDays.findIndex(isToday);
 
   const [selectedMobileDay, setSelectedMobileDay] = useState(
-    todayIdx >= 0 ? todayIdx : 0,
+    Math.max(todayIdx, 0),
   );
 
   useEffect(() => {

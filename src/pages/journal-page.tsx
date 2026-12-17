@@ -1,5 +1,5 @@
 import { BookOpen, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MainLayout } from "@/components/template/main-layout";
 import { Button } from "@/components/ui/button";
 import type { JournalEntry, SessionNoteEntry } from "@/lib/db";
@@ -26,7 +26,7 @@ const MOOD_EMOJI: Record<string, string> = {
 };
 
 function formatDayLabel(dateStr: string): string {
-  const d = new Date(dateStr + "T00:00:00");
+  const d = new Date(`${dateStr}T00:00:00`);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const yesterday = new Date(today);
@@ -56,6 +56,19 @@ export function JournalPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Focus the field the user just opened. Done with a ref instead of the
+  // autoFocus attribute, which can steal focus while the page is mounting.
+  const composerRef = useRef<HTMLTextAreaElement>(null);
+  const editRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (composing) composerRef.current?.focus();
+  }, [composing]);
+
+  useEffect(() => {
+    if (editingId !== null) editRef.current?.focus();
+  }, [editingId]);
+
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -74,29 +87,26 @@ export function JournalPage() {
 
     // Merge journal entries + session notes by day.
     const byDay = new Map<string, DayGroup>();
+    // One bucket per day, created on first use. Returning it from the helper
+    // removes the "create if missing, then assert non-null" step at each site.
+    const dayGroup = (key: string): DayGroup => {
+      const existing = byDay.get(key);
+      if (existing) return existing;
+      const created: DayGroup = {
+        date: key,
+        label: formatDayLabel(key),
+        journal: [],
+        sessionNotes: [],
+      };
+      byDay.set(key, created);
+      return created;
+    };
+
     for (const j of journal) {
-      const key = j.date;
-      if (!byDay.has(key)) {
-        byDay.set(key, {
-          date: key,
-          label: formatDayLabel(key),
-          journal: [],
-          sessionNotes: [],
-        });
-      }
-      byDay.get(key)!.journal.push(j);
+      dayGroup(j.date).journal.push(j);
     }
     for (const n of sessionNotes) {
-      const key = dateFromISO(n.started_at);
-      if (!byDay.has(key)) {
-        byDay.set(key, {
-          date: key,
-          label: formatDayLabel(key),
-          journal: [],
-          sessionNotes: [],
-        });
-      }
-      byDay.get(key)!.sessionNotes.push(n);
+      dayGroup(dateFromISO(n.started_at)).sessionNotes.push(n);
     }
 
     const sorted = Array.from(byDay.values()).sort((a, b) =>
@@ -204,6 +214,7 @@ export function JournalPage() {
           <div className="mb-6 bg-red-500/10 border border-red-500/30 rounded-xl p-3 flex items-start gap-2">
             <span className="text-xs text-red-600 flex-1">{error}</span>
             <button
+              type="button"
               onClick={() => setError(null)}
               className="text-xs text-red-600 hover:text-red-700 font-medium"
             >
@@ -216,7 +227,7 @@ export function JournalPage() {
         {composing && (
           <div className="mb-8 bg-sahara-surface border border-sahara-border/20 rounded-2xl p-4 md:p-5">
             <textarea
-              autoFocus
+              ref={composerRef}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="What's on your mind? Capture a win, a lesson, or a distraction to avoid next time…"
@@ -297,7 +308,7 @@ export function JournalPage() {
                       {editingId === entry.id ? (
                         <div>
                           <textarea
-                            autoFocus
+                            ref={editRef}
                             value={editDraft}
                             onChange={(e) => setEditDraft(e.target.value)}
                             rows={3}
@@ -336,6 +347,7 @@ export function JournalPage() {
                             </span>
                             <div className="flex gap-1">
                               <button
+                                type="button"
                                 onClick={() => startEdit(entry)}
                                 className="p-1.5 rounded-md text-sahara-text-muted hover:text-sahara-primary hover:bg-sahara-card transition-colors"
                                 title="Edit"
@@ -343,6 +355,7 @@ export function JournalPage() {
                                 <Pencil className="size-3.5" />
                               </button>
                               <button
+                                type="button"
                                 onClick={() => handleDelete(entry.id)}
                                 className="p-1.5 rounded-md text-sahara-text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors"
                                 title="Delete"

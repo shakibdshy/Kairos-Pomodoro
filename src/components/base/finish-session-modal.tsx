@@ -75,7 +75,9 @@ export function FinishSessionModal({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
+          role="img"
         >
+          <title>Close</title>
           <path d="M18 6 6 18" />
           <path d="m6 6 12 12" />
         </svg>

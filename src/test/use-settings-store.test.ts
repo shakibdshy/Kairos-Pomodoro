@@ -24,7 +24,13 @@ vi.mock("@/lib/db", () => {
   };
 });
 
-const { __resetMockStore } = (await import("@/lib/db")) as any;
+// The vi.mock factory above adds a test-only reset helper that the real module
+// does not export, so widen the module type with just that member.
+type DbMockModule = typeof import("@/lib/db") & {
+  __resetMockStore: () => void;
+};
+
+const { __resetMockStore } = (await import("@/lib/db")) as DbMockModule;
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -39,14 +39,14 @@ export function DateRangePicker({ value, onChange }: DateRangePickerProps) {
 
       {open && (
         <>
-          <div
+          {/* Click-away backdrop. A real (unfocusable) button so the target
+              has button semantics without adding a tab stop. */}
+          <button
+            type="button"
+            aria-label="Close"
             className="fixed inset-0 z-10"
-            role="button"
             tabIndex={-1}
             onClick={() => setOpen(false)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setOpen(false);
-            }}
           />
           <div className="absolute right-0 top-full mt-1 z-20 bg-sahara-surface border border-sahara-border/20 rounded-xl shadow-lg p-1 w-36 animate-in fade-in slide-in-from-top-2 duration-150">
             {PERIOD_OPTIONS.map((opt) => (

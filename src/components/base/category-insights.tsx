@@ -20,9 +20,6 @@ export function CategoryInsights({
   const [categories, setCategories] = useState<CategoryAnalytics[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const requestScope =
-    scope === "allTime" ? "allTime" : `${startDate}:${endDate}`;
-
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -45,7 +42,7 @@ export function CategoryInsights({
     return () => {
       cancelled = true;
     };
-  }, [requestScope, scope]);
+  }, [scope, startDate, endDate]);
 
   return (
     <div className="space-y-4">

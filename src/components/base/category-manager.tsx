@@ -95,9 +95,9 @@ export function CategoryManager({
 
   return (
     <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
-      <div
+      <button
+        type="button"
         className="absolute inset-0 bg-black/20 backdrop-blur-sm"
-        role="button"
         tabIndex={-1}
         onClick={onClose}
         onKeyDown={(e) => {
@@ -224,12 +224,14 @@ export function CategoryManager({
                               Delete?
                             </span>
                             <button
+                              type="button"
                               onClick={() => handleDelete(category.id)}
                               className="text-sm cursor-pointer font-bold text-white px-1.5 py-0.5 rounded bg-red-600 hover:bg-red-700 transition-colors"
                             >
                               Confirm
                             </button>
                             <button
+                              type="button"
                               onClick={() =>
                                 dispatch({ type: "CANCEL_DELETE" })
                               }

@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, Download, Upload } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { exportBackup, importBackup } from "@/lib/backup";
 import { getSetting, setSetting } from "@/lib/db";
@@ -18,16 +18,31 @@ export function SettingsBackupSection() {
   const [restoreStatus, setRestoreStatus] = useState<Status>({ kind: "idle" });
   const [lastBackup, setLastBackup] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
 
-  // Load last backup timestamp lazily on first interaction.
-  const refreshLastBackup = async () => {
-    try {
-      const v = await getSetting(LAST_BACKUP_KEY);
-      setLastBackup(v);
-    } catch {
-      // ignore
-    }
-  };
+  // Load last backup timestamp lazily on first interaction. Listening
+  // imperatively keeps the handlers off the <section>, which is a static
+  // element (`noStaticElementInteractions`).
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const refreshLastBackup = async () => {
+      try {
+        setLastBackup(await getSetting(LAST_BACKUP_KEY));
+      } catch {
+        // ignore
+      }
+    };
+    const handler = () => {
+      void refreshLastBackup();
+    };
+    el.addEventListener("mouseenter", handler);
+    el.addEventListener("focusin", handler);
+    return () => {
+      el.removeEventListener("mouseenter", handler);
+      el.removeEventListener("focusin", handler);
+    };
+  }, []);
 
   const handleExport = async () => {
     if (!isTauri()) return;
@@ -101,7 +116,7 @@ export function SettingsBackupSection() {
   };
 
   return (
-    <section onFocus={refreshLastBackup} onMouseEnter={refreshLastBackup}>
+    <section ref={sectionRef}>
       <h3 className="font-serif text-xl md:text-2xl text-sahara-text mb-6 md:mb-8">
         Backup & Restore
       </h3>

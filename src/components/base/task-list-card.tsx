@@ -24,6 +24,11 @@ export function TaskListCard({
   const isDone = task.completed_pomos >= task.estimated_pomos;
 
   return (
+    // A real <button> is unusable here: the card nests its own action buttons
+    // (focus/complete/edit/delete) so it would be invalid HTML, and `display`
+    // would flip from block to inline-block. Keeping the div also avoids
+    // re-deriving the whole card's keyboard model.
+    // biome-ignore lint/a11y/useSemanticElements: nested action buttons make <button> invalid here and would change layout
     <div
       role="button"
       tabIndex={0}
@@ -60,6 +65,7 @@ export function TaskListCard({
             <>
               {onFocus && (
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onFocus();
@@ -71,6 +77,7 @@ export function TaskListCard({
                 </button>
               )}
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onCompletePomo();
@@ -83,6 +90,7 @@ export function TaskListCard({
             </>
           )}
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onEdit();
@@ -93,6 +101,7 @@ export function TaskListCard({
             <Edit3 className="size-3.5 text-sahara-text-muted hover:text-sahara-text" />
           </button>
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onDelete();

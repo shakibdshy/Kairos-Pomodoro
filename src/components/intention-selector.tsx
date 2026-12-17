@@ -105,10 +105,14 @@ export function IntentionSelector({
         {/* Free-text intention prompt */}
         {onCustomIntentionChange && (
           <div className="px-6 pt-5">
-            <label className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest">
+            <label
+              htmlFor="intention-focus"
+              className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest"
+            >
               What's your focus?
             </label>
             <input
+              id="intention-focus"
               type="text"
               placeholder="e.g. Draft the intro without editing"
               value={customIntention ?? ""}

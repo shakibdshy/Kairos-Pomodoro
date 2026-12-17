@@ -30,6 +30,7 @@ export function MobileNav() {
           const isActive = location.pathname === item.path;
           return (
             <button
+              type="button"
               key={item.path}
               onClick={() => navigate(item.path)}
               className={cn(
@@ -62,6 +63,7 @@ export function MobileNav() {
 
         <div className="flex items-center gap-1 pl-2 border-l border-sahara-border/20">
           <button
+            type="button"
             onClick={() => navigate("/onboarding")}
             className="flex items-center justify-center p-2 text-sahara-text-muted hover:text-sahara-text-secondary transition-colors cursor-pointer"
             title="Help"
@@ -69,6 +71,7 @@ export function MobileNav() {
             <HelpCircle className="size-4.5" />
           </button>
           <button
+            type="button"
             onClick={() => navigate("/settings")}
             className={cn(
               "flex items-center justify-center p-2 transition-colors cursor-pointer",

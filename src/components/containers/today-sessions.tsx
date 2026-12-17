@@ -35,6 +35,7 @@ export function TodaySessions() {
   return (
     <div className="w-full border-t border-sahara-border/30 pt-6 md:pt-8 mt-6 md:mt-8">
       <button
+        type="button"
         onClick={() => setIsCollapsed(!isCollapsed)}
         className="w-full flex items-center justify-between mb-4 md:mb-6 group"
       >

@@ -93,6 +93,7 @@ export function Providers({ children }: ProvidersProps) {
           <p className="text-red-500 text-sm">Failed to initialize database.</p>
           <p className="text-sahara-text-muted text-xs">{error}</p>
           <button
+            type="button"
             onClick={() => window.location.reload()}
             className="px-4 py-2 bg-sahara-primary text-white rounded-xl text-xs font-bold tracking-widest uppercase cursor-pointer"
           >

@@ -218,10 +218,14 @@ export function TimeBlockForm({
       <div className="px-6 py-5 space-y-4 max-h-[70vh] overflow-y-auto">
         {/* Title */}
         <div>
-          <label className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest">
+          <label
+            htmlFor="time-block-title"
+            className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest"
+          >
             Title (optional)
           </label>
           <input
+            id="time-block-title"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -233,10 +237,14 @@ export function TimeBlockForm({
         {/* Time range */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest">
+            <label
+              htmlFor="time-block-start"
+              className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest"
+            >
               Start
             </label>
             <input
+              id="time-block-start"
               type="datetime-local"
               value={start}
               max={toLocalInput(new Date())}
@@ -245,10 +253,14 @@ export function TimeBlockForm({
             />
           </div>
           <div>
-            <label className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest">
+            <label
+              htmlFor="time-block-end"
+              className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest"
+            >
               End
             </label>
             <input
+              id="time-block-end"
               type="datetime-local"
               value={end}
               min={start ? getMinimumEnd(start) : undefined}
@@ -265,10 +277,14 @@ export function TimeBlockForm({
         {/* Task link */}
         {selectableTasks.length > 0 && (
           <div>
-            <label className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest">
+            <label
+              htmlFor="time-block-task"
+              className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest"
+            >
               Task (optional)
             </label>
             <select
+              id="time-block-task"
               value={taskId}
               onChange={(e) => setTaskId(e.target.value)}
               className="w-full mt-2 px-4 py-3 bg-sahara-bg/40 border border-sahara-border/20 rounded-xl text-sm text-sahara-text focus:outline-none focus:border-sahara-primary/50 focus:ring-2 focus:ring-sahara-primary/10 transition-all appearance-none cursor-pointer"
@@ -284,10 +300,12 @@ export function TimeBlockForm({
         )}
 
         {/* Category */}
-        <div>
-          <label className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest">
+        {/* fieldset/legend label the button group; the reset classes neutralise
+            the user-agent fieldset border/padding so the layout is unchanged. */}
+        <fieldset className="m-0 min-w-0 border-0 p-0">
+          <legend className="p-0 text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest">
             Category (optional)
-          </label>
+          </legend>
           <div className="flex flex-wrap gap-2 mt-2">
             <button
               type="button"
@@ -324,7 +342,7 @@ export function TimeBlockForm({
               Block will use this category's color.
             </p>
           )}
-        </div>
+        </fieldset>
       </div>
 
       {error && (

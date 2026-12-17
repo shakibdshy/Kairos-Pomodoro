@@ -22,6 +22,7 @@ export function SettingsSidebar({
     <nav className="hidden md:flex flex-col gap-1 w-36 shrink-0 pt-1">
       {tabs.map((tab) => (
         <button
+          type="button"
           key={tab.id}
           onClick={() => onTabChange(tab.id)}
           className={cn(

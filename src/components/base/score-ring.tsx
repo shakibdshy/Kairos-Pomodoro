@@ -27,7 +27,13 @@ export function ScoreRing({
       style={{ width: size }}
     >
       <div className="relative" style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="-rotate-90">
+        <svg
+          width={size}
+          height={size}
+          className="-rotate-90"
+          aria-hidden="true"
+          focusable="false"
+        >
           <circle
             cx={size / 2}
             cy={size / 2}

@@ -1,5 +1,12 @@
 import { Loader2, Plus } from "lucide-react";
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate } from "react-router-dom";
 import { CalendarGrid } from "@/components/base/calendar-grid";
 import { CalendarWeekNav } from "@/components/base/calendar-week-nav";
@@ -107,15 +114,28 @@ export function CalendarDashboard() {
   // Bump to force the data-load effect to re-run (after a block CRUD op).
   const [reloadNonce, setReloadNonce] = useState(0);
 
-  const monday = getMonday(new Date(Date.now() + weekOffset * 7 * 86400000));
-  const sunday = new Date(monday);
-  sunday.setDate(sunday.getDate() + 6);
+  // Memoise the week window. `new Date()` produces a fresh object every render,
+  // so the load effect below can only safely depend on these when they are
+  // stable — otherwise the effect would re-run on every render.
+  const monday = useMemo(
+    () => getMonday(new Date(Date.now() + weekOffset * 7 * 86400000)),
+    [weekOffset],
+  );
+  const sunday = useMemo(() => {
+    const d = new Date(monday);
+    d.setDate(d.getDate() + 6);
+    return d;
+  }, [monday]);
   const weekDays = getWeekDates(monday);
   const weekKey = `${toISODate(monday)}_${toISODate(sunday)}`;
 
   useEffect(() => {
-    if (loadedRef.current === weekKey) return;
-    loadedRef.current = weekKey;
+    // `reloadNonce` is bumped to force a refetch after a block CRUD op; folding
+    // it into the guard key lets a manual reload re-run even when the visible
+    // week is unchanged.
+    const requestKey = `${weekKey}:${reloadNonce}`;
+    if (loadedRef.current === requestKey) return;
+    loadedRef.current = requestKey;
 
     let cancelled = false;
     loadingRef.current = true;
@@ -160,7 +180,7 @@ export function CalendarDashboard() {
       cancelled = true;
       clearTimeout(timeoutId);
     };
-  }, [weekKey, reloadNonce]);
+  }, [weekKey, reloadNonce, monday, sunday]);
 
   const handlePrev = useCallback(() => {
     loadedRef.current = null;

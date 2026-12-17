@@ -45,23 +45,28 @@ export function AnalyticsDashboard({
     avg_break_seconds: 0,
   });
   const loadingRef = useRef(true);
+  // The effect refreshes allTime, so depending on the state value would loop.
+  // A ref gives the failure fallback the latest value without re-running.
+  const allTimeRef = useRef(allTime);
+  allTimeRef.current = allTime;
   const [internalPeriod, setInternalPeriod] = useState<DatePeriod>("last7days");
 
   const period = externalPeriod ?? internalPeriod;
   const setPeriod = onPeriodChange ?? setInternalPeriod;
 
   const range = getDateRange(period);
+  const { startDate, endDate } = range;
 
   useEffect(() => {
     let cancelled = false;
     loadingRef.current = true;
 
     Promise.all([
-      getWeeklyData(range.startDate, range.endDate).catch(() => []),
+      getWeeklyData(startDate, endDate).catch(() => []),
       Promise.all([getCurrentStreak(), getBestStreak()])
         .then(([current, best]) => ({ current, best }))
         .catch(() => ({ current: 0, best: 0 })),
-      getAllTimeStats().catch(() => allTime),
+      getAllTimeStats().catch(() => allTimeRef.current),
     ]).then(async ([wd, st, at]) => {
       const [sc, bd] = await Promise.all([
         getDailyScore(undefined, st.current).catch(() => 0),
@@ -80,7 +85,7 @@ export function AnalyticsDashboard({
     return () => {
       cancelled = true;
     };
-  }, [range.startDate, range.endDate]);
+  }, [startDate, endDate]);
 
   const totalFocusSec = weekData.reduce((s, d) => s + d.total_seconds, 0);
   const totalSessions = weekData.reduce((s, d) => s + d.session_count, 0);
