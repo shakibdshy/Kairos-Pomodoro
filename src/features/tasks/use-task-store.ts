@@ -1,14 +1,14 @@
 import { create } from "zustand";
 import type { Task } from "@/features/tasks/task-types";
 import {
-  getTasks,
   addTask as dbAddTask,
-  updateTask as dbUpdateTask,
   deleteTask as dbDeleteTask,
-  toggleTaskArchived,
-  incrementTaskPomos,
+  updateTask as dbUpdateTask,
   getSetting,
+  getTasks,
+  incrementTaskPomos,
   setSetting,
+  toggleTaskArchived,
 } from "@/lib/db";
 
 interface TaskStore {

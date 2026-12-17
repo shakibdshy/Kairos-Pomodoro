@@ -1,7 +1,7 @@
 import { CheckCircle2, Target, TrendingUp, Zap } from "lucide-react";
+import { cn } from "@/lib/cn";
 import type { Session } from "@/lib/session-utils";
 import { formatDuration, formatTotalTime } from "@/lib/session-utils";
-import { cn } from "@/lib/cn";
 
 interface StatItem {
   label: string;
@@ -77,7 +77,12 @@ export function SessionStatsCards({ sessions }: SessionStatsCardsProps) {
                 stat.bg,
               )}
             >
-              <Icon className={cn("size-5 md:w-6 md:h-6 lg:w-5.5 lg:h-5.5", stat.color)} />
+              <Icon
+                className={cn(
+                  "size-5 md:w-6 md:h-6 lg:w-5.5 lg:h-5.5",
+                  stat.color,
+                )}
+              />
             </div>
             <p className="text-lg md:text-xl lg:text-lg font-black tabular-nums text-sahara-text tracking-tight">
               {stat.value}

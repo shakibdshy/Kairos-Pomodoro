@@ -1,13 +1,3 @@
-import { getDb } from "./schema";
-import type {
-  CategoryAnalytics,
-  CategoryBreakdown,
-  DayData,
-  MoodStat,
-  SessionNoteEntry,
-  CompletedTaskEntry,
-} from "./types";
-import { computeDailyScore } from "@/lib/productivity-score";
 import {
   CONSISTENCY_STREAK_THRESHOLD,
   DEFAULT_CATEGORY_COLOR,
@@ -15,6 +5,16 @@ import {
   MARATHON_SESSIONS_PER_DAY,
   MONTHLY_QUALIFYING_SESSIONS,
 } from "@/lib/constants";
+import { computeDailyScore } from "@/lib/productivity-score";
+import { getDb } from "./schema";
+import type {
+  CategoryAnalytics,
+  CategoryBreakdown,
+  CompletedTaskEntry,
+  DayData,
+  MoodStat,
+  SessionNoteEntry,
+} from "./types";
 
 export async function getCategoryBreakdown(
   startDate?: string,
@@ -152,9 +152,7 @@ export async function getCurrentStreak(): Promise<number> {
     const [by, bm, bd] = row.days.split("-").map(Number);
     const dateA = new Date(ay, am - 1, ad);
     const dateB = new Date(by, bm - 1, bd);
-    const diffDays = Math.round(
-      (dateA.getTime() - dateB.getTime()) / 86400000,
-    );
+    const diffDays = Math.round((dateA.getTime() - dateB.getTime()) / 86400000);
     if (diffDays === streak) {
       streak++;
     } else {
@@ -177,9 +175,7 @@ export async function getBestStreak(): Promise<number> {
     const [by, bm, bd] = rows[i].days.split("-").map(Number);
     const dateA = new Date(ay, am - 1, ad);
     const dateB = new Date(by, bm - 1, bd);
-    const diffDays = Math.round(
-      (dateB.getTime() - dateA.getTime()) / 86400000,
-    );
+    const diffDays = Math.round((dateB.getTime() - dateA.getTime()) / 86400000);
     if (diffDays === 1) {
       currentStreak++;
       bestStreak = Math.max(bestStreak, currentStreak);
@@ -274,7 +270,10 @@ export async function getCategoryAnalytics(
     params,
   );
 
-  const totalFocus = rows.reduce((sum, row) => sum + row.total_focus_seconds, 0);
+  const totalFocus = rows.reduce(
+    (sum, row) => sum + row.total_focus_seconds,
+    0,
+  );
   const dayCount = hasRange
     ? Math.max(
         1,
@@ -296,7 +295,9 @@ export async function getCategoryAnalytics(
           ? Math.round(row.total_focus_seconds / row.active_days)
           : 0,
     percentage_of_focus:
-      totalFocus > 0 ? Math.round((row.total_focus_seconds / totalFocus) * 100) : 0,
+      totalFocus > 0
+        ? Math.round((row.total_focus_seconds / totalFocus) * 100)
+        : 0,
   }));
 }
 
@@ -460,14 +461,18 @@ export async function getDailyScore(
     distracted: 0,
   };
 
-  const streak = streakDays ?? await getCurrentStreak().catch(() => 0);
+  const streak = streakDays ?? (await getCurrentStreak().catch(() => 0));
 
   return computeDailyScore({
     focusSeconds: t.focus_seconds,
     sessionsStarted: t.started,
     sessionsCompleted: t.completed,
     streakDays: streak,
-    moodCounts: { focused: t.focused, neutral: t.neutral, distracted: t.distracted },
+    moodCounts: {
+      focused: t.focused,
+      neutral: t.neutral,
+      distracted: t.distracted,
+    },
   });
 }
 
@@ -497,7 +502,8 @@ export async function getEarnedBadges(streaks?: {
   }));
   const bestStreak = streaks?.bestStreak ?? progress.bestStreak;
   const currentStreak = streaks?.currentStreak ?? progress.currentStreak;
-  const consistency = Math.max(bestStreak, currentStreak) >= CONSISTENCY_STREAK_THRESHOLD;
+  const consistency =
+    Math.max(bestStreak, currentStreak) >= CONSISTENCY_STREAK_THRESHOLD;
 
   return [
     {

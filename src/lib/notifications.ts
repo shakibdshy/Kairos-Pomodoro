@@ -1,5 +1,5 @@
-import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { useNotificationStore } from "@/features/notifications/use-notification-store";
+import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { isTauri } from "@/lib/tauri";
 
 type NotificationType = "session-complete" | "break-over" | "focus-complete";

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useTaskStore } from "@/features/tasks/use-task-store";
 
 const mockTasks = [
@@ -122,7 +122,9 @@ describe("useTaskStore", () => {
 
     it("does not change fields that are undefined", async () => {
       useTaskStore.setState({ tasks: [...mockTasks] });
-      await useTaskStore.getState().updateTask(1, undefined, undefined, "NewProject");
+      await useTaskStore
+        .getState()
+        .updateTask(1, undefined, undefined, "NewProject");
       const updated = useTaskStore.getState().tasks.find((t) => t.id === 1)!;
       expect(updated.name).toBe("Task A");
       expect(updated.project).toBe("NewProject");

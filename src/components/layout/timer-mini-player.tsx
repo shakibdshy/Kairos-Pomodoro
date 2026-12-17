@@ -1,16 +1,16 @@
-import { runDetached } from "@/lib/run-detached";
 import {
-  Play,
-  Pause,
-  Square,
-  SkipForward,
-  Maximize2,
   Hash,
+  Maximize2,
+  Pause,
+  Play,
+  SkipForward,
+  Square,
 } from "lucide-react";
-import { useTimerStore } from "@/features/timer/use-timer-store";
-import { useTaskStore } from "@/features/tasks/use-task-store";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useTaskStore } from "@/features/tasks/use-task-store";
+import { useTimerStore } from "@/features/timer/use-timer-store";
 import { cn } from "@/lib/cn";
+import { runDetached } from "@/lib/run-detached";
 import { formatDuration } from "@/lib/session-utils";
 
 export function TimerMiniPlayer() {

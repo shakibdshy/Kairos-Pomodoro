@@ -1,18 +1,18 @@
-import { useReducer, useEffect } from "react";
+import { Check, Clock, Pencil, Plus, Settings2, Trash2 } from "lucide-react";
+import { useEffect, useReducer } from "react";
+import { Button } from "@/components/ui/button";
+import { ModalOverlay } from "@/components/ui/modal-overlay";
 import { usePresetsStore } from "@/features/timer/use-presets-store";
 import { useTimerStore } from "@/features/timer/use-timer-store";
-import { Button } from "@/components/ui/button";
-import { Settings2, Check, Trash2, Plus, Clock, Pencil } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { TimerPreset } from "@/lib/db";
-import { ModalOverlay } from "@/components/ui/modal-overlay";
 import {
+  clampDurationSeconds,
+  type DurationKind,
+  exceedsMaxDuration,
   MAX_DURATION_MINUTES,
   MAX_DURATION_SECONDS,
   MIN_DURATION_SECONDS,
-  clampDurationSeconds,
-  exceedsMaxDuration,
-  type DurationKind,
 } from "@/lib/duration-limits";
 
 /** The durations of a preset that break the policy, for explaining the block. */

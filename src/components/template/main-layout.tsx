@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { AnimatePresence, m } from "framer-motion";
 import { Minimize2 } from "lucide-react";
-import { cn } from "@/lib/cn";
+import { type ReactNode, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useUIStore } from "@/features/ui/use-ui-store";
-import { m, AnimatePresence } from "framer-motion";
-import { Sidebar } from "./sidebar";
+import { cn } from "@/lib/cn";
 import { MobileNav } from "./mobile-nav";
+import { Sidebar } from "./sidebar";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -23,18 +23,18 @@ export function MainLayout({ children }: MainLayoutProps) {
         onToggleCollapse={() => setIsCollapsed(!isCollapsed)}
       />
 
-      <m.div
-        className="flex-1 flex flex-col relative overflow-hidden min-w-0"
-      >
+      <m.div className="flex-1 flex flex-col relative overflow-hidden min-w-0">
         <div
           className="h-8 flex items-center justify-between pl-4 md:pl-8 pr-4 shrink-0"
           data-tauri-drag-region
         />
 
-        <div className={cn(
-          "flex-1 scroll-smooth pb-20 md:pb-0",
-          isFullscreenFocus ? "overflow-hidden" : "overflow-y-auto"
-        )}>
+        <div
+          className={cn(
+            "flex-1 scroll-smooth pb-20 md:pb-0",
+            isFullscreenFocus ? "overflow-hidden" : "overflow-y-auto",
+          )}
+        >
           {children}
         </div>
 

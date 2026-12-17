@@ -1,10 +1,10 @@
+import { Download, Loader2 } from "lucide-react";
 import { useState } from "react";
+import { AnalyticsDashboard } from "@/components/containers/analytics";
 import { MainLayout } from "@/components/template/main-layout";
 import { Button } from "@/components/ui/button";
-import { Download, Loader2 } from "lucide-react";
-import { AnalyticsDashboard } from "@/components/containers/analytics";
-import { exportAnalyticsPdf } from "@/lib/export-pdf";
 import type { DatePeriod } from "@/lib/date-range";
+import { exportAnalyticsPdf } from "@/lib/export-pdf";
 
 export function AnalyticsPage() {
   const [period, setPeriod] = useState<DatePeriod>("last7days");

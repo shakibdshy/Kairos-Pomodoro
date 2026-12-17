@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import { isTauri } from "@/lib/tauri";
 
-export type NotificationStatus = "unknown" | "granted" | "denied" | "unavailable";
+export type NotificationStatus =
+  "unknown" | "granted" | "denied" | "unavailable";
 
 interface NotificationStore {
   status: NotificationStatus;
@@ -25,8 +26,9 @@ export const useNotificationStore = create<NotificationStore>((set) => ({
         return;
       }
 
-      const { isPermissionGranted } =
-        await import("@tauri-apps/plugin-notification");
+      const { isPermissionGranted } = await import(
+        "@tauri-apps/plugin-notification"
+      );
       const granted = await isPermissionGranted();
       const newStatus: NotificationStatus = granted ? "granted" : "denied";
       set({
@@ -68,8 +70,7 @@ export const useNotificationStore = create<NotificationStore>((set) => ({
         try {
           await sendNotification({
             title: "Kairos-Pomodoro",
-            body:
-              "Notifications enabled! You'll receive alerts when your timer ends.",
+            body: "Notifications enabled! You'll receive alerts when your timer ends.",
           });
 
           granted = true;
@@ -80,10 +81,7 @@ export const useNotificationStore = create<NotificationStore>((set) => ({
           try {
             const result = await requestPermission();
             granted = result === "granted";
-            console.log(
-              "[Notification] requestPermission result:",
-              result,
-            );
+            console.log("[Notification] requestPermission result:", result);
           } catch {
             granted = false;
           }

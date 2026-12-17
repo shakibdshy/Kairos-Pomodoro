@@ -1,29 +1,29 @@
 import { create } from "zustand";
-import type { TimerPhase, TimerStatus } from "@/features/timer/timer-types";
-import { TimerEngine } from "@/features/timer/timer-engine";
+import { useSettingsStore } from "@/features/settings/use-settings-store";
+import { recordPomoCompletion } from "@/features/timer/pomo-tracker";
 import { SessionService } from "@/features/timer/session-service";
+import { TimerEngine } from "@/features/timer/timer-engine";
 import {
-  DEFAULT_WORK_SEC,
-  DEFAULT_SHORT_BREAK_SEC,
-  DEFAULT_LONG_BREAK_SEC,
-} from "@/lib/constants";
-import { getTasks, getCategory } from "@/lib/db";
-import type { Category } from "@/lib/db";
-import {
+  determineBreakPhase,
+  focusedSeconds,
+  getNextPhase,
   getPhaseDuration,
   getPhaseDurationKey,
-  determineBreakPhase,
-  getNextPhase,
-  focusedSeconds,
   type TimerDurations,
 } from "@/features/timer/timer-helpers";
-import { recordPomoCompletion } from "@/features/timer/pomo-tracker";
 import {
   notifyPhaseComplete,
   notifySessionComplete,
   notifySkipped,
 } from "@/features/timer/timer-notifications";
-import { useSettingsStore } from "@/features/settings/use-settings-store";
+import type { TimerPhase, TimerStatus } from "@/features/timer/timer-types";
+import {
+  DEFAULT_LONG_BREAK_SEC,
+  DEFAULT_SHORT_BREAK_SEC,
+  DEFAULT_WORK_SEC,
+} from "@/lib/constants";
+import type { Category } from "@/lib/db";
+import { getCategory, getTasks } from "@/lib/db";
 
 interface TimerStore {
   phase: TimerPhase;
@@ -155,16 +155,20 @@ export const useTimerStore = create<TimerStore>((set, get) => {
 
       const completed = secondsRemaining <= 0 || overtimeSeconds > 0;
       const elapsed = focusedSeconds(state);
+      // Close the row this session opened. Writing a second row here is what
+      // turned one skip into two sessions, and the stray row still counted
+      // toward the daily score's started total.
       // Fire-and-forget by design (skip must not block on the DB write), but a
       // failed write must not surface as an unhandled rejection.
-      void SessionService.recordSkip(
-        activeTaskId,
-        phase,
-        elapsed,
-        completed,
-      ).catch((err) => {
-        console.error("[Timer] Failed to record skipped session:", err);
-      });
+      if (state.currentSessionId) {
+        void SessionService.end(
+          state.currentSessionId,
+          elapsed,
+          completed,
+        ).catch((err) => {
+          console.error("[Timer] Failed to close skipped session:", err);
+        });
+      }
 
       if (completed) {
         recordPomoCompletion(phase, activeTaskId);
@@ -180,6 +184,8 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         newPomos,
         state.durations,
         useSettingsStore.getState().settings.pomosBeforeLongBreak,
+        // A long break requires this skip to have completed a pomodoro.
+        completed,
       );
 
       set({
@@ -199,25 +205,45 @@ export const useTimerStore = create<TimerStore>((set, get) => {
     },
 
     reset: () => {
+      const state = get();
       engine.terminate();
-      const duration = getPhaseDuration(get().phase, get().durations);
+      // Reset discards the session, so abandon its row instead of stranding it.
+      if (state.currentSessionId) {
+        void SessionService.abandon(state.currentSessionId).catch((err) => {
+          console.error("[Timer] Failed to abandon session on reset:", err);
+        });
+      }
+      const duration = getPhaseDuration(state.phase, state.durations);
       set({
         status: "idle",
         secondsRemaining: duration,
         totalSeconds: duration,
+        currentSessionId: null,
         startedAt: null,
         overtimeSeconds: 0,
       });
     },
 
     setPhase: (phase: TimerPhase) => {
+      const state = get();
       engine.terminate();
-      const duration = getPhaseDuration(phase, get().durations);
+      // Changing phase discards the current session; resolve its row rather
+      // than letting the next start overwrite the id.
+      if (state.currentSessionId) {
+        void SessionService.abandon(state.currentSessionId).catch((err) => {
+          console.error(
+            "[Timer] Failed to abandon session on phase change:",
+            err,
+          );
+        });
+      }
+      const duration = getPhaseDuration(phase, state.durations);
       set({
         phase,
         status: "idle",
         secondsRemaining: duration,
         totalSeconds: duration,
+        currentSessionId: null,
         startedAt: null,
         overtimeSeconds: 0,
       });
@@ -365,11 +391,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
 
     confirmStartNextPhase: async (mood?: string, notes?: string) => {
       const state = get();
-      const {
-        currentSessionId,
-        activeTaskId,
-        phase,
-      } = state;
+      const { currentSessionId, activeTaskId, phase } = state;
       engine.terminate();
 
       if (currentSessionId) {
@@ -428,10 +450,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       engine.terminate();
 
       if (currentSessionId) {
-        await SessionService.finish(
-          currentSessionId,
-          focusedSeconds(state),
-        );
+        await SessionService.finish(currentSessionId, focusedSeconds(state));
         recordPomoCompletion(phase, activeTaskId);
       }
 

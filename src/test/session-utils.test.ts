@@ -1,5 +1,9 @@
-import { describe, it, expect } from "vitest";
-import { formatTime, formatDuration, formatTotalTime } from "@/lib/session-utils";
+import { describe, expect, it } from "vitest";
+import {
+  formatDuration,
+  formatTime,
+  formatTotalTime,
+} from "@/lib/session-utils";
 
 describe("formatDuration", () => {
   it("formats seconds only", () => {

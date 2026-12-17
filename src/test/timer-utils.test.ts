@@ -1,15 +1,15 @@
-import { describe, it, expect } from "vitest";
-import {
-  MAX_INPUT_SECONDS,
-  formatEditableValueFromSeconds,
-  formatEditingDisplay,
-  parseTimeInput,
-  sanitizeTimeInput,
-} from "@/lib/timer-utils";
+import { describe, expect, it } from "vitest";
 import {
   MAX_DURATION_MINUTES,
   MAX_DURATION_SECONDS,
 } from "@/lib/duration-limits";
+import {
+  formatEditableValueFromSeconds,
+  formatEditingDisplay,
+  MAX_INPUT_SECONDS,
+  parseTimeInput,
+  sanitizeTimeInput,
+} from "@/lib/timer-utils";
 
 describe("formatEditableValueFromSeconds", () => {
   it("formats seconds below a minute as bare minutes", () => {

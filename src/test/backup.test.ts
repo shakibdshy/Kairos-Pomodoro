@@ -1,12 +1,12 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   BACKUP_APP_ID,
   BACKUP_FORMAT_VERSION,
   BACKUP_SCHEMA_VERSION,
+  type BackupFile,
   exportBackup,
   importBackup,
   resolveValue,
-  type BackupFile,
 } from "@/lib/backup";
 
 // The validation logic lives inside importBackup via a private `validateBackup`.
@@ -52,7 +52,14 @@ describe("BackupFile shape contract", () => {
       exportedAt: new Date().toISOString(),
       schemaVersion: BACKUP_SCHEMA_VERSION,
       data: {
-        categories: [{ id: 1, name: "Deep Work", color: "#c2652a", created_at: "2024-01-01" }],
+        categories: [
+          {
+            id: 1,
+            name: "Deep Work",
+            color: "#c2652a",
+            created_at: "2024-01-01",
+          },
+        ],
         tasks: [],
         sessions: [],
         presets: [],
@@ -109,7 +116,9 @@ describe("resolveValue (restore NULL handling)", () => {
     expect(resolveValue("journal_entries", "date", null)).toBeNull();
     expect(resolveValue("journal_entries", "content", undefined)).toBeNull();
     expect(resolveValue("journal_entries", "updated_at", null)).toBeNull();
-    expect(resolveValue("journal_entries", "content", "dear diary")).toBe("dear diary");
+    expect(resolveValue("journal_entries", "content", "dear diary")).toBe(
+      "dear diary",
+    );
   });
 
   it("falls back to null for columns with no configured default", () => {

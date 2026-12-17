@@ -1,6 +1,6 @@
 import { Flame } from "lucide-react";
-import type { Session } from "@/lib/session-utils";
 import { cn } from "@/lib/cn";
+import type { Session } from "@/lib/session-utils";
 
 interface TopCategoryBadgeProps {
   sessions: Session[];

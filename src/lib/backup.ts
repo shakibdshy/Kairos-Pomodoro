@@ -1,5 +1,6 @@
-import { save, open } from "@tauri-apps/plugin-dialog";
-import { writeFile, readTextFile } from "@tauri-apps/plugin-fs";
+import { appDataDir, join } from "@tauri-apps/api/path";
+import { open, save } from "@tauri-apps/plugin-dialog";
+import { readTextFile, writeFile } from "@tauri-apps/plugin-fs";
 import { getDb } from "@/lib/db/schema";
 import { isTauri } from "@/lib/tauri";
 
@@ -20,57 +21,108 @@ const TABLES = [
   "badge_awards",
 ] as const;
 
-const TABLE_COLUMNS: Record<string, string[]> = {
-  categories: ["id", "name", "color", "created_at"],
-  tasks: [
-    "id",
-    "name",
-    "estimated_pomos",
-    "completed_pomos",
-    "created_at",
-    "archived",
-    "project",
-    "priority",
-    "category_id",
-  ],
-  sessions: [
-    "id",
-    "task_id",
-    "phase",
-    "started_at",
-    "ended_at",
-    "duration_sec",
-    "completed",
-    "category_id",
-    "intention",
-    "mood",
-    "notes",
-  ],
-  presets: [
-    "id",
-    "name",
-    "work_duration",
-    "short_break_duration",
-    "long_break_duration",
-    "pomos_before_long_break",
-    "created_at",
-  ],
-  settings: ["key", "value"],
-  time_blocks: [
-    "id",
-    "title",
-    "start_time",
-    "end_time",
-    "task_id",
-    "category_id",
-    "color",
-    "completed",
-    "created_at",
-    "session_id",
-  ],
-  journal_entries: ["id", "date", "content", "created_at", "updated_at"],
-  badge_awards: ["badge_id", "earned_at", "trigger_session_id", "announced_at"],
+type TableName = (typeof TABLES)[number];
+
+type ValueKind = "integer" | "text";
+
+interface ColumnSpec {
+  kind: ValueKind;
+  /**
+   * Whether the column rejects an explicit null. PRIMARY KEY columns are
+   * treated as not-null even when SQLite's `PRAGMA table_info` reports
+   * `notnull = 0` for them, which it does for `INTEGER PRIMARY KEY`.
+   */
+  notNull: boolean;
+  /** Domain floor for integer columns (durations and counts are non-negative). */
+  min?: number;
+}
+
+/**
+ * The shape every restored row must satisfy, mirroring the schema in
+ * `lib/db/schema.ts`. A backup-restore test asserts this agrees with
+ * `PRAGMA table_info` for every table, so this cannot silently drift.
+ */
+const TABLE_SPEC: Record<TableName, Record<string, ColumnSpec>> = {
+  categories: {
+    id: { kind: "integer", notNull: true },
+    name: { kind: "text", notNull: true },
+    color: { kind: "text", notNull: true },
+    created_at: { kind: "text", notNull: false },
+  },
+  tasks: {
+    id: { kind: "integer", notNull: true },
+    name: { kind: "text", notNull: true },
+    estimated_pomos: { kind: "integer", notNull: true, min: 0 },
+    completed_pomos: { kind: "integer", notNull: true, min: 0 },
+    created_at: { kind: "text", notNull: false },
+    archived: { kind: "integer", notNull: false, min: 0 },
+    project: { kind: "text", notNull: false },
+    priority: { kind: "text", notNull: false },
+    category_id: { kind: "integer", notNull: false },
+  },
+  sessions: {
+    id: { kind: "integer", notNull: true },
+    task_id: { kind: "integer", notNull: false },
+    phase: { kind: "text", notNull: true },
+    started_at: { kind: "text", notNull: false },
+    ended_at: { kind: "text", notNull: false },
+    duration_sec: { kind: "integer", notNull: true, min: 0 },
+    completed: { kind: "integer", notNull: true, min: 0 },
+    category_id: { kind: "integer", notNull: false },
+    intention: { kind: "text", notNull: false },
+    mood: { kind: "text", notNull: false },
+    notes: { kind: "text", notNull: false },
+  },
+  presets: {
+    id: { kind: "integer", notNull: true },
+    name: { kind: "text", notNull: true },
+    work_duration: { kind: "integer", notNull: true, min: 0 },
+    short_break_duration: { kind: "integer", notNull: true, min: 0 },
+    long_break_duration: { kind: "integer", notNull: true, min: 0 },
+    pomos_before_long_break: { kind: "integer", notNull: true, min: 0 },
+    created_at: { kind: "text", notNull: false },
+  },
+  settings: {
+    key: { kind: "text", notNull: true },
+    value: { kind: "text", notNull: true },
+  },
+  time_blocks: {
+    id: { kind: "integer", notNull: true },
+    title: { kind: "text", notNull: false },
+    start_time: { kind: "text", notNull: true },
+    end_time: { kind: "text", notNull: true },
+    task_id: { kind: "integer", notNull: false },
+    category_id: { kind: "integer", notNull: false },
+    color: { kind: "text", notNull: false },
+    completed: { kind: "integer", notNull: true, min: 0 },
+    created_at: { kind: "text", notNull: false },
+    session_id: { kind: "integer", notNull: false },
+  },
+  journal_entries: {
+    id: { kind: "integer", notNull: true },
+    date: { kind: "text", notNull: true },
+    content: { kind: "text", notNull: true },
+    created_at: { kind: "text", notNull: false },
+    updated_at: { kind: "text", notNull: false },
+  },
+  badge_awards: {
+    badge_id: { kind: "text", notNull: true },
+    earned_at: { kind: "text", notNull: true },
+    trigger_session_id: { kind: "integer", notNull: false },
+    announced_at: { kind: "text", notNull: false },
+  },
 };
+
+/** Derived from TABLE_SPEC so the allowed-column list cannot drift from it. */
+const TABLE_COLUMNS: Record<string, string[]> = Object.fromEntries(
+  Object.entries(TABLE_SPEC).map(([table, columns]) => [
+    table,
+    Object.keys(columns),
+  ]),
+);
+
+/** Keys that must never appear as a column name in a restored row. */
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 /**
  * Per-column fallbacks applied when a backup row has NULL/undefined for a
@@ -129,6 +181,34 @@ export interface BackupResult {
   error?: string;
   /** Counts restored per table (import only). */
   counts?: Record<string, number>;
+  /** Validation failures, when the payload was refused (import only). */
+  problems?: string[];
+  /** Rows the payload contained that were not restored (import only). */
+  skipped?: number;
+  /** Where the pre-restore snapshot was written (import only). */
+  snapshotPath?: string;
+}
+
+export interface RestoreOutcome {
+  ok: boolean;
+  error?: string;
+  /** Every validation failure found, so one attempt reports them all. */
+  problems?: string[];
+  /** Counts restored per table. */
+  counts?: Record<string, number>;
+  /** Rows the payload contained that the database did not accept. */
+  skipped?: number;
+  /** Where the pre-restore snapshot was written, when one was taken. */
+  snapshotPath?: string;
+}
+
+export interface RestoreOptions {
+  /**
+   * Write a snapshot of the current data before anything is replaced, and
+   * return the path it went to. Injection point so the destructive path is
+   * testable without the file system; `importBackup` supplies the real writer.
+   */
+  writeSnapshot?: (json: string) => Promise<string>;
 }
 
 async function dumpTable(db: Awaited<ReturnType<typeof getDb>>, table: string) {
@@ -140,6 +220,34 @@ async function dumpTable(db: Awaited<ReturnType<typeof getDb>>, table: string) {
   }
 }
 
+/** Read the whole database into a backup payload. */
+async function buildBackupPayload(
+  db: Awaited<ReturnType<typeof getDb>>,
+): Promise<BackupFile> {
+  const data: BackupFile["data"] = {};
+  for (const table of TABLES) {
+    data[table] = await dumpTable(db, table);
+  }
+
+  let schemaVersion = 0;
+  try {
+    const rows = await db.select<{ value: string }[]>(
+      "SELECT value FROM _schema_meta WHERE key = 'version'",
+    );
+    if (rows.length > 0) schemaVersion = Number(rows[0].value);
+  } catch {
+    // ignore
+  }
+
+  return {
+    app: BACKUP_APP_ID,
+    formatVersion: BACKUP_FORMAT_VERSION,
+    exportedAt: new Date().toISOString(),
+    schemaVersion,
+    data,
+  };
+}
+
 /**
  * Export the entire local database to a versioned JSON file.
  * Returns BACKUP_RESULT with the written path, or an error.
@@ -149,29 +257,7 @@ export async function exportBackup(): Promise<BackupResult> {
 
   try {
     const db = await getDb();
-
-    const data: BackupFile["data"] = {};
-    for (const table of TABLES) {
-      data[table] = await dumpTable(db, table);
-    }
-
-    let schemaVersion = 0;
-    try {
-      const rows = await db.select<{ value: string }[]>(
-        "SELECT value FROM _schema_meta WHERE key = 'version'",
-      );
-      if (rows.length > 0) schemaVersion = Number(rows[0].value);
-    } catch {
-      // ignore
-    }
-
-    const payload: BackupFile = {
-      app: BACKUP_APP_ID,
-      formatVersion: BACKUP_FORMAT_VERSION,
-      exportedAt: new Date().toISOString(),
-      schemaVersion,
-      data,
-    };
+    const payload = await buildBackupPayload(db);
 
     const defaultFilename = `kairos-backup-${new Date()
       .toISOString()
@@ -186,68 +272,201 @@ export async function exportBackup(): Promise<BackupResult> {
 
     if (!filePath) return { ok: false, error: "Cancelled" };
 
-    await writeFile(filePath, new TextEncoder().encode(JSON.stringify(payload, null, 2)));
+    await writeFile(
+      filePath,
+      new TextEncoder().encode(JSON.stringify(payload, null, 2)),
+    );
     return { ok: true, path: filePath };
   } catch (e) {
     return { ok: false, error: (e as Error)?.message ?? "Unknown error" };
   }
 }
 
-function validateBackup(payload: unknown): asserts payload is BackupFile {
-  if (typeof payload !== "object" || payload === null) {
-    throw new Error("Invalid backup file: not a JSON object.");
+const MAX_REPORTED_PROBLEMS = 10;
+
+/**
+ * Decide whether a parsed backup can be restored faithfully.
+ *
+ * This runs before the snapshot and long before any existing row is deleted.
+ * Anything it cannot prove is restorable is a refusal: a partially-applied
+ * restore is how a user loses history, so "probably fine" is not good enough.
+ *
+ * A payload that fails here must cause zero writes.
+ */
+export function validateBackupPayload(
+  payload: unknown,
+): { ok: true; payload: BackupFile } | { ok: false; problems: string[] } {
+  const problems: string[] = [];
+  const reject = (message: string) => {
+    problems.push(message);
+  };
+
+  if (
+    typeof payload !== "object" ||
+    payload === null ||
+    Array.isArray(payload)
+  ) {
+    return { ok: false, problems: ["not a JSON object"] };
   }
-  const p = payload as Partial<BackupFile>;
+
+  const p = payload as Record<string, unknown>;
+
   if (p.app !== BACKUP_APP_ID) {
-    throw new Error("Invalid backup file: not a Kairos backup.");
+    reject(`app id is ${JSON.stringify(p.app)}, expected ${BACKUP_APP_ID}`);
   }
-  // Accept any formatVersion <= BACKUP_FORMAT_VERSION (backward compatible), default to 0
-  const formatVersion = typeof p.formatVersion === "number" ? p.formatVersion : 0;
+
+  const formatVersion =
+    typeof p.formatVersion === "number" ? p.formatVersion : 0;
   if (formatVersion > BACKUP_FORMAT_VERSION) {
-    throw new Error(
-      `Backup was created by a newer version of Kairos (format v${formatVersion}). This build only supports up to v${BACKUP_FORMAT_VERSION}.`,
+    reject(
+      `format version ${formatVersion} is newer than this build supports (${BACKUP_FORMAT_VERSION})`,
     );
   }
-  // Default schemaVersion to 0 if not present (for old backups)
-  const schemaVersion = typeof p.schemaVersion === "number" ? p.schemaVersion : 0;
+
+  const schemaVersion =
+    typeof p.schemaVersion === "number" ? p.schemaVersion : 0;
   if (schemaVersion > BACKUP_SCHEMA_VERSION) {
-    throw new Error(
-      `Backup schema version ${schemaVersion} is newer than supported ${BACKUP_SCHEMA_VERSION}. Update the app to restore this backup.`,
+    reject(
+      `schema version ${schemaVersion} is newer than this build supports (${BACKUP_SCHEMA_VERSION})`,
     );
   }
-  if (typeof p.data !== "object" || p.data === null) {
-    throw new Error("Invalid backup file: missing data.");
+
+  const data = p.data;
+  if (typeof data !== "object" || data === null || Array.isArray(data)) {
+    reject("data is missing or is not an object");
+    return { ok: false, problems };
   }
+
+  const dataKeys = Object.keys(data);
+  const unknownTables = dataKeys.filter(
+    (key) => !(TABLES as readonly string[]).includes(key),
+  );
+  if (unknownTables.length > 0) {
+    // Refused rather than dropped: a table we do not understand would be
+    // silently discarded, which is data loss.
+    reject(`data contains unknown tables: ${unknownTables.join(", ")}`);
+  }
+
+  if (dataKeys.length === 0) {
+    reject(
+      "data contains no tables, so restoring it would erase everything and put nothing back",
+    );
+  }
+
+  for (const table of TABLES) {
+    if (!(table in data)) continue;
+    const rows = (data as Record<string, unknown>)[table];
+    if (!Array.isArray(rows)) {
+      reject(`data.${table} is not an array`);
+      continue;
+    }
+    const spec = TABLE_SPEC[table];
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      if (typeof row !== "object" || row === null || Array.isArray(row)) {
+        reject(`data.${table}[${i}] is not an object`);
+        continue;
+      }
+      const entries = Object.entries(row as Record<string, unknown>);
+      if (entries.length === 0) {
+        // A row with no columns has nothing to insert, so it cannot be
+        // restored faithfully.
+        reject(`data.${table}[${i}] has no columns`);
+        continue;
+      }
+      for (const [key, value] of entries) {
+        const path = `data.${table}[${i}].${key}`;
+        if (FORBIDDEN_KEYS.has(key)) {
+          reject(`${path} uses a forbidden key name`);
+          continue;
+        }
+        const column = spec[key];
+        if (!column) {
+          reject(`${path} is not a column of ${table}`);
+          continue;
+        }
+        if (value === null) {
+          if (column.notNull)
+            reject(`${path} is null but the column is NOT NULL`);
+          continue;
+        }
+        if (column.kind === "text") {
+          if (typeof value !== "string") {
+            reject(`${path} should be text but is ${typeof value}`);
+          }
+          continue;
+        }
+        // integer
+        if (typeof value !== "number" || !Number.isFinite(value)) {
+          reject(`${path} should be a finite number but is ${String(value)}`);
+          continue;
+        }
+        if (!Number.isInteger(value)) {
+          reject(`${path} should be an integer but is ${value}`);
+          continue;
+        }
+        // A defined ceiling as well as a floor: a value beyond the safe integer
+        // range would pass validation and then misbehave downstream.
+        if (Math.abs(value) > Number.MAX_SAFE_INTEGER) {
+          reject(`${path} is outside the supported numeric range`);
+          continue;
+        }
+        if (column.min !== undefined && value < column.min) {
+          reject(`${path} is ${value}, below the minimum ${column.min}`);
+        }
+      }
+    }
+  }
+
+  if (problems.length > 0) {
+    const shown = problems.slice(0, MAX_REPORTED_PROBLEMS);
+    if (problems.length > shown.length) {
+      shown.push(`and ${problems.length - shown.length} more problem(s)`);
+    }
+    return { ok: false, problems: shown };
+  }
+
+  return { ok: true, payload: payload as BackupFile };
 }
 
 /**
- * Restore a database from a JSON backup file. DESTRUCTIVE: clears all existing
- * rows in the affected tables before re-inserting. Not reversible — callers
- * should confirm with the user (and ideally auto-backup first).
+ * Restore a parsed payload. DESTRUCTIVE: clears all existing rows in the
+ * affected tables before re-inserting.
+ *
+ * Validates the whole payload first and returns without writing anything if it
+ * is not restorable. Takes the payload rather than a file path so the
+ * destructive path is testable without a file dialog.
  */
-export async function importBackup(): Promise<BackupResult> {
-  if (!isTauri()) return { ok: false, error: "Not running in desktop mode." };
+export async function restoreBackupPayload(
+  payload: unknown,
+  options: RestoreOptions = {},
+): Promise<RestoreOutcome> {
+  const validation = validateBackupPayload(payload);
+  if (!validation.ok) {
+    return {
+      ok: false,
+      error: `Restore refused: ${validation.problems[0]}`,
+      problems: validation.problems,
+    };
+  }
 
-  let filePath: string | null = null;
+  const data = validation.payload.data;
+  let snapshotPath: string | undefined;
+  /** Only once this flips can the database differ from its original state. */
+  let wipeStarted = false;
+
   try {
-    const picked = await open({
-      multiple: false,
-      filters: [{ name: "Kairos Backup", extensions: ["json"] }],
-      title: "Select a Kairos Backup to Restore",
-    });
-    filePath = typeof picked === "string" ? picked : null;
-    if (!filePath) return { ok: false, error: "Cancelled" };
-
-    const raw = await readTextFile(filePath);
-    let payload: unknown;
-    try {
-      payload = JSON.parse(raw);
-    } catch {
-      throw new Error("Could not parse backup file: invalid JSON.");
-    }
-    validateBackup(payload);
-
     const db = await getDb();
+
+    // Snapshot before the first destructive statement. The plugin cannot give
+    // us a reliable transaction across this shared connection, so the snapshot
+    // is the recovery path when a restore does not finish.
+    if (options.writeSnapshot) {
+      const snapshot = await buildBackupPayload(db);
+      snapshotPath = await options.writeSnapshot(
+        JSON.stringify(snapshot, null, 2),
+      );
+    }
 
     const counts: Record<string, number> = {};
 
@@ -271,7 +490,9 @@ export async function importBackup(): Promise<BackupResult> {
     await db.execute("PRAGMA busy_timeout = 15000").catch(() => {});
 
     const isBusyError = (e: unknown) =>
-      /database is locked|SQLITE_BUSY|code: 5/i.test(String((e as Error)?.message ?? e));
+      /database is locked|SQLITE_BUSY|code: 5/i.test(
+        String((e as Error)?.message ?? e),
+      );
 
     /** Run a write statement, retrying on SQLITE_BUSY with backoff. */
     const execWithRetry = async (sql: string, params: unknown[] = []) => {
@@ -287,6 +508,7 @@ export async function importBackup(): Promise<BackupResult> {
     };
 
     // Wipe (reverse dependency order so FK refs clear cleanly).
+    wipeStarted = true;
     for (const table of [...TABLES].reverse()) {
       try {
         await execWithRetry(`DELETE FROM ${table}`);
@@ -299,7 +521,7 @@ export async function importBackup(): Promise<BackupResult> {
 
     // Re-insert (forward dependency order).
     for (const table of TABLES) {
-      const rows = payload.data[table] ?? [];
+      const rows = data[table] ?? [];
       counts[table] = 0;
       if (rows.length === 0) continue;
 
@@ -333,7 +555,9 @@ export async function importBackup(): Promise<BackupResult> {
           const placeholders = cols.map(() => `$${paramIndex++}`);
           rowPlaceholders.push(`(${placeholders.join(", ")})`);
           for (const col of cols) {
-            allValues.push(resolveValue(table, col, (row as Record<string, unknown>)[col]));
+            allValues.push(
+              resolveValue(table, col, (row as Record<string, unknown>)[col]),
+            );
           }
         }
 
@@ -362,23 +586,112 @@ export async function importBackup(): Promise<BackupResult> {
               );
               counts[table]++;
             } catch (singleErr) {
-              console.warn(`[backup] Skipped ${table} row:`, (singleErr as Error)?.message);
+              console.warn(
+                `[backup] Skipped ${table} row:`,
+                (singleErr as Error)?.message,
+              );
             }
           }
         }
       }
     }
 
-    return { ok: true, path: filePath, counts };
+    // A row the payload contained but the database refused is data loss the
+    // user has to hear about, so it is never reported as success.
+    const expected = TABLES.reduce(
+      (total, table) => total + (data[table]?.length ?? 0),
+      0,
+    );
+    const restored = Object.values(counts).reduce((a, b) => a + b, 0);
+    const skipped = expected - restored;
+    const snapshotNote = snapshotPath
+      ? ` Your previous data was snapshotted to ${snapshotPath}.`
+      : "";
+
+    if (skipped > 0) {
+      return {
+        ok: false,
+        counts,
+        skipped,
+        snapshotPath,
+        error: `Restore incomplete: ${restored} of ${expected} rows were restored and ${skipped} could not be saved.${snapshotNote}`,
+      };
+    }
+
+    return { ok: true, counts, skipped: 0, snapshotPath };
+  } catch (e) {
+    console.error("[backup] Restore failed:", e);
+    const err = e as Error;
+    const snapshotNote = snapshotPath
+      ? ` Your previous data was snapshotted to ${snapshotPath}.`
+      : "";
+    // A failure before the wipe left the database exactly as it was; saying it
+    // "may be partly restored" there would be alarming and wrong.
+    const stateNote = wipeStarted
+      ? " The database may be partly restored, not in its original state."
+      : " Nothing was changed: the restore stopped before replacing any data.";
+    return {
+      ok: false,
+      snapshotPath,
+      error: `${err?.message ?? "Unknown error"}${stateNote}${snapshotNote} (see dev console for details)`,
+    };
+  }
+}
+
+/**
+ * Pick a backup file and restore it.
+ *
+ * DESTRUCTIVE and not reversible: the restore clears the affected tables before
+ * re-inserting. Callers must confirm with the user first.
+ */
+export async function importBackup(): Promise<BackupResult> {
+  if (!isTauri()) return { ok: false, error: "Not running in desktop mode." };
+
+  let filePath: string | null = null;
+  try {
+    const picked = await open({
+      multiple: false,
+      filters: [{ name: "Kairos Backup", extensions: ["json"] }],
+      title: "Select a Kairos Backup to Restore",
+    });
+    filePath = typeof picked === "string" ? picked : null;
+    if (!filePath) return { ok: false, error: "Cancelled" };
+
+    const raw = await readTextFile(filePath);
+    let payload: unknown;
+    try {
+      payload = JSON.parse(raw);
+    } catch {
+      throw new Error("Could not parse backup file: invalid JSON.");
+    }
+
+    const outcome = await restoreBackupPayload(payload, {
+      writeSnapshot: async (json) => {
+        // Snapshots live in this app's own data directory, so no file dialog is
+        // needed and nothing outside the app's sandbox is touched.
+        const directory = await appDataDir();
+        const stamp = new Date()
+          .toISOString()
+          .slice(0, 19)
+          .replace(/[:T]/g, "-");
+        const snapshotPath = await join(
+          directory,
+          `kairos-pre-restore-${stamp}.json`,
+        );
+        await writeFile(snapshotPath, new TextEncoder().encode(json));
+        return snapshotPath;
+      },
+    });
+    return { ...outcome, path: filePath };
   } catch (e) {
     console.error("[backup] Import failed:", e);
     const err = e as Error;
-    return { 
-      ok: false, 
-      path: filePath ?? undefined, 
-      error: err?.message 
-        ? `${err.message} (see dev console for details)` 
-        : "Unknown error (see dev console for details)" 
+    return {
+      ok: false,
+      path: filePath ?? undefined,
+      error: err?.message
+        ? `${err.message} (see dev console for details)`
+        : "Unknown error (see dev console for details)",
     };
   }
 }

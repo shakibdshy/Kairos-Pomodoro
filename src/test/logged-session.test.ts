@@ -1,81 +1,109 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-
-// Mock the DB singleton before importing the repo — same pattern as
-// time-blocks.test.ts.
-const { execute } = vi.hoisted(() => ({
-  execute: vi.fn().mockResolvedValue({ lastInsertId: 1 }),
-}));
-
-vi.mock("@/lib/db/schema", () => ({
-  getDb: vi.fn().mockResolvedValue({ execute }),
-}));
-
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   addLoggedSession,
-  updateLoggedSession,
+  addTask,
   deleteSession,
-} from "@/lib/db/sessions";
+  getSessions,
+  updateLoggedSession,
+} from "@/lib/db";
+import { installRealDb } from "@/test/helpers/real-db";
 
-beforeEach(() => {
-  vi.clearAllMocks();
-});
+describe("logged-session (time-block → session) against real SQLite", () => {
+  let teardown: () => void;
 
-describe("logged-session (time-block → session) helpers", () => {
-  it("addLoggedSession inserts an explicit-timestamp completed session", async () => {
-    execute.mockResolvedValueOnce({ lastInsertId: 11 });
+  beforeEach(async () => {
+    teardown = await installRealDb();
+  });
+
+  afterEach(() => {
+    teardown();
+  });
+
+  it("logs an explicit-timestamp completed session", async () => {
+    const taskId = await addTask("Report", 1);
+
     const id = await addLoggedSession({
-      taskId: 3,
+      taskId,
       phase: "work",
       startedAt: "2026-07-05 12:30:00",
       endedAt: "2026-07-05 13:30:00",
       durationSec: 3600,
-      categoryId: 2,
       intention: "Deep work",
     });
-    expect(id).toBe(11);
-    const [sql, params] = execute.mock.calls[0];
-    expect(sql).toMatch(/INSERT INTO sessions/);
-    expect(sql).toMatch(/completed/);
-    expect(params).toEqual([
-      3,
-      "work",
-      "2026-07-05 12:30:00",
-      "2026-07-05 13:30:00",
-      3600,
-      2,
-      "Deep work",
-    ]);
+
+    const sessions = await getSessions();
+    expect(sessions).toHaveLength(1);
+    expect(sessions[0]).toMatchObject({
+      id,
+      task_id: taskId,
+      phase: "work",
+      started_at: "2026-07-05 12:30:00",
+      ended_at: "2026-07-05 13:30:00",
+      duration_sec: 3600,
+      completed: 1,
+      intention: "Deep work",
+    });
   });
 
-  it("updateLoggedSession rewrites times + duration for an existing session", async () => {
-    await updateLoggedSession(11, {
-      taskId: 4,
+  it("rewrites times and duration on update", async () => {
+    const taskId = await addTask("Report", 1);
+    const id = await addLoggedSession({
+      taskId,
+      phase: "work",
+      startedAt: "2026-07-05 12:30:00",
+      endedAt: "2026-07-05 13:30:00",
+      durationSec: 3600,
+    });
+
+    await updateLoggedSession(id, {
+      taskId,
       startedAt: "2026-07-05 13:00:00",
       endedAt: "2026-07-05 14:30:00",
       durationSec: 5400,
-      categoryId: 1,
       intention: "Edited",
     });
-    const [sql, params] = execute.mock.calls[0];
-    expect(sql).toMatch(/UPDATE sessions\s+SET/);
-    expect(sql).toMatch(/started_at = \$2/);
-    expect(sql).toMatch(/duration_sec = MAX\(0, \$4\)/);
-    expect(sql).toMatch(/WHERE id = \$7/);
-    expect(params).toEqual([
-      4,
-      "2026-07-05 13:00:00",
-      "2026-07-05 14:30:00",
-      5400,
-      1,
-      "Edited",
-      11,
-    ]);
+
+    const sessions = await getSessions();
+    expect(sessions[0]).toMatchObject({
+      started_at: "2026-07-05 13:00:00",
+      ended_at: "2026-07-05 14:30:00",
+      duration_sec: 5400,
+      intention: "Edited",
+    });
   });
 
-  it("deleteSession deletes by id", async () => {
-    await deleteSession(11);
-    const [sql, params] = execute.mock.calls[0];
-    expect(sql).toMatch(/DELETE FROM sessions WHERE id = \$1/);
-    expect(params).toEqual([11]);
+  it("never records a negative duration on update", async () => {
+    const taskId = await addTask("Report", 1);
+    const id = await addLoggedSession({
+      taskId,
+      phase: "work",
+      startedAt: "2026-07-05 12:30:00",
+      endedAt: "2026-07-05 13:30:00",
+      durationSec: 3600,
+    });
+
+    await updateLoggedSession(id, {
+      taskId,
+      startedAt: "2026-07-05 13:00:00",
+      endedAt: "2026-07-05 12:00:00",
+      durationSec: -1800,
+    });
+
+    expect((await getSessions())[0].duration_sec).toBe(0);
+  });
+
+  it("deletes by id", async () => {
+    const taskId = await addTask("Report", 1);
+    const id = await addLoggedSession({
+      taskId,
+      phase: "work",
+      startedAt: "2026-07-05 12:30:00",
+      endedAt: "2026-07-05 13:30:00",
+      durationSec: 3600,
+    });
+
+    await deleteSession(id);
+
+    expect(await getSessions()).toHaveLength(0);
   });
 });

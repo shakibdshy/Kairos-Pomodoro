@@ -1,16 +1,15 @@
-import { useState, useEffect, useCallback } from "react";
+import { BookOpen, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { MainLayout } from "@/components/template/main-layout";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Plus, Trash2, Loader2, Pencil, X } from "lucide-react";
+import type { JournalEntry, SessionNoteEntry } from "@/lib/db";
 import {
-  getJournalEntries,
   addJournalEntry,
-  updateJournalEntry,
   deleteJournalEntry,
+  getJournalEntries,
   getSessionNotes,
+  updateJournalEntry,
 } from "@/lib/db";
-import type { JournalEntry } from "@/lib/db";
-import type { SessionNoteEntry } from "@/lib/db";
 import { formatTime } from "@/lib/session-utils";
 
 interface DayGroup {
@@ -78,14 +77,24 @@ export function JournalPage() {
     for (const j of journal) {
       const key = j.date;
       if (!byDay.has(key)) {
-        byDay.set(key, { date: key, label: formatDayLabel(key), journal: [], sessionNotes: [] });
+        byDay.set(key, {
+          date: key,
+          label: formatDayLabel(key),
+          journal: [],
+          sessionNotes: [],
+        });
       }
       byDay.get(key)!.journal.push(j);
     }
     for (const n of sessionNotes) {
       const key = dateFromISO(n.started_at);
       if (!byDay.has(key)) {
-        byDay.set(key, { date: key, label: formatDayLabel(key), journal: [], sessionNotes: [] });
+        byDay.set(key, {
+          date: key,
+          label: formatDayLabel(key),
+          journal: [],
+          sessionNotes: [],
+        });
       }
       byDay.get(key)!.sessionNotes.push(n);
     }
@@ -259,7 +268,8 @@ export function JournalPage() {
                 Your journal is empty
               </p>
               <p className="text-xs text-sahara-text-muted max-w-xs">
-                Write a reflection, or complete a focus session with a note — it'll appear here.
+                Write a reflection, or complete a focus session with a note —
+                it'll appear here.
               </p>
             </div>
           </div>
@@ -354,7 +364,7 @@ export function JournalPage() {
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <span className="text-base">
-                          {note.mood ? MOOD_EMOJI[note.mood] ?? "✨" : "✨"}
+                          {note.mood ? (MOOD_EMOJI[note.mood] ?? "✨") : "✨"}
                         </span>
                         <span className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest">
                           {note.category_name ?? "Session"}

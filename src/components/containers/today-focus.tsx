@@ -1,21 +1,23 @@
-import { useState, useEffect, useCallback } from "react";
-import { Text } from "@/components/ui/text";
 import { Flame } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ActiveTaskCard } from "@/components/base/active-task-card";
+import { CategoryBreakdown as CategoryBars } from "@/components/base/category-breakdown";
+import { FocusSummaryBar } from "@/components/base/focus-summary-bar";
+import { Text } from "@/components/ui/text";
 import { useTaskStore } from "@/features/tasks/use-task-store";
 import { useTimerStore } from "@/features/timer/use-timer-store";
+import { DEFAULT_CATEGORY_COLOR } from "@/lib/constants";
+import type {
+  CategoryBreakdown as CategoryBreakdownType,
+  Session,
+} from "@/lib/db";
 import {
-  getTodaySessions,
   getCategoryBreakdown,
-  getTaskTimeToday,
   getCurrentStreak,
   getDailyScore,
+  getTaskTimeToday,
+  getTodaySessions,
 } from "@/lib/db";
-import type { Session } from "@/lib/db";
-import type { CategoryBreakdown as CategoryBreakdownType } from "@/lib/db";
-import { FocusSummaryBar } from "@/components/base/focus-summary-bar";
-import { CategoryBreakdown as CategoryBars } from "@/components/base/category-breakdown";
-import { ActiveTaskCard } from "@/components/base/active-task-card";
-import { DEFAULT_CATEGORY_COLOR } from "@/lib/constants";
 
 export function TodayFocus() {
   const [sessions, setSessions] = useState<Session[]>([]);

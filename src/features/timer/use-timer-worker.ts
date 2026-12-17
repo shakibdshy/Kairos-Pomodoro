@@ -5,6 +5,14 @@ export const timerWorkerCode = `
   let remaining = 0;
   let overtime = 0;
   let targetEndTime = 0;
+  let overtimeAnchor = 0;
+  let suspendedMs = 0;
+  let lastTickAt = 0;
+
+  // A single gap longer than this means the machine was suspended or the timer
+  // was frozen, not that the user kept focusing. Throttled ticks (about one per
+  // minute in a hidden window) stay under it and still count.
+  const SUSPENDED_GAP_MS = 120000;
 
   function computeRemaining() {
     return Math.max(0, Math.ceil((targetEndTime - Date.now()) / 1000));
@@ -12,7 +20,15 @@ export const timerWorkerCode = `
 
   function startCountdown() {
     clearInterval(interval);
+    lastTickAt = Date.now();
     interval = setInterval(() => {
+      const now = Date.now();
+      const gap = lastTickAt === 0 ? 0 : now - lastTickAt;
+      lastTickAt = now;
+      if (gap > SUSPENDED_GAP_MS) {
+        // Suspended: the countdown was not running, so hand the time back.
+        targetEndTime += gap;
+      }
       remaining = computeRemaining();
       if (remaining <= 0) {
         clearInterval(interval);
@@ -26,8 +42,26 @@ export const timerWorkerCode = `
 
   function startOvertime() {
     clearInterval(interval);
+    // Overtime is anchored to the wall clock, not incremented per callback, so
+    // coalesced ticks cannot undercount it. Suspended spans are dropped.
+    // When the countdown just completed, anchor at the deadline itself: a
+    // throttled hidden window can delay the "done" tick, and the seconds
+    // between the deadline and that tick are real overtime.
+    overtimeAnchor =
+      overtime === 0 && targetEndTime > 0
+        ? targetEndTime
+        : Date.now() - overtime * 1000;
+    suspendedMs = 0;
+    lastTickAt = Date.now();
     interval = setInterval(() => {
-      overtime += 1;
+      const now = Date.now();
+      const gap = lastTickAt === 0 ? 0 : now - lastTickAt;
+      lastTickAt = now;
+      if (gap > SUSPENDED_GAP_MS) suspendedMs += gap;
+      overtime = Math.max(
+        0,
+        Math.floor((now - overtimeAnchor - suspendedMs) / 1000),
+      );
       self.postMessage({ type: "overtime_tick", overtime });
     }, 1000);
   }

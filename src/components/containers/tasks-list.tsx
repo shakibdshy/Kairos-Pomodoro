@@ -1,25 +1,25 @@
-import { useReducer, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { useTaskStore } from "@/features/tasks/use-task-store";
-import { useTimerStore } from "@/features/timer/use-timer-store";
-import { useTaskFilter } from "@/features/tasks/use-task-filter";
-import { useCategoriesStore } from "@/features/categories/use-categories-store";
 import {
-  Plus,
-  Search,
-  Filter,
-  ListTodo,
-  LayoutGrid,
-  Target,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Filter,
+  LayoutGrid,
+  ListTodo,
+  Plus,
+  Search,
+  Target,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
+import { useEffect, useReducer } from "react";
+import { useNavigate } from "react-router-dom";
 import { AddTaskModal } from "@/components/base/add-task-modal";
 import { TaskListCard } from "@/components/base/task-list-card";
+import { Button } from "@/components/ui/button";
+import { useCategoriesStore } from "@/features/categories/use-categories-store";
 import type { Task } from "@/features/tasks/task-types";
+import { useTaskFilter } from "@/features/tasks/use-task-filter";
+import { useTaskStore } from "@/features/tasks/use-task-store";
+import { useTimerStore } from "@/features/timer/use-timer-store";
+import { cn } from "@/lib/cn";
 
 interface ListState {
   searchQuery: string;
@@ -51,7 +51,11 @@ function listReducer(state: ListState, action: ListAction): ListState {
     case "SET_VIEW_MODE":
       return { ...state, viewMode: action.mode };
     case "OPEN_ADD_MODAL":
-      return { ...state, showAddModal: true, taskToEdit: action.taskToEdit ?? null };
+      return {
+        ...state,
+        showAddModal: true,
+        taskToEdit: action.taskToEdit ?? null,
+      };
     case "CLOSE_ADD_MODAL":
       return { ...state, showAddModal: false, taskToEdit: null };
     case "TOGGLE_DONE":
@@ -73,7 +77,8 @@ export function TasksList() {
   const setActiveTask = useTimerStore((s) => s.setActiveTask);
 
   const [listState, dispatch] = useReducer(listReducer, INITIAL_LIST_STATE);
-  const { searchQuery, viewMode, showAddModal, taskToEdit, showDone } = listState;
+  const { searchQuery, viewMode, showAddModal, taskToEdit, showDone } =
+    listState;
 
   const categories = useCategoriesStore((s) => s.categories);
   const loadCategories = useCategoriesStore((s) => s.loadCategories);
@@ -148,7 +153,9 @@ export function TasksList() {
             type="text"
             placeholder="Search tasks..."
             value={searchQuery}
-            onChange={(e) => dispatch({ type: "SET_SEARCH", query: e.target.value })}
+            onChange={(e) =>
+              dispatch({ type: "SET_SEARCH", query: e.target.value })
+            }
             className="w-full bg-sahara-card border border-sahara-border/20 rounded-full pl-9 pr-4 py-2.5 text-sm text-sahara-text placeholder:text-sahara-text-muted/50 outline-none focus:border-sahara-primary/40 transition-colors"
           />
         </div>

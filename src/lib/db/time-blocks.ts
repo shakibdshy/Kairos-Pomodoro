@@ -1,4 +1,3 @@
-import Database from "@tauri-apps/plugin-sql";
 import { getDb } from "./schema";
 import type { TimeBlock, TimeBlockWithMeta } from "./types";
 
@@ -24,12 +23,9 @@ export function validateRange(start: string, end: string): void {
   }
 }
 
-export async function addTimeBlock(
-  input: TimeBlockInput,
-  database?: Database,
-): Promise<number> {
+export async function addTimeBlock(input: TimeBlockInput): Promise<number> {
   validateRange(input.start_time, input.end_time);
-  const connection = database ?? (await getDb());
+  const connection = await getDb();
   const result = await connection.execute(
     `INSERT INTO time_blocks (title, start_time, end_time, task_id, category_id, color, session_id)
      VALUES ($1, $2, $3, $4, $5, $6, $7)`,
@@ -49,9 +45,8 @@ export async function addTimeBlock(
 export async function updateTimeBlock(
   id: number,
   input: Partial<TimeBlockInput>,
-  database?: Database,
 ): Promise<void> {
-  const connection = database ?? (await getDb());
+  const connection = await getDb();
 
   // Validate the resulting range. When only one bound changes, compare against
   // the unchanged bound from the current row so a one-sided edit can't produce
@@ -144,8 +139,8 @@ export async function markTimeBlockCompleted(
   completed: boolean,
 ): Promise<void> {
   const database = await getDb();
-  await database.execute(`UPDATE time_blocks SET completed = $1 WHERE id = $2`, [
-    completed ? 1 : 0,
-    id,
-  ]);
+  await database.execute(
+    `UPDATE time_blocks SET completed = $1 WHERE id = $2`,
+    [completed ? 1 : 0, id],
+  );
 }

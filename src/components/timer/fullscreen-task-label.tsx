@@ -1,5 +1,5 @@
-import { useTimerStore } from "@/features/timer/use-timer-store";
 import { useTaskStore } from "@/features/tasks/use-task-store";
+import { useTimerStore } from "@/features/timer/use-timer-store";
 
 export function FullscreenTaskLabel() {
   const activeTaskId = useTimerStore((s) => s.activeTaskId);

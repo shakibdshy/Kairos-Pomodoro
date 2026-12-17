@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
-import { getCategoryBreakdown, type CategoryBreakdown } from "@/lib/db";
+import { useEffect, useState } from "react";
 import { CategoryBreakdown as CategoryBreakdownBars } from "@/components/base/category-breakdown";
+import { type CategoryBreakdown, getCategoryBreakdown } from "@/lib/db";
 
 interface AnalyticsCategoryBreakdownProps {
   startDate?: string;

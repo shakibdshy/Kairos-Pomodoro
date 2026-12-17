@@ -14,12 +14,17 @@ if (!/^[a-f0-9]{64}$/.test(sha256 ?? "")) {
 const caskPath = resolve("Casks/kairos-pomodoro.rb");
 const current = readFileSync(caskPath, "utf8");
 
-if (!/^  version ".*"$/m.test(current) || !/^  sha256 ".*"$/m.test(current)) {
-  throw new Error("Could not find the cask version and checksum fields to update.");
+if (
+  !/^ {2}version ".*"$/m.test(current) ||
+  !/^ {2}sha256 ".*"$/m.test(current)
+) {
+  throw new Error(
+    "Could not find the cask version and checksum fields to update.",
+  );
 }
 
 const updated = current
-  .replace(/^  version ".*"$/m, `  version "${version}"`)
-  .replace(/^  sha256 ".*"$/m, `  sha256 "${sha256}"`);
+  .replace(/^ {2}version ".*"$/m, `  version "${version}"`)
+  .replace(/^ {2}sha256 ".*"$/m, `  sha256 "${sha256}"`);
 
 writeFileSync(caskPath, updated);

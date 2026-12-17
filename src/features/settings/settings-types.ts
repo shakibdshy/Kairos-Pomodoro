@@ -11,6 +11,7 @@ export interface Settings {
   autoStartBreaks: boolean;
   hotkey: string;
   soundEnabled: boolean;
+  autoUpdateCheck: boolean;
   theme: ThemeMode;
   themePreset: ThemePreset;
   timerStyle: "solid" | "zigzag";

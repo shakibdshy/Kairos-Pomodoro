@@ -1,23 +1,23 @@
+import {
+  Activity,
+  AlertCircle,
+  CheckCircle2,
+  Circle,
+  Download,
+  Monitor,
+  Moon,
+  RefreshCw,
+  Sun,
+} from "lucide-react";
 import { useEffect, useState } from "react";
+import { useUpdate } from "@/components/providers/update-provider";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/cn";
-import {
-  Moon,
-  Sun,
-  Monitor,
-  Circle,
-  Activity,
-  RefreshCw,
-  CheckCircle2,
-  AlertCircle,
-  Download,
-} from "lucide-react";
 import type {
   ThemeMode,
   ThemePreset,
 } from "@/features/settings/settings-types";
-import { useUpdate } from "@/components/providers/update-provider";
+import { cn } from "@/lib/cn";
 
 const THEME_OPTIONS: { id: ThemeMode; label: string; icon: typeof Sun }[] = [
   { id: "light", label: "Light", icon: Sun },
@@ -85,7 +85,7 @@ const PRESET_OPTIONS: {
 interface ToggleItem {
   label: string;
   desc: string;
-  key: "autoStartBreaks";
+  key: "autoStartBreaks" | "autoUpdateCheck";
 }
 
 const TOGGLE_ITEMS: ToggleItem[] = [
@@ -256,22 +256,41 @@ export function SettingsGeneralSection({
         ))}
       </div>
 
-      <UpdatesSection />
+      <UpdatesSection
+        autoUpdateCheck={settings.autoUpdateCheck}
+        onAutoUpdateCheckChange={(v) => onToggle("autoUpdateCheck", v)}
+      />
     </section>
   );
 }
 
 /** Manual update-check trigger + status. No-op outside the UpdateProvider (tests/dev). */
-function UpdatesSection() {
+function UpdatesSection({
+  autoUpdateCheck,
+  onAutoUpdateCheckChange,
+}: {
+  autoUpdateCheck: boolean;
+  onAutoUpdateCheckChange: (value: boolean) => void;
+}) {
   const update = useUpdate();
   if (!update) return null;
-  return <UpdatesSectionInner update={update} />;
+  return (
+    <UpdatesSectionInner
+      update={update}
+      autoUpdateCheck={autoUpdateCheck}
+      onAutoUpdateCheckChange={onAutoUpdateCheckChange}
+    />
+  );
 }
 
 function UpdatesSectionInner({
   update,
+  autoUpdateCheck,
+  onAutoUpdateCheckChange,
 }: {
   update: NonNullable<ReturnType<typeof useUpdate>>;
+  autoUpdateCheck: boolean;
+  onAutoUpdateCheckChange: (value: boolean) => void;
 }) {
   const {
     status,
@@ -317,9 +336,26 @@ function UpdatesSectionInner({
         Updates
       </h3>
       <p className="text-xs text-sahara-text-muted mb-4">
-        Kairos checks for updates automatically on launch and every 24 hours.
-        You can also check manually.
+        {autoUpdateCheck
+          ? "Kairos checks for updates automatically on launch and every 24 hours. You can also check manually."
+          : "Automatic update checks are off. You can still check for updates manually."}
       </p>
+
+      <div className="flex items-center justify-between py-2 mb-1">
+        <div className="flex-1">
+          <span className="font-bold text-sahara-text-secondary text-sm block">
+            Automatic update checks
+          </span>
+          <span className="text-[11px] text-sahara-text-muted mt-0.5 block">
+            Check for new versions on launch and every 24 hours
+          </span>
+        </div>
+        <Switch
+          checked={autoUpdateCheck}
+          onCheckedChange={onAutoUpdateCheckChange}
+          className="ml-4"
+        />
+      </div>
 
       {currentVersion && (
         <div className="flex items-center gap-2 mb-3 text-[11px] text-sahara-text-muted">

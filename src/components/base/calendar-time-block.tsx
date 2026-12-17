@@ -1,7 +1,7 @@
-import { Pencil, Trash2, Play } from "lucide-react";
-import type { TimeBlockWithMeta } from "@/lib/db";
-import { DEFAULT_CATEGORY_COLOR } from "@/lib/constants";
+import { Pencil, Play, Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { DEFAULT_CATEGORY_COLOR } from "@/lib/constants";
+import type { TimeBlockWithMeta } from "@/lib/db";
 import { BLOCK_STACK_OFFSET, MIN_BLOCK_HEIGHT } from "./calendar-grid";
 
 interface CalendarTimeBlockProps {
@@ -39,7 +39,8 @@ export function CalendarTimeBlock({
   onStartFocus,
 }: CalendarTimeBlockProps) {
   const color = block.color || block.category_color || DEFAULT_CATEGORY_COLOR;
-  const label = block.title || block.task_name || block.category_name || "Focus block";
+  const label =
+    block.title || block.task_name || block.category_name || "Focus block";
   const isShort = heightPx < 56;
   // A block linked to a session has already been logged as focus time, so it
   // counts toward stats — render it solid (like a completed session) instead

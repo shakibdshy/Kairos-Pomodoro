@@ -1,4 +1,4 @@
-import { test, expect } from "./helpers";
+import { expect, test } from "./helpers";
 
 test.describe("Theme presets", () => {
   test("color theme picker is visible and switches data-theme", async ({

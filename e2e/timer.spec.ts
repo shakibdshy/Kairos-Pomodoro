@@ -1,4 +1,4 @@
-import { test, expect } from "./helpers";
+import { expect, test } from "./helpers";
 
 test.describe("Timer", () => {
   test("shows default 25:00 timer with START FOCUS button", async ({

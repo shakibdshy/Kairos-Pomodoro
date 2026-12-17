@@ -29,7 +29,11 @@ export function getDateRange(period: DatePeriod): DateRange {
     case "yesterday": {
       const yesterday = new Date(today);
       yesterday.setDate(yesterday.getDate() - 1);
-      return { startDate: toISODate(yesterday), endDate: toISODate(yesterday), label: "Yesterday" };
+      return {
+        startDate: toISODate(yesterday),
+        endDate: toISODate(yesterday),
+        label: "Yesterday",
+      };
     }
     case "last7days": {
       const start = new Date(today);

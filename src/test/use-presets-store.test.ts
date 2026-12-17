@@ -1,10 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { usePresetsStore } from "@/features/timer/use-presets-store";
 import { useTimerStore } from "@/features/timer/use-timer-store";
 import {
-  DEFAULT_WORK_SEC,
-  DEFAULT_SHORT_BREAK_SEC,
   DEFAULT_LONG_BREAK_SEC,
+  DEFAULT_SHORT_BREAK_SEC,
+  DEFAULT_WORK_SEC,
 } from "@/lib/constants";
 import type { TimerPreset } from "@/lib/db";
 import { MAX_DURATION_SECONDS } from "@/lib/duration-limits";

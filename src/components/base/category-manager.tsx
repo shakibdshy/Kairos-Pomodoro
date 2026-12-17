@@ -1,5 +1,5 @@
+import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useReducer } from "react";
-import { X, Plus, Check, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCategoriesStore } from "@/features/categories/use-categories-store";
 import type { Category } from "@/lib/db/types";
@@ -100,7 +100,12 @@ export function CategoryManager({
         role="button"
         tabIndex={-1}
         onClick={onClose}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClose(); } }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClose();
+          }
+        }}
       />
       <div className="relative w-full max-w-lg bg-sahara-surface rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
@@ -131,7 +136,9 @@ export function CategoryManager({
               type="text"
               placeholder="Category name..."
               value={ui.newName}
-              onChange={(e) => dispatch({ type: "SET_NEW_NAME", name: e.target.value })}
+              onChange={(e) =>
+                dispatch({ type: "SET_NEW_NAME", name: e.target.value })
+              }
               onKeyDown={(e) => e.key === "Enter" && handleAddNew()}
               className="w-full px-4 py-3 rounded-xl border border-sahara-border/30 bg-sahara-bg/50 text-sm font-medium focus:outline-none focus:border-sahara-primary/50"
             />
@@ -174,7 +181,12 @@ export function CategoryManager({
                       <input
                         type="text"
                         value={ui.editName}
-                        onChange={(e) => dispatch({ type: "SET_EDIT_NAME", name: e.target.value })}
+                        onChange={(e) =>
+                          dispatch({
+                            type: "SET_EDIT_NAME",
+                            name: e.target.value,
+                          })
+                        }
                         onKeyDown={(e) =>
                           e.key === "Enter" &&
                           handleSaveEdit(category.id, category.color)
@@ -218,7 +230,9 @@ export function CategoryManager({
                               Confirm
                             </button>
                             <button
-                              onClick={() => dispatch({ type: "CANCEL_DELETE" })}
+                              onClick={() =>
+                                dispatch({ type: "CANCEL_DELETE" })
+                              }
                               className="text-sm cursor-pointer font-medium text-sahara-text-muted hover:text-sahara-text px-1.5 py-0.5 rounded hover:bg-sahara-border/20 transition-colors"
                             >
                               Cancel
@@ -230,7 +244,11 @@ export function CategoryManager({
                               variant="ghost"
                               size="icon-sm"
                               onClick={() => {
-                                dispatch({ type: "START_EDIT", id: category.id, name: category.name });
+                                dispatch({
+                                  type: "START_EDIT",
+                                  id: category.id,
+                                  name: category.name,
+                                });
                               }}
                               className="opacity-0 group-hover:opacity-100 text-sahara-text-muted hover:text-sahara-text-secondary"
                             >
@@ -239,7 +257,12 @@ export function CategoryManager({
                             <Button
                               variant="ghost"
                               size="icon-sm"
-                              onClick={() => dispatch({ type: "CONFIRM_DELETE", id: category.id })}
+                              onClick={() =>
+                                dispatch({
+                                  type: "CONFIRM_DELETE",
+                                  id: category.id,
+                                })
+                              }
                               className="opacity-0 group-hover:opacity-100 text-sahara-text-muted hover:text-red-500"
                             >
                               <Trash2 className="size-3.5" />

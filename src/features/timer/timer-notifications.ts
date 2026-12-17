@@ -1,10 +1,7 @@
 import type { TimerPhase } from "@/features/timer/timer-types";
-import { sendNotification, playChime } from "@/lib/notifications";
+import { playChime, sendNotification } from "@/lib/notifications";
 
-export function notifyPhaseComplete(
-  phase: TimerPhase,
-  durationMin: number,
-) {
+export function notifyPhaseComplete(phase: TimerPhase, durationMin: number) {
   playChime();
 
   const phaseLabel = phase === "work" ? "focus" : phase.replace("_", " ");

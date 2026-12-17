@@ -1,13 +1,13 @@
-import {
-  startSession as dbStartSession,
-  finishSession as dbFinishSession,
-  abandonSession as dbAbandonSession,
-  addSession,
-  addLoggedSession,
-} from "@/lib/db";
+import type { AchievementDisplay } from "@/features/achievements/achievement-catalog";
 import { reconcileAchievements } from "@/features/achievements/achievement-service";
 import { useAchievementStore } from "@/features/achievements/use-achievement-store";
-import type { AchievementDisplay } from "@/features/achievements/achievement-catalog";
+import {
+  addLoggedSession,
+  abandonSession as dbAbandonSession,
+  closeSession as dbCloseSession,
+  finishSession as dbFinishSession,
+  startSession as dbStartSession,
+} from "@/lib/db";
 
 /** Reconcile achievements, surfacing failures as errors instead of silently
  *  swallowing them. Matches the logging in use-achievement-store.loadPending. */
@@ -47,17 +47,17 @@ export const SessionService = {
     await dbAbandonSession(sessionId);
   },
 
-  async recordSkip(
-    activeTaskId: number | null,
-    phase: string,
-    elapsedSec: number,
+  /**
+   * Close the session this timer opened, keeping the focused time it accrued.
+   * Used when a phase is skipped: the countdown may not have finished, so the
+   * session is recorded as started but not completed on the same row.
+   */
+  async end(
+    sessionId: number,
+    durationSec: number,
     completed: boolean,
   ): Promise<void> {
-    await addSession(activeTaskId, phase, elapsedSec, completed);
-    if (completed && phase === "work") {
-      const unlocked = await safeReconcile(null);
-      useAchievementStore.getState().enqueue(unlocked);
-    }
+    await dbCloseSession(sessionId, durationSec, completed);
   },
 
   async recordLoggedSession(input: {

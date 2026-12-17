@@ -1,13 +1,13 @@
-import { useState, useEffect, useCallback } from "react";
-import { Text } from "@/components/ui/text";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { getTodaySessions } from "@/lib/db";
-import type { Session } from "@/lib/db";
-import { formatTotalTime } from "@/lib/session-utils";
+import { useCallback, useEffect, useState } from "react";
 import { SessionCard } from "@/components/base/session-card";
 import { SessionStatsCards } from "@/components/base/session-stats-cards";
-import { TopCategoryBadge } from "@/components/base/top-category-badge";
 import { SessionsEmptyState } from "@/components/base/sessions-empty-state";
+import { TopCategoryBadge } from "@/components/base/top-category-badge";
+import { Text } from "@/components/ui/text";
+import type { Session } from "@/lib/db";
+import { getTodaySessions } from "@/lib/db";
+import { formatTotalTime } from "@/lib/session-utils";
 
 export function TodaySessions() {
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -62,23 +62,20 @@ export function TodaySessions() {
         </div>
       </button>
 
-      {!isCollapsed && (
-        <>
-          {sessions.length === 0 ? (
-            <SessionsEmptyState />
-          ) : (
-            <>
-              <SessionStatsCards sessions={sessions} />
-              <TopCategoryBadge sessions={sessions} />
-              <div className="space-y-1.5 md:space-y-2">
-                {[...sessions].reverse().map((session) => (
-                  <SessionCard key={session.id} session={session} />
-                ))}
-              </div>
-            </>
-          )}
-        </>
-      )}
+      {!isCollapsed &&
+        (sessions.length === 0 ? (
+          <SessionsEmptyState />
+        ) : (
+          <>
+            <SessionStatsCards sessions={sessions} />
+            <TopCategoryBadge sessions={sessions} />
+            <div className="space-y-1.5 md:space-y-2">
+              {[...sessions].reverse().map((session) => (
+                <SessionCard key={session.id} session={session} />
+              ))}
+            </div>
+          </>
+        ))}
     </div>
   );
 }

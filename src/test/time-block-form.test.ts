@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   fromLocalInput,
   getEndAfterStart,
@@ -50,9 +50,9 @@ describe("time-block-form datetime conversion", () => {
   it("rejects focus time that ends in the future", () => {
     const now = new Date("2026-07-30T16:18").getTime();
 
-    expect(
-      getTimeRangeError("2026-07-30T15:50", "2026-07-30T16:40", now),
-    ).toBe("End time cannot be in the future.");
+    expect(getTimeRangeError("2026-07-30T15:50", "2026-07-30T16:40", now)).toBe(
+      "End time cannot be in the future.",
+    );
     expect(
       getTimeRangeError("2026-07-30T15:50", "2026-07-30T16:10", now),
     ).toBeNull();

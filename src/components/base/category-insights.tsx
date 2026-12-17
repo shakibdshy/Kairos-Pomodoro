@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
 import { BarChart3, Clock3, Loader2, Target, TrendingUp } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { getCategoryAnalytics, type CategoryAnalytics } from "@/lib/db";
-import { formatDuration, formatTotalTime } from "@/lib/session-utils";
 import { cn } from "@/lib/cn";
+import { type CategoryAnalytics, getCategoryAnalytics } from "@/lib/db";
+import { formatDuration, formatTotalTime } from "@/lib/session-utils";
 
 interface CategoryInsightsProps {
   startDate: string;
@@ -12,19 +12,24 @@ interface CategoryInsightsProps {
 
 type Scope = "period" | "allTime";
 
-export function CategoryInsights({ startDate, endDate }: CategoryInsightsProps) {
+export function CategoryInsights({
+  startDate,
+  endDate,
+}: CategoryInsightsProps) {
   const [scope, setScope] = useState<Scope>("period");
   const [categories, setCategories] = useState<CategoryAnalytics[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const requestScope = scope === "allTime" ? "allTime" : `${startDate}:${endDate}`;
+  const requestScope =
+    scope === "allTime" ? "allTime" : `${startDate}:${endDate}`;
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    const request = scope === "allTime"
-      ? getCategoryAnalytics()
-      : getCategoryAnalytics(startDate, endDate);
+    const request =
+      scope === "allTime"
+        ? getCategoryAnalytics()
+        : getCategoryAnalytics(startDate, endDate);
 
     request
       .then((data) => {
@@ -60,7 +65,8 @@ export function CategoryInsights({ startDate, endDate }: CategoryInsightsProps) 
               onClick={() => setScope(value)}
               className={cn(
                 "px-3 py-1.5 text-[9px] tracking-[0.14em]",
-                scope === value && "bg-sahara-primary-light text-sahara-primary",
+                scope === value &&
+                  "bg-sahara-primary-light text-sahara-primary",
               )}
             >
               {value === "period" ? "Selected Period" : "All Time"}
@@ -75,13 +81,20 @@ export function CategoryInsights({ startDate, endDate }: CategoryInsightsProps) 
         </div>
       ) : categories.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-sahara-border/30 bg-sahara-surface px-5 py-10 text-center">
-          <p className="text-sm font-semibold text-sahara-text">No category focus yet</p>
-          <p className="mt-1 text-xs text-sahara-text-muted">Assign a category to your next focus session.</p>
+          <p className="text-sm font-semibold text-sahara-text">
+            No category focus yet
+          </p>
+          <p className="mt-1 text-xs text-sahara-text-muted">
+            Assign a category to your next focus session.
+          </p>
         </div>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {categories.map((category) => (
-            <CategoryMetricCard key={category.category_id ?? "uncategorized"} category={category} />
+            <CategoryMetricCard
+              key={category.category_id ?? "uncategorized"}
+              category={category}
+            />
           ))}
         </div>
       )}
@@ -104,12 +117,18 @@ function CategoryMetricCard({ category }: { category: CategoryAnalytics }) {
     {
       label: "Avg Session",
       icon: TrendingUp,
-      value: category.avg_session_seconds > 0 ? formatDuration(category.avg_session_seconds) : "0m",
+      value:
+        category.avg_session_seconds > 0
+          ? formatDuration(category.avg_session_seconds)
+          : "0m",
     },
     {
       label: "Daily Avg",
       icon: BarChart3,
-      value: category.daily_avg_seconds > 0 ? formatTotalTime(category.daily_avg_seconds) : "0m",
+      value:
+        category.daily_avg_seconds > 0
+          ? formatTotalTime(category.daily_avg_seconds)
+          : "0m",
     },
   ];
 
@@ -119,9 +138,14 @@ function CategoryMetricCard({ category }: { category: CategoryAnalytics }) {
         <div className="flex min-w-0 items-center gap-3">
           <span
             className="size-3 shrink-0 rounded-full ring-4 ring-current/10"
-            style={{ color: category.category_color, backgroundColor: category.category_color }}
+            style={{
+              color: category.category_color,
+              backgroundColor: category.category_color,
+            }}
           />
-          <h3 className="truncate text-sm font-bold text-sahara-text">{category.category_name}</h3>
+          <h3 className="truncate text-sm font-bold text-sahara-text">
+            {category.category_name}
+          </h3>
         </div>
         <span className="shrink-0 text-[10px] font-black tabular-nums text-sahara-primary">
           {category.percentage_of_focus}%
@@ -132,12 +156,19 @@ function CategoryMetricCard({ category }: { category: CategoryAnalytics }) {
         {metrics.map((metric) => {
           const Icon = metric.icon;
           return (
-            <div key={metric.label} className="rounded-xl bg-sahara-bg/45 px-3 py-2.5">
+            <div
+              key={metric.label}
+              className="rounded-xl bg-sahara-bg/45 px-3 py-2.5"
+            >
               <div className="flex items-center gap-1.5 text-sahara-text-muted">
                 <Icon className="size-3" />
-                <span className="text-[9px] font-bold uppercase tracking-wider">{metric.label}</span>
+                <span className="text-[9px] font-bold uppercase tracking-wider">
+                  {metric.label}
+                </span>
               </div>
-              <p className="mt-1 text-sm font-black tabular-nums text-sahara-text">{metric.value}</p>
+              <p className="mt-1 text-sm font-black tabular-nums text-sahara-text">
+                {metric.value}
+              </p>
             </div>
           );
         })}
@@ -146,7 +177,10 @@ function CategoryMetricCard({ category }: { category: CategoryAnalytics }) {
       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-sahara-bg/70">
         <div
           className="h-full rounded-full transition-all duration-700"
-          style={{ width: `${Math.max(category.percentage_of_focus, 2)}%`, backgroundColor: category.category_color }}
+          style={{
+            width: `${Math.max(category.percentage_of_focus, 2)}%`,
+            backgroundColor: category.category_color,
+          }}
         />
       </div>
     </div>

@@ -1,7 +1,7 @@
-import { Clock, Target, Flame, Timer, type LucideIcon } from "lucide-react";
+import { Clock, Flame, type LucideIcon, Target, Timer } from "lucide-react";
+import { cn } from "@/lib/cn";
 import type { Session } from "@/lib/session-utils";
 import { formatTotalTime } from "@/lib/session-utils";
-import { cn } from "@/lib/cn";
 
 interface FocusSummaryBarProps {
   sessions: Session[];

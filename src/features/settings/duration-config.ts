@@ -1,9 +1,9 @@
+import type { Settings } from "@/features/settings/settings-types";
 import {
-  MAX_DURATION_MINUTES,
   clampDurationMinutes,
   type DurationKind,
+  MAX_DURATION_MINUTES,
 } from "@/lib/duration-limits";
-import type { Settings } from "@/features/settings/settings-types";
 
 export interface DurationConfig {
   /** Key on the section's local reducer state. */

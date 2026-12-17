@@ -41,7 +41,8 @@
       "allow": [
         { "path": "$DESKTOP" },
         { "path": "$DOCUMENT" },
-        { "path": "$DOWNLOAD" }
+        { "path": "$DOWNLOAD" },
+        { "path": "$APPDATA" }
       ]
     }
   ]

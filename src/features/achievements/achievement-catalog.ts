@@ -45,7 +45,9 @@ export function getStreakThresholds(limit: number): number[] {
   return [...thresholds].sort((a, b) => a - b);
 }
 
-export function getAchievementDefinitions(bestStreak: number): AchievementDefinition[] {
+export function getAchievementDefinitions(
+  bestStreak: number,
+): AchievementDefinition[] {
   const streakLimit = Math.max(30, bestStreak + 15);
   const streakAchievements = getStreakThresholds(streakLimit).map((days) => ({
     id: `streak_${days}`,
@@ -68,7 +70,11 @@ export function getAchievementDefinitions(bestStreak: number): AchievementDefini
     };
   });
 
-  return [...LEGACY_ACHIEVEMENTS, ...streakAchievements, ...monthlyAchievements];
+  return [
+    ...LEGACY_ACHIEVEMENTS,
+    ...streakAchievements,
+    ...monthlyAchievements,
+  ];
 }
 
 function toRoman(value: number): string {

@@ -7,7 +7,10 @@ function todayDate(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export async function addJournalEntry(content: string, date?: string): Promise<number> {
+export async function addJournalEntry(
+  content: string,
+  date?: string,
+): Promise<number> {
   const database = await getDb();
   const result = await database.execute(
     `INSERT INTO journal_entries (date, content) VALUES ($1, $2)`,
@@ -16,7 +19,10 @@ export async function addJournalEntry(content: string, date?: string): Promise<n
   return result.lastInsertId as number;
 }
 
-export async function updateJournalEntry(id: number, content: string): Promise<void> {
+export async function updateJournalEntry(
+  id: number,
+  content: string,
+): Promise<void> {
   const database = await getDb();
   await database.execute(
     `UPDATE journal_entries SET content = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`,

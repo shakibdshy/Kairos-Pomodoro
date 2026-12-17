@@ -1,8 +1,8 @@
-import { useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { useEffect } from "react";
 import { useTimerStore } from "@/features/timer/use-timer-store";
-import { formatSeconds } from "@/lib/time";
 import { isTauri } from "@/lib/tauri";
+import { formatSeconds } from "@/lib/time";
 
 const PHASE_ICONS: Record<string, string> = {
   work: "\u{1F345}",

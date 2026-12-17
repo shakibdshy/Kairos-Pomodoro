@@ -1,12 +1,6 @@
-import Database from "@tauri-apps/plugin-sql";
 import { DEFAULT_CATEGORY_COLOR } from "@/lib/constants";
+import { type DbDriver, getDriver } from "./driver";
 
-const DB_NAME = import.meta.env.DEV
-  ? "sqlite:Kairos-Pomodoro-dev.db"
-  : "sqlite:Kairos-Pomodoro.db";
-
-let db: Database | null = null;
-let dbPromise: Promise<Database> | null = null;
 let writeQueue: Promise<void> = Promise.resolve();
 
 /**
@@ -15,7 +9,7 @@ let writeQueue: Promise<void> = Promise.resolve();
  * explicit transaction control can leave COMMIT with no active transaction.
  */
 export async function withSerializedWrite<T>(
-  work: (database: Database) => Promise<T>,
+  work: (database: DbDriver) => Promise<T>,
 ): Promise<T> {
   const previous = writeQueue;
   let release!: () => void;
@@ -31,26 +25,141 @@ export async function withSerializedWrite<T>(
   }
 }
 
-export async function getDb(): Promise<Database> {
-  if (db) return db;
+/**
+ * The data layer's only handle on the database. The connection itself, and how
+ * it is obtained, live behind the driver seam in `./driver`.
+ */
+export async function getDb(): Promise<DbDriver> {
+  return getDriver();
+}
 
-  // Several pages load data with Promise.all during startup. Share the
-  // in-flight native connection load so those callers cannot open multiple
-  // SQLite connections to the same file and contend for the write lock.
-  if (!dbPromise) {
-    dbPromise = Database.load(DB_NAME)
-      .then(async (connection) => {
-        await connection.execute("PRAGMA busy_timeout = 10000");
-        db = connection;
-        return connection;
-      })
-      .catch((error) => {
-        dbPromise = null;
-        throw error;
-      });
+export type ExpectedColumn = { table: string; column?: string };
+
+/**
+ * What each migration block is supposed to leave behind. Used to detect a
+ * version that was recorded but never actually applied, which is exactly what
+ * the old runner did whenever one of its statements failed.
+ */
+const EXPECTED_SCHEMA: Record<number, ExpectedColumn[]> = {
+  1: [
+    { table: "tasks", column: "project" },
+    { table: "tasks", column: "priority" },
+    { table: "tasks", column: "category_id" },
+    { table: "sessions", column: "category_id" },
+    { table: "sessions", column: "intention" },
+    { table: "sessions", column: "mood" },
+    { table: "sessions", column: "notes" },
+  ],
+  2: [{ table: "presets" }],
+  3: [{ table: "time_blocks" }, { table: "journal_entries" }],
+  4: [{ table: "time_blocks", column: "session_id" }],
+  5: [{ table: "badge_awards" }],
+};
+
+export async function readSchemaVersion(db: DbDriver): Promise<number> {
+  try {
+    const rows = await db.select<{ value: string }[]>(
+      "SELECT value FROM _schema_meta WHERE key = 'version'",
+    );
+    return rows.length > 0 ? Number(rows[0].value) : 0;
+  } catch {
+    // Fresh database: _schema_meta does not exist yet.
+    return 0;
+  }
+}
+
+async function tableColumns(db: DbDriver, table: string): Promise<string[]> {
+  const rows = await db.select<{ name: string }[]>(
+    `PRAGMA table_info(${table})`,
+  );
+  return rows.map((row) => row.name);
+}
+
+/** A statement that was already applied is not a failure. */
+function isAlreadyApplied(error: unknown): boolean {
+  const message = String((error as Error)?.message ?? error).toLowerCase();
+  return (
+    message.includes("duplicate column") || message.includes("already exists")
+  );
+}
+
+export interface MigrationPlan {
+  currentVersion: number;
+  targetVersion: number;
+  migrations: Record<number, string[]>;
+  expectations?: Record<number, ExpectedColumn[]>;
+}
+
+/**
+ * Apply migrations up to `targetVersion`.
+ *
+ * The recorded version advances only after every statement in a block
+ * succeeded, so a failure leaves the version where it was and the block is
+ * retried on the next launch. Before applying, every already-recorded version
+ * is checked against what it was supposed to leave behind; the earliest one
+ * that did not is replayed, which repairs a database stamped by a run that
+ * failed. Replaying is safe because the migrations are idempotent.
+ */
+export async function applyMigrations(
+  db: DbDriver,
+  plan: MigrationPlan,
+): Promise<number> {
+  const { currentVersion, targetVersion, migrations, expectations = {} } = plan;
+
+  if (currentVersion > targetVersion) {
+    throw new Error(
+      `Database schema version ${currentVersion} is newer than this build supports (${targetVersion}). Update Kairos to open this database.`,
+    );
   }
 
-  return dbPromise;
+  let startFrom = currentVersion + 1;
+  for (let v = 1; v <= currentVersion; v++) {
+    const expected = expectations[v];
+    if (!expected) continue;
+    let satisfied = true;
+    for (const item of expected) {
+      const columns = await tableColumns(db, item.table);
+      const present = item.column
+        ? columns.includes(item.column)
+        : columns.length > 0;
+      if (!present) {
+        satisfied = false;
+        break;
+      }
+    }
+    if (!satisfied) {
+      console.warn(
+        `[DB] Migration v${v} was recorded but not applied; replaying from v${v}.`,
+      );
+      startFrom = Math.min(startFrom, v);
+    }
+  }
+
+  let applied = currentVersion;
+  for (let v = startFrom; v <= targetVersion; v++) {
+    const statements = migrations[v];
+    if (!statements) continue;
+    for (const sql of statements) {
+      try {
+        await db.execute(sql);
+      } catch (error) {
+        if (isAlreadyApplied(error)) continue;
+        throw new Error(
+          `Migration v${v} failed and was not recorded: ${
+            (error as Error)?.message ?? String(error)
+          }`,
+        );
+      }
+    }
+    // All statements succeeded: this is the only place the version moves.
+    await db.execute(
+      "INSERT OR REPLACE INTO _schema_meta (key, value) VALUES ('version', $1)",
+      [String(v)],
+    );
+    applied = v;
+  }
+
+  return applied;
 }
 
 export async function initDb(): Promise<void> {
@@ -107,15 +216,7 @@ export async function initDb(): Promise<void> {
   `);
 
   // Versioned migrations
-  let currentVersion = 0;
-  try {
-    const rows = await database.select<{ value: string }[]>(
-      "SELECT value FROM _schema_meta WHERE key = 'version'",
-    );
-    if (rows.length > 0) currentVersion = Number(rows[0].value);
-  } catch {
-    // Fresh database
-  }
+  const currentVersion = await readSchemaVersion(database);
 
   const migrations: Record<number, string[]> = {
     1: [
@@ -191,24 +292,12 @@ export async function initDb(): Promise<void> {
 
   const targetVersion = 5;
 
-  for (let v = currentVersion + 1; v <= targetVersion; v++) {
-    const statements = migrations[v];
-    if (!statements) continue;
-    for (const sql of statements) {
-      try {
-        await database.execute(sql);
-      } catch (e) {
-        const msg = (e as Error)?.message ?? "";
-        if (!msg.includes("duplicate column")) {
-          console.warn(`[DB] Migration v${v} warning:`, msg);
-        }
-      }
-    }
-    await database.execute(
-      "INSERT OR REPLACE INTO _schema_meta (key, value) VALUES ('version', $1)",
-      [String(v)],
-    );
-  }
+  await applyMigrations(database, {
+    currentVersion,
+    targetVersion,
+    migrations,
+    expectations: EXPECTED_SCHEMA,
+  });
 
   // Seed default presets if none exist
   const presetCount = await database.select<{ count: number }[]>(

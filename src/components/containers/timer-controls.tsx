@@ -1,25 +1,19 @@
-import { useState } from "react";
 import { m } from "framer-motion";
-import { useTimerStore } from "@/features/timer/use-timer-store";
+import { ArrowRight, Minus, Plus } from "lucide-react";
+import { useState } from "react";
+import { FinishSessionModal } from "@/components/base/finish-session-modal";
+import { PresetSelector } from "@/components/base/preset-selector";
 import { TimerDisplay } from "@/components/base/timer-display";
 import { IntentionSelector } from "@/components/intention-selector";
 import { TaskSelector } from "@/components/task-selector";
-import { Button } from "@/components/ui/button";
-import {
-  FinishSessionModal,
-} from "@/components/base/finish-session-modal";
-import {
-  Plus,
-  Minus,
-  ArrowRight,
-} from "lucide-react";
-import { PresetSelector } from "@/components/base/preset-selector";
-import { useTimerSelectors } from "@/components/timer/use-timer-selectors";
+import { FocusCompleteActions } from "@/components/timer/focus-complete-actions";
 import { FullscreenTaskLabel } from "@/components/timer/fullscreen-task-label";
 import { IdleActions } from "@/components/timer/idle-actions";
 import { RunningActions } from "@/components/timer/running-actions";
-import { FocusCompleteActions } from "@/components/timer/focus-complete-actions";
+import { useTimerSelectors } from "@/components/timer/use-timer-selectors";
+import { Button } from "@/components/ui/button";
 import type { SessionMood } from "@/features/timer/timer-types";
+import { useTimerStore } from "@/features/timer/use-timer-store";
 
 export function TimerControls() {
   const {
@@ -71,17 +65,13 @@ export function TimerControls() {
   };
 
   return (
-    <m.div
-      className="flex w-fit max-w-full flex-col items-center gap-5 md:gap-8"
-    >
+    <m.div className="flex w-fit max-w-full flex-col items-center gap-5 md:gap-8">
       {/* Stable chrome slot: keep the timer's natural position fixed while the mode changes. */}
       <div className="grid w-full items-center">
         <m.div
           initial={false}
           animate={
-            isFullscreenFocus
-              ? { opacity: 1, y: 0 }
-              : { opacity: 0, y: -10 }
+            isFullscreenFocus ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }
           }
           transition={{ duration: 0.2, ease: "easeOut" }}
           aria-hidden={!isFullscreenFocus}
@@ -96,9 +86,7 @@ export function TimerControls() {
         <m.div
           initial={false}
           animate={
-            isFullscreenFocus
-              ? { opacity: 0, y: -10 }
-              : { opacity: 1, y: 0 }
+            isFullscreenFocus ? { opacity: 0, y: -10 } : { opacity: 1, y: 0 }
           }
           transition={{ duration: 0.2, ease: "easeOut" }}
           aria-hidden={isFullscreenFocus}

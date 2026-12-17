@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type DatePeriod, PERIOD_OPTIONS } from "@/lib/date-range";
 
@@ -39,7 +39,15 @@ export function DateRangePicker({ value, onChange }: DateRangePickerProps) {
 
       {open && (
         <>
-          <div className="fixed inset-0 z-10" role="button" tabIndex={-1} onClick={() => setOpen(false)} onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }} />
+          <div
+            className="fixed inset-0 z-10"
+            role="button"
+            tabIndex={-1}
+            onClick={() => setOpen(false)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setOpen(false);
+            }}
+          />
           <div className="absolute right-0 top-full mt-1 z-20 bg-sahara-surface border border-sahara-border/20 rounded-xl shadow-lg p-1 w-36 animate-in fade-in slide-in-from-top-2 duration-150">
             {PERIOD_OPTIONS.map((opt) => (
               <Button

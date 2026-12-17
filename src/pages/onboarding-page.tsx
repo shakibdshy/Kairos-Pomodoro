@@ -1,16 +1,16 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
-  ChevronRight,
   ChevronLeft,
-  Target,
-  Zap,
+  ChevronRight,
   Clock,
   Star,
+  Target,
+  Zap,
 } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
 import { useOnboardingStore } from "@/features/onboarding/use-onboarding-store";
+import { cn } from "@/lib/cn";
 
 const STEP_ICON_COLOR = "bg-sahara-primary-light text-sahara-primary";
 

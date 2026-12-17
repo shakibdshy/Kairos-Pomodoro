@@ -1,4 +1,4 @@
-import { test, expect } from "./helpers";
+import { expect, test } from "./helpers";
 
 test.describe("Tasks", () => {
   test.beforeEach(async ({ page }) => {
@@ -15,22 +15,32 @@ test.describe("Tasks", () => {
     await page.getByRole("button", { name: /Add Task/ }).click();
 
     await expect(page.getByText("New Task")).toBeVisible();
-    await expect(page.getByPlaceholder("What are you working on?")).toBeVisible();
+    await expect(
+      page.getByPlaceholder("What are you working on?"),
+    ).toBeVisible();
 
-    await page.getByPlaceholder("What are you working on?").fill("My first test task");
+    await page
+      .getByPlaceholder("What are you working on?")
+      .fill("My first test task");
     await page.getByRole("button", { name: "CREATE TASK" }).click();
 
     await expect(page.getByText("My first test task")).toBeVisible();
   });
 
-  test("validates empty task name — CREATE TASK is disabled", async ({ page }) => {
+  test("validates empty task name — CREATE TASK is disabled", async ({
+    page,
+  }) => {
     await page.getByRole("button", { name: /Add Task/ }).click();
-    await expect(page.getByRole("button", { name: "CREATE TASK" })).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "CREATE TASK" }),
+    ).toBeDisabled();
   });
 
   test("cancel button closes modal without creating task", async ({ page }) => {
     await page.getByRole("button", { name: /Add Task/ }).click();
-    await page.getByPlaceholder("What are you working on?").fill("Should not appear");
+    await page
+      .getByPlaceholder("What are you working on?")
+      .fill("Should not appear");
 
     await page.getByRole("button", { name: "Cancel" }).click();
     await expect(page.getByText("New Task")).not.toBeVisible();
@@ -39,11 +49,15 @@ test.describe("Tasks", () => {
 
   test("search input filters tasks", async ({ page }) => {
     await page.getByRole("button", { name: /Add Task/ }).click();
-    await page.getByPlaceholder("What are you working on?").fill("Design review");
+    await page
+      .getByPlaceholder("What are you working on?")
+      .fill("Design review");
     await page.getByRole("button", { name: "CREATE TASK" }).click();
 
     await page.getByRole("button", { name: /Add Task/ }).click();
-    await page.getByPlaceholder("What are you working on?").fill("Code refactoring");
+    await page
+      .getByPlaceholder("What are you working on?")
+      .fill("Code refactoring");
     await page.getByRole("button", { name: "CREATE TASK" }).click();
 
     await expect(page.getByText("Design review")).toBeVisible();
@@ -56,12 +70,16 @@ test.describe("Tasks", () => {
 
   test("clicking a task sets it as active", async ({ page }) => {
     await page.getByRole("button", { name: /Add Task/ }).click();
-    await page.getByPlaceholder("What are you working on?").fill("Test active task");
+    await page
+      .getByPlaceholder("What are you working on?")
+      .fill("Test active task");
     await page.getByRole("button", { name: "CREATE TASK" }).click();
 
     await page.getByText("Test active task").click();
 
     // The "Active" badge appears near the task — use exact text match within a badge element
-    await expect(page.locator("div.rounded-full").filter({ hasText: /^Active$/ })).toBeVisible();
+    await expect(
+      page.locator("div.rounded-full").filter({ hasText: /^Active$/ }),
+    ).toBeVisible();
   });
 });

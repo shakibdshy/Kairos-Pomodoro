@@ -22,5 +22,4 @@ export class Resource {
 
 export class Channel {
   onmessage: ((message: unknown) => void) | null = null;
-  constructor() {}
 }

@@ -1,11 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
 import {
-  DEFAULT_WORK_SEC,
-  DEFAULT_SHORT_BREAK_SEC,
   DEFAULT_LONG_BREAK_SEC,
-  POMOS_BEFORE_LONG_BREAK,
+  DEFAULT_SHORT_BREAK_SEC,
+  DEFAULT_WORK_SEC,
   HOTKEY_DEFAULT,
+  POMOS_BEFORE_LONG_BREAK,
 } from "@/lib/constants";
 
 vi.mock("@/lib/db", () => {
@@ -24,7 +24,7 @@ vi.mock("@/lib/db", () => {
   };
 });
 
-const { __resetMockStore } = await import("@/lib/db") as any;
+const { __resetMockStore } = (await import("@/lib/db")) as any;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -38,6 +38,7 @@ beforeEach(() => {
       autoStartBreaks: false,
       hotkey: HOTKEY_DEFAULT,
       soundEnabled: true,
+      autoUpdateCheck: true,
       theme: "system",
       themePreset: "sahara",
       timerStyle: "solid",
@@ -56,6 +57,7 @@ describe("useSettingsStore", () => {
       expect(settings.autoStartBreaks).toBe(false);
       expect(settings.hotkey).toBe(HOTKEY_DEFAULT);
       expect(settings.soundEnabled).toBe(true);
+      expect(settings.autoUpdateCheck).toBe(true);
       expect(settings.theme).toBe("system");
       expect(loaded).toBe(false);
     });
@@ -79,6 +81,7 @@ describe("useSettingsStore", () => {
       vi.mocked(getSetting).mockImplementation((key: string) => {
         if (key === "autoStartBreaks") return Promise.resolve("true");
         if (key === "soundEnabled") return Promise.resolve("false");
+        if (key === "autoUpdateCheck") return Promise.resolve("false");
         return Promise.resolve(null);
       });
 
@@ -86,6 +89,7 @@ describe("useSettingsStore", () => {
       const { settings } = useSettingsStore.getState();
       expect(settings.autoStartBreaks).toBe(true);
       expect(settings.soundEnabled).toBe(false);
+      expect(settings.autoUpdateCheck).toBe(false);
     });
 
     it("parses number settings from string", async () => {
@@ -113,6 +117,13 @@ describe("useSettingsStore", () => {
       await useSettingsStore.getState().updateSetting("autoStartBreaks", true);
       expect(setSetting).toHaveBeenCalledWith("autoStartBreaks", "true");
       expect(useSettingsStore.getState().settings.autoStartBreaks).toBe(true);
+    });
+
+    it("persists the automatic update check setting", async () => {
+      const { setSetting } = await import("@/lib/db");
+      await useSettingsStore.getState().updateSetting("autoUpdateCheck", false);
+      expect(setSetting).toHaveBeenCalledWith("autoUpdateCheck", "false");
+      expect(useSettingsStore.getState().settings.autoUpdateCheck).toBe(false);
     });
 
     it("updates theme setting", async () => {

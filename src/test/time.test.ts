@@ -1,9 +1,5 @@
-import { describe, it, expect } from "vitest";
-import {
-  formatSeconds,
-  getPhaseLabel,
-  formatTimeAmPm,
-} from "@/lib/time";
+import { describe, expect, it } from "vitest";
+import { formatSeconds, formatTimeAmPm, getPhaseLabel } from "@/lib/time";
 
 describe("formatSeconds", () => {
   it("formats zero seconds", () => {

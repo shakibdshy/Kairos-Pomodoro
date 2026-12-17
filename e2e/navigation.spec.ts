@@ -1,4 +1,4 @@
-import { test, expect } from "./helpers";
+import { expect, test } from "./helpers";
 
 test.describe("Navigation", () => {
   test("starts on the Timer page", async ({ page }) => {
@@ -36,7 +36,9 @@ test.describe("Navigation", () => {
     await expect(page.getByText("Welcome to Deep Work").first()).toBeVisible();
   });
 
-  test("navigates back to Timer via sidebar START SESSION button", async ({ page }) => {
+  test("navigates back to Timer via sidebar START SESSION button", async ({
+    page,
+  }) => {
     await page.getByRole("button", { name: "Tasks" }).click();
     await expect(page).toHaveURL(/\/#\/tasks/);
 
@@ -44,7 +46,9 @@ test.describe("Navigation", () => {
     await expect(page).toHaveURL(/\/#\/$/);
   });
 
-  test("sidebar START SESSION button is disabled when session is running", async ({ page }) => {
+  test("sidebar START SESSION button is disabled when session is running", async ({
+    page,
+  }) => {
     // Start a session via the main START FOCUS button
     await page.getByRole("button", { name: "START FOCUS" }).click();
 
@@ -52,7 +56,9 @@ test.describe("Navigation", () => {
     await expect(page.getByRole("button", { name: "PAUSE" })).toBeVisible();
 
     // Now check the sidebar button — it should be disabled
-    const sidebarBtn = page.locator("aside button").filter({ hasText: "SESSION" });
+    const sidebarBtn = page
+      .locator("aside button")
+      .filter({ hasText: "SESSION" });
     await expect(sidebarBtn).toBeDisabled();
   });
 });

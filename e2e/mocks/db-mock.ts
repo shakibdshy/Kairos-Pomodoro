@@ -60,7 +60,7 @@ function parseTable(sql: string): string {
 
 function parseWhereId(sql: string, params: unknown[]): number | null {
   const m = sql.match(/WHERE\s+id\s*=\s*\$(\d+)/i);
-  return m ? Number(params[parseInt(m[1]) - 1]) : null;
+  return m ? Number(params[parseInt(m[1], 10) - 1]) : null;
 }
 
 function applyWhereFilters(
@@ -107,7 +107,7 @@ function applyWhereFilters(
   const genericEq = sql.match(/WHERE\s+(\w+)\s*=\s*\$(\d+)/i);
   if (genericEq) {
     const col = genericEq[1];
-    const pIdx = parseInt(genericEq[2]) - 1;
+    const pIdx = parseInt(genericEq[2], 10) - 1;
     if (pIdx < params.length && col !== "id") {
       result = result.filter((r) => r[col] === params[pIdx]);
     }
@@ -189,7 +189,7 @@ export class Database {
 
           if (/^\$\d+$/.test(token)) {
             // Placeholder — consume from params
-            const pIdx = parseInt(token.slice(1)) - 1;
+            const pIdx = parseInt(token.slice(1), 10) - 1;
             row[col] = pIdx < params.length ? params[pIdx] : null;
           }
           // Otherwise it's a literal/function — skip, default was already applied
@@ -234,7 +234,7 @@ export class Database {
             .forEach((part) => {
               const [col] = part.split("=").map((s) => s.trim());
               const idxM = part.match(/\$(\d+)/);
-              if (idxM) row[col] = params[parseInt(idxM[1]) - 1];
+              if (idxM) row[col] = params[parseInt(idxM[1], 10) - 1];
             });
         }
         return { lastInsertId: 0, rowsAffected: 1 };
@@ -251,7 +251,7 @@ export class Database {
       }
       const tm = sql.match(/task_id\s*=\s*\$(\d+)/i);
       if (tm) {
-        const tid = Number(params[parseInt(tm[1]) - 1]);
+        const tid = Number(params[parseInt(tm[1], 10) - 1]);
         for (const [rid, row] of tbl) {
           if (row.task_id === tid) tbl.delete(rid);
         }

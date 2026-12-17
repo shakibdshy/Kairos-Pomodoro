@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useCategoriesStore } from "@/features/categories/use-categories-store";
 
 vi.mock("@/lib/db", () => ({
@@ -51,7 +51,9 @@ describe("useCategoriesStore", () => {
 
   describe("addCategory", () => {
     it("appends new category to state", async () => {
-      const category = await useCategoriesStore.getState().addCategory("Focus", "#FF0000");
+      const category = await useCategoriesStore
+        .getState()
+        .addCategory("Focus", "#FF0000");
       expect(category.name).toBe("Focus");
       expect(category.color).toBe("#FF0000");
       expect(category.id).toBe(3);
@@ -59,7 +61,9 @@ describe("useCategoriesStore", () => {
     });
 
     it("assigns a random HSL color when not specified", async () => {
-      const category = await useCategoriesStore.getState().addCategory("No Color");
+      const category = await useCategoriesStore
+        .getState()
+        .addCategory("No Color");
       expect(category.color).toMatch(/^#[0-9a-f]{6}$/);
     });
 
@@ -78,9 +82,7 @@ describe("useCategoriesStore", () => {
   describe("updateCategory", () => {
     it("updates category in state", async () => {
       useCategoriesStore.setState({
-        categories: [
-          { id: 1, name: "Old", color: "#000", created_at: "" },
-        ],
+        categories: [{ id: 1, name: "Old", color: "#000", created_at: "" }],
       });
       await useCategoriesStore.getState().updateCategory(1, "New", "#FFF");
       const updated = useCategoriesStore.getState().categories[0];

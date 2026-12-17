@@ -1,10 +1,12 @@
-import { useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { SessionMood } from "@/features/timer/timer-types";
 import { cn } from "@/lib/cn";
 import type { Category } from "@/lib/db";
-import type { SessionMood } from "@/features/timer/timer-types";
+
 export type { SessionMood } from "@/features/timer/timer-types";
+
 import { ModalOverlay } from "@/components/ui/modal-overlay";
 
 interface MoodOption {
@@ -63,7 +65,20 @@ export function FinishSessionModal({
         onClick={onClose}
         className="absolute top-4 right-4 z-10 text-sahara-text-muted hover:text-sahara-text hover:bg-sahara-bg"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
       </Button>
 
       <div className="px-8 pt-8 pb-6 space-y-7">

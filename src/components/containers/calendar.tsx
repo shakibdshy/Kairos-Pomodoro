@@ -1,32 +1,32 @@
-import { useState, useEffect, useCallback, useRef, useReducer } from "react";
 import { Loader2, Plus } from "lucide-react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { CalendarGrid } from "@/components/base/calendar-grid";
+import { CalendarWeekNav } from "@/components/base/calendar-week-nav";
+import { CalendarWeekStats } from "@/components/base/calendar-week-stats";
+import { TimeBlockDetailsModal } from "@/components/base/time-block-details-modal";
+import { TimeBlockForm } from "@/components/base/time-block-form";
+import { Button } from "@/components/ui/button";
+import { reconcileAchievements } from "@/features/achievements/achievement-service";
+import { useAchievementStore } from "@/features/achievements/use-achievement-store";
+import { useTimerStore } from "@/features/timer/use-timer-store";
 import {
+  addLoggedSession,
+  addTimeBlock,
+  deleteSession,
+  deleteTimeBlock,
   getWeekSessions,
   getWeekSummary,
   getWeekTimeBlocks,
-  deleteTimeBlock,
-  addLoggedSession,
-  addTimeBlock,
-  updateTimeBlock,
+  type TimeBlockInput,
+  type TimeBlockWithMeta,
   updateLoggedSession,
-  deleteSession,
+  updateTimeBlock,
   validateRange,
-  withSerializedWrite,
   type WeekSession,
   type WeekSummary,
-  type TimeBlockWithMeta,
-  type TimeBlockInput,
+  withSerializedWrite,
 } from "@/lib/db";
-import { CalendarWeekNav } from "@/components/base/calendar-week-nav";
-import { CalendarGrid } from "@/components/base/calendar-grid";
-import { CalendarWeekStats } from "@/components/base/calendar-week-stats";
-import { TimeBlockForm } from "@/components/base/time-block-form";
-import { TimeBlockDetailsModal } from "@/components/base/time-block-details-modal";
-import { Button } from "@/components/ui/button";
-import { useTimerStore } from "@/features/timer/use-timer-store";
-import { useNavigate } from "react-router-dom";
-import { reconcileAchievements } from "@/features/achievements/achievement-service";
-import { useAchievementStore } from "@/features/achievements/use-achievement-store";
 
 const START_HOUR = 6;
 const END_HOUR = 22;
@@ -75,13 +75,25 @@ const CALENDAR_INIT: CalendarData = {
 };
 
 type CalendarAction =
-  | { type: "LOADED"; sessions: WeekSession[]; summary: WeekSummary; timeBlocks: TimeBlockWithMeta[] }
+  | {
+      type: "LOADED";
+      sessions: WeekSession[];
+      summary: WeekSummary;
+      timeBlocks: TimeBlockWithMeta[];
+    }
   | { type: "ERROR" };
 
-function calendarReducer(_state: CalendarData, action: CalendarAction): CalendarData {
+function calendarReducer(
+  _state: CalendarData,
+  action: CalendarAction,
+): CalendarData {
   switch (action.type) {
     case "LOADED":
-      return { sessions: action.sessions, summary: action.summary, timeBlocks: action.timeBlocks };
+      return {
+        sessions: action.sessions,
+        summary: action.summary,
+        timeBlocks: action.timeBlocks,
+      };
     case "ERROR":
       return { sessions: [], summary: EMPTY_SUMMARY, timeBlocks: [] };
   }
@@ -120,18 +132,28 @@ export function CalendarDashboard() {
       Promise.all([
         getWeekSessions(startStr, endStr).catch(() => [] as WeekSession[]),
         getWeekSummary(startStr, endStr).catch(() => EMPTY_SUMMARY),
-        getWeekTimeBlocks(startStr, endStr).catch(() => [] as TimeBlockWithMeta[]),
+        getWeekTimeBlocks(startStr, endStr).catch(
+          () => [] as TimeBlockWithMeta[],
+        ),
       ]),
       timeout,
     ])
       .then(([sessData, summaryData, blockData]) => {
-        if (!cancelled) dispatch({ type: "LOADED", sessions: sessData, summary: summaryData, timeBlocks: blockData });
+        if (!cancelled)
+          dispatch({
+            type: "LOADED",
+            sessions: sessData,
+            summary: summaryData,
+            timeBlocks: blockData,
+          });
       })
       .catch(() => {
         if (!cancelled) dispatch({ type: "ERROR" });
       })
       .finally(() => {
-        if (!cancelled) { loadingRef.current = false; }
+        if (!cancelled) {
+          loadingRef.current = false;
+        }
       });
 
     return () => {
@@ -160,8 +182,12 @@ export function CalendarDashboard() {
   const setCustomIntention = useTimerStore((s) => s.setCustomIntention);
 
   const [formOpen, setFormOpen] = useState(false);
-  const [viewingBlock, setViewingBlock] = useState<TimeBlockWithMeta | null>(null);
-  const [editingBlock, setEditingBlock] = useState<TimeBlockWithMeta | null>(null);
+  const [viewingBlock, setViewingBlock] = useState<TimeBlockWithMeta | null>(
+    null,
+  );
+  const [editingBlock, setEditingBlock] = useState<TimeBlockWithMeta | null>(
+    null,
+  );
   const [defaultDate, setDefaultDate] = useState<Date | null>(null);
   const [defaultHour, setDefaultHour] = useState<number | undefined>(undefined);
 
@@ -268,7 +294,10 @@ export function CalendarDashboard() {
           await withSerializedWrite(async () => {
             const sid = await addLoggedSession(sessionPayload);
             try {
-              await updateTimeBlock(editingBlock.id, { ...input, session_id: sid });
+              await updateTimeBlock(editingBlock.id, {
+                ...input,
+                session_id: sid,
+              });
               committedSessionId = sid;
             } catch (error) {
               await deleteSession(sid).catch((cleanupError) => {
@@ -299,8 +328,14 @@ export function CalendarDashboard() {
         });
       }
 
-      const unlocked = await reconcileAchievements(committedSessionId, true).catch((error) => {
-        console.error("[Calendar] Failed to reconcile achievements after save:", error);
+      const unlocked = await reconcileAchievements(
+        committedSessionId,
+        true,
+      ).catch((error) => {
+        console.error(
+          "[Calendar] Failed to reconcile achievements after save:",
+          error,
+        );
         return [];
       });
       useAchievementStore.getState().enqueue(unlocked);
@@ -331,7 +366,11 @@ export function CalendarDashboard() {
     [setActiveTask, setSelectedCategory, setCustomIntention, navigate],
   );
 
-  if (loadingRef.current && data.sessions.length === 0 && data.timeBlocks.length === 0) {
+  if (
+    loadingRef.current &&
+    data.sessions.length === 0 &&
+    data.timeBlocks.length === 0
+  ) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4">
         <Loader2 className="size-8 text-sahara-primary animate-spin" />

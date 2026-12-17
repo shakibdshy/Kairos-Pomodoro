@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { Save } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { useTimerStore } from "@/features/timer/use-timer-store";
-import { Save } from "lucide-react";
 
 const DURATION_CONFIGS = [
   {

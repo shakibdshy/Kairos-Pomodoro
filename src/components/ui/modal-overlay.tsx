@@ -1,6 +1,6 @@
-import { useEffect, useEffectEvent, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { type ReactNode, useEffect, useEffectEvent } from "react";
+import { createPortal } from "react-dom";
 import { useEscapeClose } from "@/hooks/use-escape-close";
 import { cn } from "@/lib/cn";
 
@@ -23,7 +23,9 @@ export function ModalOverlay({
 }: ModalOverlayProps) {
   useEscapeClose(open, onClose);
 
-  const onCloseEvent = useEffectEvent(() => { onClose(); });
+  const onCloseEvent = useEffectEvent(() => {
+    onClose();
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -39,11 +41,19 @@ export function ModalOverlay({
   return createPortal(
     <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
       <div
-        className={cn("absolute inset-0 backdrop-blur-sm kairos-modal-backdrop-in", backdropClassName)}
+        className={cn(
+          "absolute inset-0 backdrop-blur-sm kairos-modal-backdrop-in",
+          backdropClassName,
+        )}
         role="button"
         tabIndex={-1}
         onClick={onClose}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClose(); } }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClose();
+          }
+        }}
       />
       <div
         className={cn(

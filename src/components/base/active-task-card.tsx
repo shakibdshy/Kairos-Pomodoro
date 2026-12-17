@@ -1,4 +1,4 @@
-import { Target, ChevronRight, Clock } from "lucide-react";
+import { ChevronRight, Clock, Target } from "lucide-react";
 import type { Task } from "@/features/tasks/task-types";
 import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/session-utils";
@@ -20,7 +20,8 @@ export function ActiveTaskCard({ task, taskTimeToday }: ActiveTaskCardProps) {
             No Active Focus
           </p>
           <p className="text-xs md:text-sm text-sahara-text-muted/60 mt-1 leading-relaxed">
-            Select a task from your list to start tracking your progress and stay focused.
+            Select a task from your list to start tracking your progress and
+            stay focused.
           </p>
         </div>
       </div>
@@ -71,7 +72,10 @@ export function ActiveTaskCard({ task, taskTimeToday }: ActiveTaskCardProps) {
               Progress
             </span>
             <span className="text-[11px] md:text-sm font-black text-sahara-text tabular-nums">
-              {task.completed_pomos} / {task.estimated_pomos} <span className="text-sahara-text-muted font-bold ml-1">Pomos</span>
+              {task.completed_pomos} / {task.estimated_pomos}{" "}
+              <span className="text-sahara-text-muted font-bold ml-1">
+                Pomos
+              </span>
             </span>
           </div>
           <div className="h-2.5 md:h-3 bg-sahara-bg/60 rounded-full overflow-hidden border border-sahara-border/5">
@@ -82,7 +86,7 @@ export function ActiveTaskCard({ task, taskTimeToday }: ActiveTaskCardProps) {
               )}
               style={{ width: `${progressPct}%` }}
             >
-               <div className="w-full h-full opacity-20 bg-linear-to-r from-transparent via-white to-transparent" />
+              <div className="w-full h-full opacity-20 bg-linear-to-r from-transparent via-white to-transparent" />
             </div>
           </div>
         </div>

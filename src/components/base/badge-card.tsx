@@ -1,6 +1,6 @@
-import { cn } from "@/lib/cn";
 import type { AchievementIcon } from "@/features/achievements/achievement-catalog";
 import { ACHIEVEMENT_ICONS } from "@/features/achievements/achievement-icons";
+import { cn } from "@/lib/cn";
 
 interface BadgeCardProps {
   title: string;
@@ -9,7 +9,12 @@ interface BadgeCardProps {
   icon?: AchievementIcon;
 }
 
-export function BadgeCard({ title, description, earned, icon = "award" }: BadgeCardProps) {
+export function BadgeCard({
+  title,
+  description,
+  earned,
+  icon = "award",
+}: BadgeCardProps) {
   const Icon = ACHIEVEMENT_ICONS[icon];
   return (
     <div

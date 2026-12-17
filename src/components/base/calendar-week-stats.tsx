@@ -1,4 +1,4 @@
-import { Flame, Clock, Target, TrendingUp } from "lucide-react";
+import { Clock, Flame, Target, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { WeekSummary } from "@/lib/db";
 

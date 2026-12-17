@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useTimerStore } from "@/features/timer/use-timer-store";
 import {
-  DEFAULT_WORK_SEC,
-  DEFAULT_SHORT_BREAK_SEC,
   DEFAULT_LONG_BREAK_SEC,
+  DEFAULT_SHORT_BREAK_SEC,
+  DEFAULT_WORK_SEC,
   POMOS_BEFORE_LONG_BREAK,
 } from "@/lib/constants";
 
@@ -28,6 +28,7 @@ vi.mock("@/lib/db", () => ({
   addSession: vi.fn().mockResolvedValue(1),
   startSession: vi.fn().mockResolvedValue(1),
   finishSession: vi.fn().mockResolvedValue(undefined),
+  closeSession: vi.fn().mockResolvedValue(undefined),
   abandonSession: vi.fn().mockResolvedValue(undefined),
   incrementTaskPomos: vi.fn().mockResolvedValue(undefined),
   getSessionsByDateRange: vi.fn().mockResolvedValue([]),
@@ -100,7 +101,9 @@ describe("useTimerStore", () => {
 
     it("resets secondsRemaining to correct duration for long_break", () => {
       useTimerStore.getState().setPhase("long_break");
-      expect(useTimerStore.getState().secondsRemaining).toBe(DEFAULT_LONG_BREAK_SEC);
+      expect(useTimerStore.getState().secondsRemaining).toBe(
+        DEFAULT_LONG_BREAK_SEC,
+      );
     });
 
     it("resets secondsRemaining for work phase", () => {
@@ -166,7 +169,9 @@ describe("useTimerStore", () => {
 
     it("subtracts minutes when idle", () => {
       useTimerStore.getState().adjustDuration(-5);
-      expect(useTimerStore.getState().durations.work).toBe(DEFAULT_WORK_SEC - 300);
+      expect(useTimerStore.getState().durations.work).toBe(
+        DEFAULT_WORK_SEC - 300,
+      );
     });
 
     it("clamps minimum to 60 seconds", () => {
@@ -269,14 +274,24 @@ describe("useTimerStore", () => {
 
   describe("setSelectedCategory", () => {
     it("sets selected category", () => {
-      const cat = { id: 1, name: "Work", color: "#FF0000", created_at: "2026-01-01" };
+      const cat = {
+        id: 1,
+        name: "Work",
+        color: "#FF0000",
+        created_at: "2026-01-01",
+      };
       useTimerStore.getState().setSelectedCategory(cat);
       expect(useTimerStore.getState().selectedCategory).toEqual(cat);
     });
 
     it("clears selected category", () => {
       useTimerStore.setState({
-        selectedCategory: { id: 1, name: "Work", color: "#FF0000", created_at: "2026-01-01" },
+        selectedCategory: {
+          id: 1,
+          name: "Work",
+          color: "#FF0000",
+          created_at: "2026-01-01",
+        },
       });
       useTimerStore.getState().setSelectedCategory(null);
       expect(useTimerStore.getState().selectedCategory).toBeNull();
@@ -288,9 +303,16 @@ describe("useTimerStore", () => {
       await useTimerStore.getState().start();
 
       const { startSession } = await import("@/lib/db");
-      expect(startSession).toHaveBeenCalledWith(null, "work", undefined, undefined);
+      expect(startSession).toHaveBeenCalledWith(
+        null,
+        "work",
+        undefined,
+        undefined,
+      );
 
-      const { createTimerWorker } = await import("@/features/timer/use-timer-worker");
+      const { createTimerWorker } = await import(
+        "@/features/timer/use-timer-worker"
+      );
       expect(createTimerWorker).toHaveBeenCalledOnce();
 
       const state = useTimerStore.getState();
@@ -335,7 +357,9 @@ describe("useTimerStore", () => {
       useTimerStore.getState().pause();
       useTimerStore.getState().resume();
 
-      expect(mockWorker.postMessage).toHaveBeenCalledWith({ command: "resume" });
+      expect(mockWorker.postMessage).toHaveBeenCalledWith({
+        command: "resume",
+      });
       expect(useTimerStore.getState().status).toBe("running");
     });
   });
@@ -347,13 +371,11 @@ describe("useTimerStore", () => {
 
       useTimerStore.getState().skip();
 
-      const { addSession } = await import("@/lib/db");
-      expect(addSession).toHaveBeenCalledWith(
-        null,
-        "work",
-        DEFAULT_WORK_SEC,
-        true,
-      );
+      const { addSession, closeSession } = await import("@/lib/db");
+      // The row the session already opened is closed in place; a skip must not
+      // create a second row.
+      expect(closeSession).toHaveBeenCalledWith(1, DEFAULT_WORK_SEC, true);
+      expect(addSession).not.toHaveBeenCalled();
 
       const state = useTimerStore.getState();
       expect(state.completedPomos).toBe(1);
@@ -366,13 +388,13 @@ describe("useTimerStore", () => {
 
       useTimerStore.getState().skip();
 
-      const { addSession } = await import("@/lib/db");
-      expect(addSession).toHaveBeenCalledWith(
-        null,
-        "work",
+      const { addSession, closeSession } = await import("@/lib/db");
+      expect(closeSession).toHaveBeenCalledWith(
+        1,
         DEFAULT_WORK_SEC - 500,
         false,
       );
+      expect(addSession).not.toHaveBeenCalled();
 
       const state = useTimerStore.getState();
       expect(state.completedPomos).toBe(0);
@@ -434,7 +456,9 @@ describe("useTimerStore", () => {
         secondsRemaining: 5,
       });
       useTimerStore.getState().reset();
-      expect(useTimerStore.getState().secondsRemaining).toBe(DEFAULT_SHORT_BREAK_SEC);
+      expect(useTimerStore.getState().secondsRemaining).toBe(
+        DEFAULT_SHORT_BREAK_SEC,
+      );
     });
   });
 
@@ -468,7 +492,9 @@ describe("useTimerStore", () => {
 
       await useTimerStore.getState().finishSession("great", "Good session");
 
-      const { finishSession: dbFinish, incrementTaskPomos } = await import("@/lib/db");
+      const { finishSession: dbFinish, incrementTaskPomos } = await import(
+        "@/lib/db"
+      );
       expect(dbFinish).toHaveBeenCalledWith(1, 600, "great", "Good session");
       expect(incrementTaskPomos).toHaveBeenCalledWith(10);
 
@@ -530,8 +556,15 @@ describe("useTimerStore", () => {
 
       await useTimerStore.getState().confirmStartNextPhase("good", "Nice");
 
-      const { finishSession: dbFinish, incrementTaskPomos } = await import("@/lib/db");
-      expect(dbFinish).toHaveBeenCalledWith(1, DEFAULT_WORK_SEC, "good", "Nice");
+      const { finishSession: dbFinish, incrementTaskPomos } = await import(
+        "@/lib/db"
+      );
+      expect(dbFinish).toHaveBeenCalledWith(
+        1,
+        DEFAULT_WORK_SEC,
+        "good",
+        "Nice",
+      );
       expect(incrementTaskPomos).toHaveBeenCalledWith(5);
 
       const state = useTimerStore.getState();
@@ -562,8 +595,15 @@ describe("useTimerStore", () => {
 
       await useTimerStore.getState().endWithoutBreak();
 
-      const { finishSession: dbFinish, incrementTaskPomos } = await import("@/lib/db");
-      expect(dbFinish).toHaveBeenCalledWith(1, DEFAULT_WORK_SEC, undefined, undefined);
+      const { finishSession: dbFinish, incrementTaskPomos } = await import(
+        "@/lib/db"
+      );
+      expect(dbFinish).toHaveBeenCalledWith(
+        1,
+        DEFAULT_WORK_SEC,
+        undefined,
+        undefined,
+      );
       expect(incrementTaskPomos).toHaveBeenCalledWith(3);
 
       const state = useTimerStore.getState();

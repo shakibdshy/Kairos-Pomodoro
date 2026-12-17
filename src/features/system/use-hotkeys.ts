@@ -1,7 +1,7 @@
-import { useEffect } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { useTimerStore } from "@/features/timer/use-timer-store";
+import { useEffect } from "react";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
+import { useTimerStore } from "@/features/timer/use-timer-store";
 import { invokeHotkey, invokeUnregisterHotkey, isTauri } from "@/lib/tauri";
 
 export function useHotkeys() {
@@ -56,7 +56,9 @@ export function useHotkeys() {
   useEffect(() => {
     if (!isTauri()) return;
 
-    invokeHotkey(hotkey).catch((e) => console.warn("[Hotkeys] Failed to register global hotkey:", e));
+    invokeHotkey(hotkey).catch((e) =>
+      console.warn("[Hotkeys] Failed to register global hotkey:", e),
+    );
 
     const unlisten = listen("hotkey:toggle-timer", () => {
       if (status === "idle") start();

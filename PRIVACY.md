@@ -24,7 +24,7 @@ Kairos-Pomodoro operates entirely on your device. There is:
 - ❌ No cloud synchronization
 - ❌ No third-party data sharing
 
-The app does not send any data from your device to any server at any time.
+The app does not send your data anywhere. Its only outbound request is the optional update check described below, which asks GitHub for version metadata and transmits none of your content.
 
 ---
 
@@ -32,12 +32,12 @@ The app does not send any data from your device to any server at any time.
 
 All of your data is stored **locally on your device** using SQLite (`Kairos-Pomodoro.db`). This includes:
 
-| Data Type | Description |
-|---|---|
-| **Tasks** | Task names, estimated/completed pomodoros, archive status |
-| **Sessions** | Focus session records, duration, completion status, timestamps |
-| **Categories** | Custom category names and color preferences |
-| **Settings** | App preferences (timer durations, notifications, hotkeys, theme) |
+| Data Type      | Description                                                      |
+| -------------- | ---------------------------------------------------------------- |
+| **Tasks**      | Task names, estimated/completed pomodoros, archive status        |
+| **Sessions**   | Focus session records, duration, completion status, timestamps   |
+| **Categories** | Custom category names and color preferences                      |
+| **Settings**   | App preferences (timer durations, notifications, hotkeys, theme) |
 
 This database file resides within your system's standard application data directory managed by Tauri. It never leaves your machine.
 
@@ -51,7 +51,11 @@ Kairos-Pomodoro checks for updates via GitHub Releases (`github.com/shakibdshy/k
 
 - Only retrieves **version metadata** to determine if an update is available.
 - Does **not** transmit any user data, usage statistics, or identifiable information.
-- Is optional — you can disable update checks in your system settings.
+- Is optional — turn it off with **Settings → General → Updates → Automatic update checks**. Checking manually stays available when it is off.
+
+### Fonts
+
+The interface font ships inside the application bundle. Text renders from that bundled file, so no request is made to a third-party font service and the app looks the same with no network connection.
 
 ### Tauri Framework & Dependencies
 
@@ -67,7 +71,7 @@ Kairos-Pomodoro uses the following open-source libraries, all of which run local
 - Lucide React (icons)
 - Tailwind CSS (styling)
 
-None of these libraries initiate external network requests for data collection purposes.
+None of these libraries initiate external network requests for data collection purposes. The only network request the app makes at all is the optional update check described above.
 
 ---
 
@@ -95,7 +99,7 @@ You have **full control** over your data at all times:
 
 ## Children's Privacy
 
-Kairos-Pomodoro does not knowingly collect any personal information from anyone, including children. Since the app stores all data locally and does not transmit anything externally, this policy applies equally to users of all ages.
+Kairos-Pomodoro does not knowingly collect any personal information from anyone, including children. Since the app stores all data locally and transmits no personal information, this policy applies equally to users of all ages.
 
 ---
 
@@ -115,4 +119,4 @@ If you have questions about this Privacy Policy or how Kairos-Pomodoro handles y
 
 ---
 
-*This privacy policy reflects the fact that Kairos-Pomodoro is designed from the ground up as a privacy-respecting, offline-first application. Your data stays on your device.*
+_This privacy policy reflects the fact that Kairos-Pomodoro is designed from the ground up as a privacy-respecting, offline-first application. Your data stays on your device._

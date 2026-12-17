@@ -1,21 +1,21 @@
-import { useLocation, useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import { m } from "framer-motion";
 import {
-  Timer,
-  CheckSquare,
   BarChart2,
-  Settings,
+  BookOpen,
   Calendar,
+  CheckSquare,
   HelpCircle,
   PanelLeftClose,
   PanelLeftOpen,
   Play,
-  BookOpen,
+  Settings,
+  Timer,
 } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { useTimerStore } from "@/features/timer/use-timer-store";
 import { cn } from "@/lib/cn";
 import { runDetached } from "@/lib/run-detached";
-import { useTimerStore } from "@/features/timer/use-timer-store";
-import { m } from "framer-motion";
 
 const NAV_ITEMS = [
   { path: "/", label: "Timer", icon: Timer },

@@ -1,4 +1,4 @@
-import { test, expect } from "./helpers";
+import { expect, test } from "./helpers";
 
 test.describe("Settings", () => {
   test.beforeEach(async ({ page }) => {
@@ -8,10 +8,16 @@ test.describe("Settings", () => {
 
   test("shows all settings tabs", async ({ page }) => {
     await expect(page.getByRole("button", { name: "General" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Focus Rhythm" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Notifications" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Focus Rhythm" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Notifications" }),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "Hotkeys" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Privacy & Data" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Privacy & Data" }),
+    ).toBeVisible();
   });
 
   test("General tab shows theme picker and toggles", async ({ page }) => {
@@ -24,7 +30,9 @@ test.describe("Settings", () => {
 
   test("Focus Rhythm tab shows duration inputs", async ({ page }) => {
     await page.getByRole("button", { name: "Focus Rhythm" }).click();
-    await expect(page.getByRole("heading", { name: "Focus Rhythm" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Focus Rhythm" }),
+    ).toBeVisible();
     await expect(page.getByText("Focus Duration")).toBeVisible();
   });
 
@@ -38,7 +46,9 @@ test.describe("Settings", () => {
 
   test("Privacy & Data tab shows clear data option", async ({ page }) => {
     await page.getByRole("button", { name: "Privacy & Data" }).click();
-    await expect(page.getByRole("button", { name: "Clear All Data" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Clear All Data" }),
+    ).toBeVisible();
   });
 
   test("Notifications tab shows notification controls", async ({ page }) => {

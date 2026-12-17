@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook } from "@testing-library/react";
-import { useTimerStore } from "@/features/timer/use-timer-store";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useTimerSelectors } from "@/components/timer/use-timer-selectors";
+import { useTimerStore } from "@/features/timer/use-timer-store";
 
 const mockWorker = {
   postMessage: vi.fn(),

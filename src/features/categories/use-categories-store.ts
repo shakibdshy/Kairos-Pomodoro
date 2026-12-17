@@ -1,12 +1,12 @@
 import { create } from "zustand";
+import { generateCategoryColor } from "@/lib/category-colors";
 import type { Category } from "@/lib/db";
 import {
-  getCategories,
   addCategory,
-  updateCategory,
   deleteCategory,
+  getCategories,
+  updateCategory,
 } from "@/lib/db";
-import { generateCategoryColor } from "@/lib/category-colors";
 
 interface CategoriesStore {
   categories: Category[];

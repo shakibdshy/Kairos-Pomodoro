@@ -1,12 +1,12 @@
-import { MainLayout } from "@/components/template/main-layout";
+import { AnimatePresence, m } from "framer-motion";
+import { useRef } from "react";
 import { TimerControls } from "@/components/containers/timer-controls";
-import { FocusModeStage } from "@/components/timer/focus-mode-stage";
 import { TodayFocus } from "@/components/containers/today-focus";
 import { TodaySessions } from "@/components/containers/today-sessions";
+import { MainLayout } from "@/components/template/main-layout";
+import { FocusModeStage } from "@/components/timer/focus-mode-stage";
 import { Text } from "@/components/ui/text";
 import { useUIStore } from "@/features/ui/use-ui-store";
-import { m, AnimatePresence } from "framer-motion";
-import { useRef } from "react";
 import { cn } from "@/lib/cn";
 
 export function TimerPage() {

@@ -1,6 +1,9 @@
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
+import type {
+  ThemeMode,
+  ThemePreset,
+} from "@/features/settings/settings-types";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
-import type { ThemeMode, ThemePreset } from "@/features/settings/settings-types";
 
 interface ThemeProviderProps {
   children: ReactNode;
@@ -8,7 +11,9 @@ interface ThemeProviderProps {
 
 function getSystemTheme(): "light" | "dark" {
   if (typeof window === "undefined") return "light";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
 }
 
 function applyTheme(mode: ThemeMode, preset: ThemePreset): void {
