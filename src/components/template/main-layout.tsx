@@ -43,6 +43,45 @@ export function MainLayout({ children }: MainLayoutProps) {
     }
   }, [isFullscreenFocus]);
 
+  // And mirror the window back in. Native fullscreen — green button, dragging
+  // the window to the top, F11 — never passes through this component, so
+  // without this the sidebar stayed open and the timer sat off-centre inside a
+  // fullscreen window. Listening on resize also closes the reverse gap: Esc out
+  // of native fullscreen now leaves Focus Mode instead of leaving the layout
+  // stuck. Syncing through the store means every consumer follows.
+  useEffect(() => {
+    if (!isTauri()) return;
+
+    let unlisten: (() => void) | undefined;
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const win = getCurrentWindow();
+        unlisten = await win.onResized(async () => {
+          try {
+            const native = await win.isFullscreen();
+            if (
+              !cancelled &&
+              native !== useUIStore.getState().isFullscreenFocus
+            ) {
+              useUIStore.getState().setFullscreenFocus(native);
+            }
+          } catch {
+            // Mid-animation the value can be transient; the next resize settles it.
+          }
+        });
+      } catch (error) {
+        console.warn("[FocusMode] Window events unavailable:", error);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      unlisten?.();
+    };
+  }, []);
+
   return (
     <div className="flex h-screen bg-sahara-bg text-sahara-text font-sans overflow-hidden">
       <Sidebar
