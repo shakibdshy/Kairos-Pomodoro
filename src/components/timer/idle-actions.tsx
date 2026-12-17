@@ -1,8 +1,8 @@
-import { useTimerStore } from "@/features/timer/use-timer-store";
-import { runDetached } from "@/lib/run-detached";
-import { useUIStore } from "@/features/ui/use-ui-store";
+import { Maximize2, Minimize2, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Maximize2, Minimize2 } from "lucide-react";
+import { useTimerStore } from "@/features/timer/use-timer-store";
+import { useUIStore } from "@/features/ui/use-ui-store";
+import { runDetached } from "@/lib/run-detached";
 
 interface IdleActionsProps {
   phase: "work" | "short_break" | "long_break";

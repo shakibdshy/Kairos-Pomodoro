@@ -1,13 +1,13 @@
-import { useLocation, useNavigate } from "react-router-dom";
 import {
-  Timer,
-  CheckSquare,
   BarChart2,
-  Settings,
-  Calendar,
-  HelpCircle,
   BookOpen,
+  Calendar,
+  CheckSquare,
+  HelpCircle,
+  Settings,
+  Timer,
 } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/cn";
 
 const NAV_ITEMS = [

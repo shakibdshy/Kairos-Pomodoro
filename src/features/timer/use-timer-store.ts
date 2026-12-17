@@ -1,29 +1,29 @@
 import { create } from "zustand";
-import type { TimerPhase, TimerStatus } from "@/features/timer/timer-types";
-import { TimerEngine } from "@/features/timer/timer-engine";
+import { useSettingsStore } from "@/features/settings/use-settings-store";
+import { recordPomoCompletion } from "@/features/timer/pomo-tracker";
 import { SessionService } from "@/features/timer/session-service";
+import { TimerEngine } from "@/features/timer/timer-engine";
 import {
-  DEFAULT_WORK_SEC,
-  DEFAULT_SHORT_BREAK_SEC,
-  DEFAULT_LONG_BREAK_SEC,
-} from "@/lib/constants";
-import { getTasks, getCategory } from "@/lib/db";
-import type { Category } from "@/lib/db";
-import {
+  determineBreakPhase,
+  focusedSeconds,
+  getNextPhase,
   getPhaseDuration,
   getPhaseDurationKey,
-  determineBreakPhase,
-  getNextPhase,
-  focusedSeconds,
   type TimerDurations,
 } from "@/features/timer/timer-helpers";
-import { recordPomoCompletion } from "@/features/timer/pomo-tracker";
 import {
   notifyPhaseComplete,
   notifySessionComplete,
   notifySkipped,
 } from "@/features/timer/timer-notifications";
-import { useSettingsStore } from "@/features/settings/use-settings-store";
+import type { TimerPhase, TimerStatus } from "@/features/timer/timer-types";
+import {
+  DEFAULT_LONG_BREAK_SEC,
+  DEFAULT_SHORT_BREAK_SEC,
+  DEFAULT_WORK_SEC,
+} from "@/lib/constants";
+import type { Category } from "@/lib/db";
+import { getCategory, getTasks } from "@/lib/db";
 
 interface TimerStore {
   phase: TimerPhase;
@@ -231,7 +231,10 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       // than letting the next start overwrite the id.
       if (state.currentSessionId) {
         void SessionService.abandon(state.currentSessionId).catch((err) => {
-          console.error("[Timer] Failed to abandon session on phase change:", err);
+          console.error(
+            "[Timer] Failed to abandon session on phase change:",
+            err,
+          );
         });
       }
       const duration = getPhaseDuration(phase, state.durations);
@@ -388,11 +391,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
 
     confirmStartNextPhase: async (mood?: string, notes?: string) => {
       const state = get();
-      const {
-        currentSessionId,
-        activeTaskId,
-        phase,
-      } = state;
+      const { currentSessionId, activeTaskId, phase } = state;
       engine.terminate();
 
       if (currentSessionId) {
@@ -451,10 +450,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       engine.terminate();
 
       if (currentSessionId) {
-        await SessionService.finish(
-          currentSessionId,
-          focusedSeconds(state),
-        );
+        await SessionService.finish(currentSessionId, focusedSeconds(state));
         recordPomoCompletion(phase, activeTaskId);
       }
 

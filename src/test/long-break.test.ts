@@ -29,8 +29,8 @@ describe("long break cadence", () => {
   });
 
   it("still returns to work after a break", () => {
-    expect(getNextPhase("short_break", 4, durations, CADENCE, false).phase).toBe(
-      "work",
-    );
+    expect(
+      getNextPhase("short_break", 4, durations, CADENCE, false).phase,
+    ).toBe("work");
   });
 });

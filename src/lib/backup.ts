@@ -1,6 +1,6 @@
-import { save, open } from "@tauri-apps/plugin-dialog";
-import { writeFile, readTextFile } from "@tauri-apps/plugin-fs";
 import { appDataDir, join } from "@tauri-apps/api/path";
+import { open, save } from "@tauri-apps/plugin-dialog";
+import { readTextFile, writeFile } from "@tauri-apps/plugin-fs";
 import { getDb } from "@/lib/db/schema";
 import { isTauri } from "@/lib/tauri";
 
@@ -272,7 +272,10 @@ export async function exportBackup(): Promise<BackupResult> {
 
     if (!filePath) return { ok: false, error: "Cancelled" };
 
-    await writeFile(filePath, new TextEncoder().encode(JSON.stringify(payload, null, 2)));
+    await writeFile(
+      filePath,
+      new TextEncoder().encode(JSON.stringify(payload, null, 2)),
+    );
     return { ok: true, path: filePath };
   } catch (e) {
     return { ok: false, error: (e as Error)?.message ?? "Unknown error" };
@@ -292,15 +295,17 @@ const MAX_REPORTED_PROBLEMS = 10;
  */
 export function validateBackupPayload(
   payload: unknown,
-):
-  | { ok: true; payload: BackupFile }
-  | { ok: false; problems: string[] } {
+): { ok: true; payload: BackupFile } | { ok: false; problems: string[] } {
   const problems: string[] = [];
   const reject = (message: string) => {
     problems.push(message);
   };
 
-  if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
+  if (
+    typeof payload !== "object" ||
+    payload === null ||
+    Array.isArray(payload)
+  ) {
     return { ok: false, problems: ["not a JSON object"] };
   }
 
@@ -381,7 +386,8 @@ export function validateBackupPayload(
           continue;
         }
         if (value === null) {
-          if (column.notNull) reject(`${path} is null but the column is NOT NULL`);
+          if (column.notNull)
+            reject(`${path} is null but the column is NOT NULL`);
           continue;
         }
         if (column.kind === "text") {
@@ -476,7 +482,9 @@ export async function restoreBackupPayload(
     await db.execute("PRAGMA busy_timeout = 15000").catch(() => {});
 
     const isBusyError = (e: unknown) =>
-      /database is locked|SQLITE_BUSY|code: 5/i.test(String((e as Error)?.message ?? e));
+      /database is locked|SQLITE_BUSY|code: 5/i.test(
+        String((e as Error)?.message ?? e),
+      );
 
     /** Run a write statement, retrying on SQLITE_BUSY with backoff. */
     const execWithRetry = async (sql: string, params: unknown[] = []) => {
@@ -538,7 +546,9 @@ export async function restoreBackupPayload(
           const placeholders = cols.map(() => `$${paramIndex++}`);
           rowPlaceholders.push(`(${placeholders.join(", ")})`);
           for (const col of cols) {
-            allValues.push(resolveValue(table, col, (row as Record<string, unknown>)[col]));
+            allValues.push(
+              resolveValue(table, col, (row as Record<string, unknown>)[col]),
+            );
           }
         }
 
@@ -567,7 +577,10 @@ export async function restoreBackupPayload(
               );
               counts[table]++;
             } catch (singleErr) {
-              console.warn(`[backup] Skipped ${table} row:`, (singleErr as Error)?.message);
+              console.warn(
+                `[backup] Skipped ${table} row:`,
+                (singleErr as Error)?.message,
+              );
             }
           }
         }

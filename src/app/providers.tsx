@@ -1,20 +1,23 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { initDb, reconcileStaleSessions } from "@/lib/db";
-import { useSettingsStore } from "@/features/settings/use-settings-store";
-import { useTaskStore } from "@/features/tasks/use-task-store";
-import { useTimerStore } from "@/features/timer/use-timer-store";
-import { useNativeUI } from "@/features/system/use-native-ui";
-import { useHotkeys } from "@/features/system/use-hotkeys";
+import { type ReactNode, useEffect, useState } from "react";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { UpdateProvider } from "@/components/providers/update-provider";
 import { useNotificationStore } from "@/features/notifications/use-notification-store";
+import { useSettingsStore } from "@/features/settings/use-settings-store";
+import { useHotkeys } from "@/features/system/use-hotkeys";
+import { useNativeUI } from "@/features/system/use-native-ui";
+import { useTaskStore } from "@/features/tasks/use-task-store";
+import { useTimerStore } from "@/features/timer/use-timer-store";
+import { initDb, reconcileStaleSessions } from "@/lib/db";
 
 interface ProvidersProps {
   children: ReactNode;
 }
 
 function useDbInit() {
-  const [state, setState] = useState<{ loading: boolean; error: string | null }>({
+  const [state, setState] = useState<{
+    loading: boolean;
+    error: string | null;
+  }>({
     loading: true,
     error: null,
   });
@@ -47,11 +50,13 @@ function useDbInit() {
       })
       .then(() => {
         const { settings } = useSettingsStore.getState();
-        useTimerStore.getState().setDurations(
-          settings.workDuration,
-          settings.shortBreakDuration,
-          settings.longBreakDuration,
-        );
+        useTimerStore
+          .getState()
+          .setDurations(
+            settings.workDuration,
+            settings.shortBreakDuration,
+            settings.longBreakDuration,
+          );
         setState({ loading: false, error: null });
       })
       .catch((err) => {
@@ -100,9 +105,7 @@ export function Providers({ children }: ProvidersProps) {
 
   return (
     <ThemeProvider>
-      <UpdateProvider>
-        {children}
-      </UpdateProvider>
+      <UpdateProvider>{children}</UpdateProvider>
     </ThemeProvider>
   );
 }

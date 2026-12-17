@@ -1,34 +1,37 @@
-import { useState, useEffect, useRef } from "react";
-import { Loader2, Flame, Trophy } from "lucide-react";
-import {
-  getWeeklyData,
-  getDailyScore,
-  getCurrentStreak,
-  getBestStreak,
-  getAllTimeStats,
-  type DayData,
-} from "@/lib/db";
-import { getAchievementSnapshot } from "@/features/achievements/achievement-service";
-import type { AchievementDisplay } from "@/features/achievements/achievement-catalog";
-import { StatCard } from "@/components/base/stat-card";
-import { WeeklyChart } from "@/components/base/weekly-chart";
+import { Flame, Loader2, Trophy } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { AchievementSection } from "@/components/base/achievement-section";
-import { ScoreRing } from "@/components/base/score-ring";
 import { AnalyticsCategoryBreakdown } from "@/components/base/analytics-category-breakdown";
 import { CategoryInsights } from "@/components/base/category-insights";
+import { CompletedTasks } from "@/components/base/completed-tasks";
 import { DateRangePicker } from "@/components/base/date-range-picker";
 import { MoodDistribution } from "@/components/base/mood-distribution";
+import { ScoreRing } from "@/components/base/score-ring";
 import { SessionNotes } from "@/components/base/session-notes";
-import { CompletedTasks } from "@/components/base/completed-tasks";
-import { formatTotalTime, formatDuration } from "@/lib/session-utils";
+import { StatCard } from "@/components/base/stat-card";
+import { WeeklyChart } from "@/components/base/weekly-chart";
+import type { AchievementDisplay } from "@/features/achievements/achievement-catalog";
+import { getAchievementSnapshot } from "@/features/achievements/achievement-service";
 import { type DatePeriod, getDateRange } from "@/lib/date-range";
+import {
+  type DayData,
+  getAllTimeStats,
+  getBestStreak,
+  getCurrentStreak,
+  getDailyScore,
+  getWeeklyData,
+} from "@/lib/db";
+import { formatDuration, formatTotalTime } from "@/lib/session-utils";
 
 interface AnalyticsDashboardProps {
   period?: DatePeriod;
   onPeriodChange?: (p: DatePeriod) => void;
 }
 
-export function AnalyticsDashboard({ period: externalPeriod, onPeriodChange }: AnalyticsDashboardProps) {
+export function AnalyticsDashboard({
+  period: externalPeriod,
+  onPeriodChange,
+}: AnalyticsDashboardProps) {
   const [weekData, setWeekData] = useState<DayData[]>([]);
   const [score, setScore] = useState(0);
   const [badges, setBadges] = useState<AchievementDisplay[]>([]);
@@ -91,9 +94,8 @@ export function AnalyticsDashboard({ period: externalPeriod, onPeriodChange }: A
         86400000,
     ) + 1,
   );
-  const avgDailySec = totalFocusSec > 0
-    ? Math.round(totalFocusSec / periodDayCount)
-    : 0;
+  const avgDailySec =
+    totalFocusSec > 0 ? Math.round(totalFocusSec / periodDayCount) : 0;
 
   if (loadingRef.current && weekData.length === 0) {
     return (
@@ -259,13 +261,19 @@ export function AnalyticsDashboard({ period: externalPeriod, onPeriodChange }: A
             <h2 className="font-serif text-lg font-semibold tracking-wide md:text-2xl text-sahara-text mb-4 md:mb-6">
               Category Breakdown
             </h2>
-            <AnalyticsCategoryBreakdown startDate={range.startDate} endDate={range.endDate} />
+            <AnalyticsCategoryBreakdown
+              startDate={range.startDate}
+              endDate={range.endDate}
+            />
           </div>
           <div>
             <h2 className="font-serif text-lg font-semibold tracking-wide md:text-2xl text-sahara-text mb-4 md:mb-6">
               Tasks
             </h2>
-            <CompletedTasks startDate={range.startDate} endDate={range.endDate} />
+            <CompletedTasks
+              startDate={range.startDate}
+              endDate={range.endDate}
+            />
           </div>
         </div>
       </section>

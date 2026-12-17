@@ -1,5 +1,11 @@
-import { useReducer, useEffect, useEffectEvent, useCallback, useMemo } from "react";
-import { X, Plus, Edit3, Tag } from "lucide-react";
+import { Edit3, Plus, Tag, X } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useReducer,
+} from "react";
 import { Button } from "@/components/ui/button";
 import type { Task } from "@/features/tasks/task-types";
 import type { Category } from "@/lib/db/types";
@@ -36,7 +42,11 @@ interface FormState {
 type FormAction =
   | { type: "SET_ALL"; payload: FormState }
   | { type: "RESET" }
-  | { type: "SET_FIELD"; field: keyof FormState; value: FormState[keyof FormState] };
+  | {
+      type: "SET_FIELD";
+      field: keyof FormState;
+      value: FormState[keyof FormState];
+    };
 
 const INITIAL_STATE: FormState = {
   name: "",
@@ -79,7 +89,9 @@ export function AddTaskModal({
       : INITIAL_STATE,
   );
 
-  const onCloseEvent = useEffectEvent(() => { onClose(); });
+  const onCloseEvent = useEffectEvent(() => {
+    onClose();
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -144,7 +156,10 @@ export function AddTaskModal({
   };
 
   return (
-    <div key={editTask?.id ?? 'new'} className="fixed inset-0 z-50 flex items-center justify-center">
+    <div
+      key={editTask?.id ?? "new"}
+      className="fixed inset-0 z-50 flex items-center justify-center"
+    >
       <div
         className="absolute inset-0 bg-sahara-text/30 backdrop-blur-sm"
         role="button"
@@ -184,7 +199,10 @@ export function AddTaskModal({
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label htmlFor="task-name" className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="task-name"
+              className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5"
+            >
               Task Name
             </label>
             <input
@@ -192,7 +210,11 @@ export function AddTaskModal({
               type="text"
               value={form.name}
               onChange={(e) =>
-                dispatch({ type: "SET_FIELD", field: "name", value: e.target.value })
+                dispatch({
+                  type: "SET_FIELD",
+                  field: "name",
+                  value: e.target.value,
+                })
               }
               placeholder="What are you working on?"
               className="w-full px-4 py-3 bg-sahara-bg/40 border border-sahara-border/20 rounded-xl text-sm text-sahara-text placeholder:text-sahara-text-muted/50 focus:outline-none focus:border-sahara-primary/50 focus:ring-2 focus:ring-sahara-primary/10 transition-all"
@@ -201,7 +223,10 @@ export function AddTaskModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label htmlFor="task-pomos" className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5">
+              <label
+                htmlFor="task-pomos"
+                className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5"
+              >
                 Estimated Pomos
               </label>
               <input
@@ -222,14 +247,21 @@ export function AddTaskModal({
             </div>
 
             <div>
-              <label htmlFor="task-priority" className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5">
+              <label
+                htmlFor="task-priority"
+                className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5"
+              >
                 Priority
               </label>
               <select
                 id="task-priority"
                 value={form.priority}
                 onChange={(e) =>
-                  dispatch({ type: "SET_FIELD", field: "priority", value: e.target.value })
+                  dispatch({
+                    type: "SET_FIELD",
+                    field: "priority",
+                    value: e.target.value,
+                  })
                 }
                 className="w-full px-4 py-3 bg-sahara-bg/40 border border-sahara-border/20 rounded-xl text-sm text-sahara-text focus:outline-none focus:border-sahara-primary/50 focus:ring-2 focus:ring-sahara-primary/10 transition-all appearance-none cursor-pointer"
               >
@@ -243,7 +275,10 @@ export function AddTaskModal({
           </div>
 
           <div>
-            <label htmlFor="task-category" className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="task-category"
+              className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5"
+            >
               <span className="inline-flex items-center gap-1.5">
                 <Tag className="size-3" />
                 Category (Intent)
@@ -288,7 +323,10 @@ export function AddTaskModal({
           </div>
 
           <div>
-            <label htmlFor="task-project" className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="task-project"
+              className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5"
+            >
               Project (Container)
             </label>
             <input
@@ -296,7 +334,11 @@ export function AddTaskModal({
               type="text"
               value={form.project}
               onChange={(e) =>
-                dispatch({ type: "SET_FIELD", field: "project", value: e.target.value })
+                dispatch({
+                  type: "SET_FIELD",
+                  field: "project",
+                  value: e.target.value,
+                })
               }
               placeholder="e.g., Kairos-Pomodoro, Client Work"
               className="w-full px-4 py-3 bg-sahara-bg/40 border border-sahara-border/20 rounded-xl text-sm text-sahara-text placeholder:text-sahara-text-muted/50 focus:outline-none focus:border-sahara-primary/50 focus:ring-2 focus:ring-sahara-primary/10 transition-all"

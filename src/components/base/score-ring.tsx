@@ -9,7 +9,12 @@ interface ScoreRingProps {
 }
 
 /** Compact circular progress ring for the daily productivity score. */
-export function ScoreRing({ score, size = 96, label = "Today", className }: ScoreRingProps) {
+export function ScoreRing({
+  score,
+  size = 96,
+  label = "Today",
+  className,
+}: ScoreRingProps) {
   const clamped = Math.max(0, Math.min(100, score));
   const stroke = Math.max(6, Math.round(size * 0.08));
   const radius = (size - stroke) / 2;

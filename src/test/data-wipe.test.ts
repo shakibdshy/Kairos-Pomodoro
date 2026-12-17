@@ -17,8 +17,8 @@ vi.mock("@tauri-apps/plugin-sql", () => ({
   default: { load },
 }));
 
-import { initDb } from "@/lib/db/schema";
 import { WIPED_TABLES } from "@/lib/data-wipe";
+import { initDb } from "@/lib/db/schema";
 
 /** Tables initDb actually issues CREATE TABLE for, read from the recorded SQL. */
 async function tablesCreatedBySchema(): Promise<string[]> {

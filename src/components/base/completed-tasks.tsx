@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
 import { CheckCircle2, ClipboardList } from "lucide-react";
-import { getCompletedTasksForPeriod, type CompletedTaskEntry } from "@/lib/db";
+import { useEffect, useState } from "react";
+import { type CompletedTaskEntry, getCompletedTasksForPeriod } from "@/lib/db";
 import { formatTotalTime } from "@/lib/session-utils";
 
 interface CompletedTasksProps {

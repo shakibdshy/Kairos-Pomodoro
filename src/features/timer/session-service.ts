@@ -1,14 +1,14 @@
-import {
-  startSession as dbStartSession,
-  finishSession as dbFinishSession,
-  closeSession as dbCloseSession,
-  abandonSession as dbAbandonSession,
-  addSession,
-  addLoggedSession,
-} from "@/lib/db";
+import type { AchievementDisplay } from "@/features/achievements/achievement-catalog";
 import { reconcileAchievements } from "@/features/achievements/achievement-service";
 import { useAchievementStore } from "@/features/achievements/use-achievement-store";
-import type { AchievementDisplay } from "@/features/achievements/achievement-catalog";
+import {
+  addLoggedSession,
+  addSession,
+  abandonSession as dbAbandonSession,
+  closeSession as dbCloseSession,
+  finishSession as dbFinishSession,
+  startSession as dbStartSession,
+} from "@/lib/db";
 
 /** Reconcile achievements, surfacing failures as errors instead of silently
  *  swallowing them. Matches the logging in use-achievement-store.loadPending. */

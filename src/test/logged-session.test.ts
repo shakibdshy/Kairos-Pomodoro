@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mock the DB singleton before importing the repo — same pattern as
 // time-blocks.test.ts.
@@ -12,8 +12,8 @@ vi.mock("@/lib/db/schema", () => ({
 
 import {
   addLoggedSession,
-  updateLoggedSession,
   deleteSession,
+  updateLoggedSession,
 } from "@/lib/db/sessions";
 
 beforeEach(() => {

@@ -1,9 +1,9 @@
+import { AlertTriangle, CheckCircle2, Download, Upload } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { exportBackup, importBackup } from "@/lib/backup";
-import { setSetting, getSetting } from "@/lib/db";
+import { getSetting, setSetting } from "@/lib/db";
 import { isTauri } from "@/lib/tauri";
-import { Download, Upload, AlertTriangle, CheckCircle2 } from "lucide-react";
 
 const LAST_BACKUP_KEY = "last_backup_at";
 
@@ -80,7 +80,10 @@ export function SettingsBackupSection() {
     } else if (res.error === "Cancelled") {
       setRestoreStatus({ kind: "idle" });
     } else {
-      setRestoreStatus({ kind: "error", label: res.error ?? "Restore failed." });
+      setRestoreStatus({
+        kind: "error",
+        label: res.error ?? "Restore failed.",
+      });
     }
   };
 
@@ -144,9 +147,7 @@ export function SettingsBackupSection() {
               intent="sahara"
               size="sm"
               shape="rounded-xl"
-              disabled={
-                restoreStatus.kind === "working" || confirming
-              }
+              disabled={restoreStatus.kind === "working" || confirming}
               onClick={() => setConfirming(true)}
               className="gap-2 text-[11px]"
             >

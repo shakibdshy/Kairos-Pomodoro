@@ -1,15 +1,15 @@
+import {
+  Bell,
+  CheckCircle2,
+  ExternalLink,
+  Loader2,
+  Volume2,
+  XCircle,
+} from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/cn";
-import {
-  Bell,
-  CheckCircle2,
-  XCircle,
-  Volume2,
-  Loader2,
-  ExternalLink,
-} from "lucide-react";
 import { sendNotification } from "@/lib/notifications";
 
 interface NotificationStatus {

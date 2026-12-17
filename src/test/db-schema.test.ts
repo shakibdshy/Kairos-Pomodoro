@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { addTask, getTasks } from "@/lib/db";
-import { setDriverFactory, type DbDriver } from "@/lib/db/driver";
+import { type DbDriver, setDriverFactory } from "@/lib/db/driver";
 import { getDb, withSerializedWrite } from "@/lib/db/schema";
 import { installRealDb } from "@/test/helpers/real-db";
 

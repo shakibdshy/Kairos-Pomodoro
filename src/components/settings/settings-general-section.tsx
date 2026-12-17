@@ -1,23 +1,23 @@
+import {
+  Activity,
+  AlertCircle,
+  CheckCircle2,
+  Circle,
+  Download,
+  Monitor,
+  Moon,
+  RefreshCw,
+  Sun,
+} from "lucide-react";
 import { useEffect, useState } from "react";
+import { useUpdate } from "@/components/providers/update-provider";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/cn";
-import {
-  Moon,
-  Sun,
-  Monitor,
-  Circle,
-  Activity,
-  RefreshCw,
-  CheckCircle2,
-  AlertCircle,
-  Download,
-} from "lucide-react";
 import type {
   ThemeMode,
   ThemePreset,
 } from "@/features/settings/settings-types";
-import { useUpdate } from "@/components/providers/update-provider";
+import { cn } from "@/lib/cn";
 
 const THEME_OPTIONS: { id: ThemeMode; label: string; icon: typeof Sun }[] = [
   { id: "light", label: "Light", icon: Sun },

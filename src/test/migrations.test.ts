@@ -5,7 +5,9 @@ import { installRealDb } from "@/test/helpers/real-db";
 
 async function columnNames(table: string): Promise<string[]> {
   const db = await getDb();
-  const rows = await db.select<{ name: string }[]>(`PRAGMA table_info(${table})`);
+  const rows = await db.select<{ name: string }[]>(
+    `PRAGMA table_info(${table})`,
+  );
   return rows.map((row) => row.name);
 }
 

@@ -1,11 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
 import {
-  DEFAULT_WORK_SEC,
-  DEFAULT_SHORT_BREAK_SEC,
   DEFAULT_LONG_BREAK_SEC,
-  POMOS_BEFORE_LONG_BREAK,
+  DEFAULT_SHORT_BREAK_SEC,
+  DEFAULT_WORK_SEC,
   HOTKEY_DEFAULT,
+  POMOS_BEFORE_LONG_BREAK,
 } from "@/lib/constants";
 
 vi.mock("@/lib/db", () => {
@@ -24,7 +24,7 @@ vi.mock("@/lib/db", () => {
   };
 });
 
-const { __resetMockStore } = await import("@/lib/db") as any;
+const { __resetMockStore } = (await import("@/lib/db")) as any;
 
 beforeEach(() => {
   vi.clearAllMocks();

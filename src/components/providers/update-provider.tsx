@@ -1,18 +1,18 @@
+import { relaunch } from "@tauri-apps/plugin-process";
+import type { Update } from "@tauri-apps/plugin-updater";
+import { AlertCircle, CheckCircle2, Download, X } from "lucide-react";
 import {
   createContext,
+  type ReactNode,
+  useCallback,
   useContext,
   useEffect,
-  useState,
-  useCallback,
   useRef,
-  type ReactNode,
+  useState,
 } from "react";
-import type { Update } from "@tauri-apps/plugin-updater";
-import { relaunch } from "@tauri-apps/plugin-process";
-import { isTauri } from "@/lib/tauri";
-import { useSettingsStore } from "@/features/settings/use-settings-store";
-import { X, Download, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSettingsStore } from "@/features/settings/use-settings-store";
+import { isTauri } from "@/lib/tauri";
 
 const RECHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
@@ -25,8 +25,8 @@ export type UpdateCheckStatus =
   | { kind: "idle" }
   | { kind: "checking" }
   | { kind: "up-to-date" }
-  | { kind: "available", update: Update }
-  | { kind: "error", message: string };
+  | { kind: "available"; update: Update }
+  | { kind: "error"; message: string };
 
 interface UpdateContextValue {
   /** Current status of the update check (idle / checking / up-to-date / available / error). */
@@ -75,7 +75,9 @@ export function UpdateProvider({ children }: UpdateProviderProps) {
     import("@tauri-apps/api/app")
       .then(({ getVersion }) => getVersion())
       .then(setCurrentVersion)
-      .catch((err) => console.error("[UpdateProvider] getVersion failed:", err));
+      .catch((err) =>
+        console.error("[UpdateProvider] getVersion failed:", err),
+      );
   }, []);
 
   const checkForUpdate = useCallback(async (): Promise<boolean> => {
@@ -141,7 +143,10 @@ export function UpdateProvider({ children }: UpdateProviderProps) {
     try {
       await relaunch();
     } catch (err) {
-      console.error("[UpdateProvider] Relaunch failed (update already installed):", err);
+      console.error(
+        "[UpdateProvider] Relaunch failed (update already installed):",
+        err,
+      );
       setInstalledPendingRestart(true);
       setPendingUpdate(null);
       setStatus({ kind: "idle" });
@@ -231,7 +236,8 @@ export function UpdateProvider({ children }: UpdateProviderProps) {
               <div className="flex items-start gap-2 p-2.5 bg-red-500/10 border border-red-500/20 rounded-xl">
                 <AlertCircle className="size-3.5 text-red-400 shrink-0 mt-0.5" />
                 <p className="text-[11px] text-red-400 leading-relaxed">
-                  Update failed. Please try again or download manually from GitHub.
+                  Update failed. Please try again or download manually from
+                  GitHub.
                 </p>
               </div>
             )}
@@ -247,7 +253,11 @@ export function UpdateProvider({ children }: UpdateProviderProps) {
                 className="gap-1.5 text-[10px] flex-1"
               >
                 <Download className="size-3" />
-                {downloading ? "Downloading…" : installError ? "Retry Update" : "Install Update"}
+                {downloading
+                  ? "Downloading…"
+                  : installError
+                    ? "Retry Update"
+                    : "Install Update"}
               </Button>
               <Button
                 variant="outline"

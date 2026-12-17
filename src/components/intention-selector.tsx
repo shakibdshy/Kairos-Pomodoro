@@ -1,11 +1,11 @@
+import { ChevronDown, Plus } from "lucide-react";
 import { useState } from "react";
-import { useCategoriesStore } from "@/features/categories/use-categories-store";
-import { Button } from "@/components/ui/button";
-import { Plus, ChevronDown } from "lucide-react";
 import { CategoryManager } from "@/components/base/category-manager";
-import type { Category } from "@/lib/db";
-import { cn } from "@/lib/cn";
+import { Button } from "@/components/ui/button";
 import { ModalOverlay } from "@/components/ui/modal-overlay";
+import { useCategoriesStore } from "@/features/categories/use-categories-store";
+import { cn } from "@/lib/cn";
+import type { Category } from "@/lib/db";
 
 interface IntentionSelectorProps {
   selectedCategory: Category | null;
@@ -53,11 +53,17 @@ export function IntentionSelector({
         size="sm"
         shape="rounded-full"
         active={!!selectedCategory}
-        onClick={() => { if (!disabled) { loadCategories(); setIsOpen(true); } }}
+        onClick={() => {
+          if (!disabled) {
+            loadCategories();
+            setIsOpen(true);
+          }
+        }}
         disabled={disabled}
         className={cn(
           "text-left gap-1.5",
-          !selectedCategory && "border border-sahara-border/20 bg-sahara-surface/30 hover:border-sahara-primary/30 hover:bg-sahara-surface/50",
+          !selectedCategory &&
+            "border border-sahara-border/20 bg-sahara-surface/30 hover:border-sahara-primary/30 hover:bg-sahara-surface/50",
           selectedCategory && "hover:shadow-md",
         )}
       >
@@ -84,11 +90,13 @@ export function IntentionSelector({
         )}
       </Button>
 
-      <ModalOverlay open={isOpen} onClose={() => setIsOpen(false)} showCloseButton>
+      <ModalOverlay
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        showCloseButton
+      >
         <div className="px-6 py-5 border-b border-sahara-border/20">
-          <h2 className="font-serif text-xl text-sahara-text">
-            Set Intention
-          </h2>
+          <h2 className="font-serif text-xl text-sahara-text">Set Intention</h2>
           <p className="text-xs text-sahara-text-muted mt-1">
             Name what you want to focus on this session.
           </p>

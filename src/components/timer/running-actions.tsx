@@ -1,15 +1,9 @@
+import { CheckCircle2, Pause, Play, RotateCcw, XCircle } from "lucide-react";
+import { FullscreenButton } from "@/components/timer/idle-actions";
+import { Button } from "@/components/ui/button";
+import type { TimerStatus } from "@/features/timer/timer-types";
 import { useTimerStore } from "@/features/timer/use-timer-store";
 import { useUIStore } from "@/features/ui/use-ui-store";
-import { Button } from "@/components/ui/button";
-import {
-  Play,
-  Pause,
-  CheckCircle2,
-  XCircle,
-  RotateCcw,
-} from "lucide-react";
-import { FullscreenButton } from "@/components/timer/idle-actions";
-import type { TimerStatus } from "@/features/timer/timer-types";
 
 interface RunningActionsProps {
   status: TimerStatus;
@@ -100,7 +94,9 @@ export function RunningActions({
 
       <FullscreenButton
         isFullscreenFocus={isFullscreenFocus}
-        onClick={() => useUIStore.getState().setFullscreenFocus(!isFullscreenFocus)}
+        onClick={() =>
+          useUIStore.getState().setFullscreenFocus(!isFullscreenFocus)
+        }
       />
     </>
   );

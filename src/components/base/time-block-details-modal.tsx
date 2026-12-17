@@ -1,8 +1,8 @@
 import { CalendarDays, Clock3, Pencil, Tag, Trash2 } from "lucide-react";
-import { ModalOverlay } from "@/components/ui/modal-overlay";
 import { Button } from "@/components/ui/button";
-import type { TimeBlockWithMeta } from "@/lib/db";
+import { ModalOverlay } from "@/components/ui/modal-overlay";
 import { DEFAULT_CATEGORY_COLOR } from "@/lib/constants";
+import type { TimeBlockWithMeta } from "@/lib/db";
 
 interface TimeBlockDetailsModalProps {
   block: TimeBlockWithMeta | null;
@@ -42,11 +42,13 @@ export function TimeBlockDetailsModal({
   const durationMinutes = Math.max(
     0,
     Math.round(
-      (new Date(block.end_time).getTime() - new Date(block.start_time).getTime()) /
+      (new Date(block.end_time).getTime() -
+        new Date(block.start_time).getTime()) /
         60000,
     ),
   );
-  const label = block.title || block.task_name || block.category_name || "Focus block";
+  const label =
+    block.title || block.task_name || block.category_name || "Focus block";
   const color = block.color || block.category_color || DEFAULT_CATEGORY_COLOR;
 
   return (
@@ -115,7 +117,9 @@ export function TimeBlockDetailsModal({
                 <p className="text-[10px] font-bold uppercase tracking-widest text-sahara-text-muted">
                   Category
                 </p>
-                <p className="text-sm text-sahara-text">{block.category_name}</p>
+                <p className="text-sm text-sahara-text">
+                  {block.category_name}
+                </p>
               </div>
             </div>
           )}

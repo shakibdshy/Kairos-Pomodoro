@@ -1,17 +1,17 @@
 import {
+  type AnimationPlaybackControls,
   animate,
   m,
   useMotionValue,
   useReducedMotion,
-  type AnimationPlaybackControls,
 } from "framer-motion";
 import {
+  type ReactNode,
+  type RefObject,
   useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
-  type ReactNode,
-  type RefObject,
 } from "react";
 import { cn } from "@/lib/cn";
 
@@ -57,7 +57,8 @@ export function FocusModeStage({
       boundaryRect.height * FULLSCREEN_VERTICAL_LIFT_RATIO,
     );
     const targetY = isFullscreenFocus
-      ? boundaryRect.top + boundaryRect.height / 2 -
+      ? boundaryRect.top +
+        boundaryRect.height / 2 -
         (stageRect.top + stageRect.height / 2) -
         fullscreenVerticalLift
       : 0;
@@ -118,11 +119,7 @@ export function FocusModeStage({
     if (stage) observer.observe(stage);
 
     return () => observer.disconnect();
-  }, [
-    boundaryRef,
-    isFullscreenFocus,
-    schedulePositionStage,
-  ]);
+  }, [boundaryRef, isFullscreenFocus, schedulePositionStage]);
 
   useEffect(() => {
     return () => {

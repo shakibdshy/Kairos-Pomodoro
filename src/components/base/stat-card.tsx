@@ -1,4 +1,4 @@
-import { Clock, Target, TrendingUp, Flame } from "lucide-react";
+import { Clock, Flame, Target, TrendingUp } from "lucide-react";
 
 interface StatCardProps {
   label: string;

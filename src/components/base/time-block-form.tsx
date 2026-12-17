@@ -1,11 +1,11 @@
-import { useState, useEffect, useMemo } from "react";
-import { ModalOverlay } from "@/components/ui/modal-overlay";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ModalOverlay } from "@/components/ui/modal-overlay";
 import { Toast } from "@/components/ui/toast";
 import { useCategoriesStore } from "@/features/categories/use-categories-store";
 import { useTaskStore } from "@/features/tasks/use-task-store";
-import type { TimeBlockWithMeta, TimeBlockInput } from "@/lib/db";
 import { DEFAULT_CATEGORY_COLOR } from "@/lib/constants";
+import type { TimeBlockInput, TimeBlockWithMeta } from "@/lib/db";
 
 interface TimeBlockFormProps {
   open: boolean;

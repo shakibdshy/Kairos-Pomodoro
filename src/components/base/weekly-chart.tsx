@@ -1,13 +1,13 @@
 import {
-  AreaChart,
   Area,
+  AreaChart,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  Tooltip,
-  ResponsiveContainer,
 } from "recharts";
-import { formatTotalTime } from "@/lib/session-utils";
 import type { DayData } from "@/lib/db";
+import { formatTotalTime } from "@/lib/session-utils";
 
 interface WeeklyChartProps {
   data: DayData[];

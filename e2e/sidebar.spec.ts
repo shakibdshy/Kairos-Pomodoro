@@ -1,5 +1,5 @@
-import { test, expect } from "./helpers";
 import type { Locator } from "@playwright/test";
+import { expect, test } from "./helpers";
 
 type HandlePoints = {
   centre: boolean;

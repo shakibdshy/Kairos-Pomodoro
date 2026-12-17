@@ -1,4 +1,4 @@
-import { test as base, expect as pwExpect, type Page } from "@playwright/test";
+import { test as base, type Page, expect as pwExpect } from "@playwright/test";
 
 export async function waitForApp(page: Page) {
   await page.waitForURL(/#\/$/);

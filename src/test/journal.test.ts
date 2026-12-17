@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { execute, select } = vi.hoisted(() => ({
   execute: vi.fn().mockResolvedValue({ lastInsertId: 1 }),
@@ -9,13 +9,13 @@ vi.mock("@/lib/db/schema", () => ({
   getDb: vi.fn().mockResolvedValue({ execute, select }),
 }));
 
+import type { JournalEntry } from "@/lib/db";
 import {
   addJournalEntry,
-  updateJournalEntry,
   deleteJournalEntry,
   getJournalEntries,
+  updateJournalEntry,
 } from "@/lib/db/journal";
-import type { JournalEntry } from "@/lib/db";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -27,7 +27,9 @@ describe("journal repository", () => {
     const id = await addJournalEntry("Morning reflection");
     expect(id).toBe(42);
     const [sql, params] = execute.mock.calls[0];
-    expect(sql).toMatch(/INSERT INTO journal_entries \(date, content\) VALUES \(\$1, \$2\)/);
+    expect(sql).toMatch(
+      /INSERT INTO journal_entries \(date, content\) VALUES \(\$1, \$2\)/,
+    );
     expect(params[1]).toBe("Morning reflection");
     expect(params[0]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
@@ -42,7 +44,9 @@ describe("journal repository", () => {
   it("updateJournalEntry updates content and timestamp", async () => {
     await updateJournalEntry(5, "Updated content");
     const [sql, params] = execute.mock.calls[0];
-    expect(sql).toMatch(/UPDATE journal_entries SET content = \$1, updated_at = CURRENT_TIMESTAMP WHERE id = \$2/);
+    expect(sql).toMatch(
+      /UPDATE journal_entries SET content = \$1, updated_at = CURRENT_TIMESTAMP WHERE id = \$2/,
+    );
     expect(params).toEqual(["Updated content", 5]);
   });
 
@@ -67,7 +71,9 @@ describe("journal repository", () => {
     const result = await getJournalEntries();
     expect(result).toEqual(sample);
     const [sql, params] = select.mock.calls[0];
-    expect(sql).toMatch(/SELECT \* FROM journal_entries ORDER BY date DESC, created_at DESC/);
+    expect(sql).toMatch(
+      /SELECT \* FROM journal_entries ORDER BY date DESC, created_at DESC/,
+    );
     expect(params).toBeUndefined();
   });
 

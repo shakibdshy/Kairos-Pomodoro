@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { installRealDb } from "@/test/helpers/real-db";
 import {
   addTask,
   finishSession,
   getTodaySessions,
   startSession,
 } from "@/lib/db";
+import { installRealDb } from "@/test/helpers/real-db";
 
 describe("data layer against real SQLite", () => {
   let teardown: () => void;
@@ -20,7 +20,12 @@ describe("data layer against real SQLite", () => {
 
   it("round-trips a finished session through the real schema", async () => {
     const taskId = await addTask("Write the seam", 1);
-    const sessionId = await startSession(taskId, "work", null, "write the seam");
+    const sessionId = await startSession(
+      taskId,
+      "work",
+      null,
+      "write the seam",
+    );
     await finishSession(sessionId, 1500, "focused", "notes from the session");
 
     const today = await getTodaySessions();

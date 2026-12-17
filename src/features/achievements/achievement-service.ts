@@ -1,16 +1,16 @@
+import { CONSISTENCY_STREAK_THRESHOLD } from "@/lib/constants";
 import {
+  type BadgeAwardRow,
   getAchievementProgress,
   getBadgeAwards,
   getUnannouncedBadgeAwards,
   markBadgeAnnounced,
   recordBadgeAward,
-  type BadgeAwardRow,
 } from "@/lib/db";
 import {
-  getAchievementDefinitions,
   type AchievementDisplay,
+  getAchievementDefinitions,
 } from "./achievement-catalog";
-import { CONSISTENCY_STREAK_THRESHOLD } from "@/lib/constants";
 
 function buildDisplay(
   definitions: ReturnType<typeof getAchievementDefinitions>,
@@ -24,7 +24,8 @@ function buildDisplay(
       (definition.id === "early_bird" && progress.earlyBird) ||
       (definition.id === "marathon" && progress.marathon) ||
       (definition.id === "consistency" &&
-        Math.max(progress.currentStreak, progress.bestStreak) >= CONSISTENCY_STREAK_THRESHOLD) ||
+        Math.max(progress.currentStreak, progress.bestStreak) >=
+          CONSISTENCY_STREAK_THRESHOLD) ||
       (definition.category === "streak" &&
         (progress.currentStreak >= (definition.threshold ?? Infinity) ||
           progress.bestStreak >= (definition.threshold ?? Infinity))) ||
@@ -78,16 +79,26 @@ export async function reconcileAchievements(
 export async function getAchievementSnapshot(): Promise<AchievementDisplay[]> {
   const progress = await getAchievementProgress();
   const awards = await getBadgeAwards();
-  return buildDisplay(getAchievementDefinitions(progress.bestStreak), awards, progress);
+  return buildDisplay(
+    getAchievementDefinitions(progress.bestStreak),
+    awards,
+    progress,
+  );
 }
 
-export async function getPendingAchievementAnnouncements(): Promise<AchievementDisplay[]> {
+export async function getPendingAchievementAnnouncements(): Promise<
+  AchievementDisplay[]
+> {
   const [progress, pending] = await Promise.all([
     getAchievementProgress(),
     getUnannouncedBadgeAwards(),
   ]);
-  return buildDisplay(getAchievementDefinitions(progress.bestStreak), pending, progress).filter(
-    (achievement) => pending.some((award) => award.badge_id === achievement.id),
+  return buildDisplay(
+    getAchievementDefinitions(progress.bestStreak),
+    pending,
+    progress,
+  ).filter((achievement) =>
+    pending.some((award) => award.badge_id === achievement.id),
   );
 }
 

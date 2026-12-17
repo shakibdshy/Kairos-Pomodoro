@@ -1,25 +1,24 @@
-import { useState } from "react";
-import { useSettingsStore } from "@/features/settings/use-settings-store";
-import { useNotificationStore } from "@/features/notifications/use-notification-store";
 import {
-  Monitor,
-  Zap,
   Bell,
-  Keyboard,
-  Shield,
   DatabaseBackup,
+  Keyboard,
+  Monitor,
+  Shield,
+  Zap,
 } from "lucide-react";
-
-import { MainLayout } from "@/components/template/main-layout";
-import { SettingsSidebar } from "@/components/settings/settings-sidebar";
-import type { SidebarTab } from "@/components/settings/settings-sidebar";
-import { SettingsMobileTabs } from "@/components/settings/settings-mobile-tabs";
-import { SettingsGeneralSection } from "@/components/settings/settings-general-section";
-import { SettingsFocusSection } from "@/components/settings/settings-focus-section";
-import { SettingsNotifications } from "@/components/settings/settings-notifications-section";
-import { SettingsHotkeysSection } from "@/components/settings/settings-hotkeys-section";
-import { SettingsPrivacySection } from "@/components/settings/settings-privacy-section";
+import { useState } from "react";
 import { SettingsBackupSection } from "@/components/settings/settings-backup-section";
+import { SettingsFocusSection } from "@/components/settings/settings-focus-section";
+import { SettingsGeneralSection } from "@/components/settings/settings-general-section";
+import { SettingsHotkeysSection } from "@/components/settings/settings-hotkeys-section";
+import { SettingsMobileTabs } from "@/components/settings/settings-mobile-tabs";
+import { SettingsNotifications } from "@/components/settings/settings-notifications-section";
+import { SettingsPrivacySection } from "@/components/settings/settings-privacy-section";
+import type { SidebarTab } from "@/components/settings/settings-sidebar";
+import { SettingsSidebar } from "@/components/settings/settings-sidebar";
+import { MainLayout } from "@/components/template/main-layout";
+import { useNotificationStore } from "@/features/notifications/use-notification-store";
+import { useSettingsStore } from "@/features/settings/use-settings-store";
 
 const TABS: SidebarTab[] = [
   { id: "general", label: "General", icon: Monitor },

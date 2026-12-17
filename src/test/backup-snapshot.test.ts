@@ -8,9 +8,7 @@ import {
 import { addTask, getTasks } from "@/lib/db";
 import { installRealDb } from "@/test/helpers/real-db";
 
-function payloadWith(
-  data: Record<string, unknown[]>,
-): Record<string, unknown> {
+function payloadWith(data: Record<string, unknown[]>): Record<string, unknown> {
   return {
     app: BACKUP_APP_ID,
     formatVersion: BACKUP_FORMAT_VERSION,
@@ -105,7 +103,13 @@ describe("restore snapshots existing data before it replaces anything", () => {
       payloadWith({
         tasks: [{ id: 1, name: "Restored", estimated_pomos: 1 }],
         sessions: [
-          { id: 5, task_id: 999, phase: "work", duration_sec: 60, completed: 1 },
+          {
+            id: 5,
+            task_id: 999,
+            phase: "work",
+            duration_sec: 60,
+            completed: 1,
+          },
         ],
       }),
       { writeSnapshot: snapshot.writeSnapshot },

@@ -1,4 +1,4 @@
-import { test, expect } from "./helpers";
+import { expect, test } from "./helpers";
 
 test.describe("Journal", () => {
   test("journal page renders and accepts a new entry", async ({ page }) => {

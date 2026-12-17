@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
 import { FileText } from "lucide-react";
+import { useEffect, useState } from "react";
 import { getSessionNotes, type SessionNoteEntry } from "@/lib/db";
 import { formatDuration } from "@/lib/session-utils";
 import { formatTimeAmPm } from "@/lib/time";

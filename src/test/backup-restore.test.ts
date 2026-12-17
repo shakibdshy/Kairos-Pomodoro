@@ -59,10 +59,7 @@ describe("restore refuses payloads it cannot faithfully restore", () => {
     ["a payload with no data member", validPayload({ data: undefined })],
     ["a payload with a null data member", validPayload({ data: null })],
     ["a payload with an array data member", validPayload({ data: [] })],
-    [
-      "a payload whose data names no known table",
-      validPayload({ data: {} }),
-    ],
+    ["a payload whose data names no known table", validPayload({ data: {} })],
     [
       "a payload with an unknown table",
       validPayload({
@@ -134,7 +131,9 @@ describe("restore refuses payloads it cannot faithfully restore", () => {
       validPayload({
         data: {
           ...validPayload().data,
-          tasks: [JSON.parse('{"id":1,"name":"ok","__proto__":{"polluted":true}}')],
+          tasks: [
+            JSON.parse('{"id":1,"name":"ok","__proto__":{"polluted":true}}'),
+          ],
         },
       }),
     ],
@@ -182,9 +181,9 @@ describe("restore accepts a faithful payload", () => {
     ];
 
     for (const table of tables) {
-      const columns = await db.select<
-        { name: string; type: string }[]
-      >(`PRAGMA table_info(${table})`);
+      const columns = await db.select<{ name: string; type: string }[]>(
+        `PRAGMA table_info(${table})`,
+      );
       expect(columns.length).toBeGreaterThan(0);
 
       const row: Record<string, unknown> = {};
@@ -213,7 +212,12 @@ describe("restore accepts a faithful payload", () => {
       data: {
         ...validPayload().data,
         tasks: [
-          { id: 7, name: "Restored task", estimated_pomos: 3, completed_pomos: 1 },
+          {
+            id: 7,
+            name: "Restored task",
+            estimated_pomos: 3,
+            completed_pomos: 1,
+          },
         ],
         sessions: [
           {

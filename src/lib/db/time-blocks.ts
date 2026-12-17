@@ -1,4 +1,4 @@
-import Database from "@tauri-apps/plugin-sql";
+import type Database from "@tauri-apps/plugin-sql";
 import { getDb } from "./schema";
 import type { TimeBlock, TimeBlockWithMeta } from "./types";
 
@@ -144,8 +144,8 @@ export async function markTimeBlockCompleted(
   completed: boolean,
 ): Promise<void> {
   const database = await getDb();
-  await database.execute(`UPDATE time_blocks SET completed = $1 WHERE id = $2`, [
-    completed ? 1 : 0,
-    id,
-  ]);
+  await database.execute(
+    `UPDATE time_blocks SET completed = $1 WHERE id = $2`,
+    [completed ? 1 : 0, id],
+  );
 }

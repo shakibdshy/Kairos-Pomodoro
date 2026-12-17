@@ -1,4 +1,4 @@
-import { test, expect } from "./helpers";
+import { expect, test } from "./helpers";
 
 // Note: the actual file dialog (save/open) and fs writes are exercised via the
 // vitest unit tests + the non-Tauri guard, since the Tauri dialog/fs plugins
@@ -15,7 +15,9 @@ test.describe("Backup & Restore UI", () => {
     await page.getByRole("button", { name: "Backup & Restore" }).click();
 
     // Section heading (h3) — distinct from the mobile nav tab button.
-    await expect(page.getByRole("heading", { name: "Backup & Restore" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Backup & Restore" }),
+    ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Export Backup" }),
     ).toBeVisible();
@@ -35,9 +37,7 @@ test.describe("Backup & Restore UI", () => {
     await expect(
       page.getByRole("button", { name: "Restore", exact: true }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Cancel" }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
 
     // Cancel dismisses it
     await page.getByRole("button", { name: "Cancel" }).click();

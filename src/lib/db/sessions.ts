@@ -1,4 +1,4 @@
-import Database from "@tauri-apps/plugin-sql";
+import type Database from "@tauri-apps/plugin-sql";
 import { getDb } from "./schema";
 import type { Session, WeekSession, WeekSummary } from "./types";
 
@@ -21,15 +21,18 @@ export async function addSession(
  * timestamps (not "now"), plus category + intention, so the logged session
  * reflects the block the user planned. Returns the new session id.
  */
-export async function addLoggedSession(input: {
-  taskId: number | null;
-  phase: string;
-  startedAt: string;
-  endedAt: string;
-  durationSec: number;
-  categoryId?: number | null;
-  intention?: string | null;
-}, database?: Database): Promise<number> {
+export async function addLoggedSession(
+  input: {
+    taskId: number | null;
+    phase: string;
+    startedAt: string;
+    endedAt: string;
+    durationSec: number;
+    categoryId?: number | null;
+    intention?: string | null;
+  },
+  database?: Database,
+): Promise<number> {
   const connection = database ?? (await getDb());
   const result = await connection.execute(
     `INSERT INTO sessions

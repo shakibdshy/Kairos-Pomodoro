@@ -1,9 +1,9 @@
-import { useMemo, useState, useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import type { WeekSession, TimeBlockWithMeta } from "@/lib/db";
+import type { TimeBlockWithMeta, WeekSession } from "@/lib/db";
+import { CalendarDayPill } from "./calendar-day-pill";
 import { CalendarSessionBlock } from "./calendar-session-block";
 import { CalendarTimeBlock } from "./calendar-time-block";
-import { CalendarDayPill } from "./calendar-day-pill";
 
 interface CalendarGridProps {
   sessions: WeekSession[];
@@ -45,7 +45,11 @@ function toDateString(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function resolveHourFromY(y: number, layout: DayLayout, hours: number[]): number {
+function resolveHourFromY(
+  y: number,
+  layout: DayLayout,
+  hours: number[],
+): number {
   for (let i = 0; i < hours.length; i++) {
     if (y >= layout.hourTopPx[i] && y < layout.hourTopPx[i + 1]) {
       return hours[i];
@@ -123,7 +127,9 @@ interface BlockColumn {
  * by stackIndex, which the card uses as a small vertical offset so all remain
  * readable without spreading into separate horizontal lanes.
  */
-function assignBlockColumns(blocks: BlockWithRange[]): Map<number, BlockColumn> {
+function assignBlockColumns(
+  blocks: BlockWithRange[],
+): Map<number, BlockColumn> {
   const sorted = blocks.toSorted((a, b) => a.startMs - b.startMs);
   const columns = new Map<number, BlockColumn>();
   let group: BlockWithRange[] = [];
@@ -257,7 +263,10 @@ export function computeDayLayout(
       const startMin =
         (startTime.getHours() - startHour) * 60 + startTime.getMinutes();
       const topPx = Math.max((startMin / 60) * BASE_HOUR_HEIGHT, 0);
-      const heightPx = Math.max((durationMin / 60) * BASE_HOUR_HEIGHT, MIN_BLOCK_HEIGHT);
+      const heightPx = Math.max(
+        (durationMin / 60) * BASE_HOUR_HEIGHT,
+        MIN_BLOCK_HEIGHT,
+      );
       const { columnIndex, columnCount, stackIndex } = blockColumns.get(index)!;
       return { block, topPx, heightPx, columnIndex, columnCount, stackIndex };
     });
@@ -303,9 +312,19 @@ interface CalendarMobileViewProps {
 }
 
 function CalendarMobileView({
-  weekDays, allDayLayouts, selectedMobileDay, onSelectMobileDay,
-  hours, formatHour, currentTimePos, sessions,
-  onCreateBlock, onViewBlock, onEditBlock, onDeleteBlock, onStartFocusFromBlock,
+  weekDays,
+  allDayLayouts,
+  selectedMobileDay,
+  onSelectMobileDay,
+  hours,
+  formatHour,
+  currentTimePos,
+  sessions,
+  onCreateBlock,
+  onViewBlock,
+  onEditBlock,
+  onDeleteBlock,
+  onStartFocusFromBlock,
 }: CalendarMobileViewProps) {
   const layout = allDayLayouts[selectedMobileDay];
   const dayDate = weekDays[selectedMobileDay];
@@ -346,7 +365,10 @@ function CalendarMobileView({
           </div>
 
           <div
-            className={cn("flex-1 relative", today && "bg-sahara-primary-light/10")}
+            className={cn(
+              "flex-1 relative",
+              today && "bg-sahara-primary-light/10",
+            )}
             style={{ minHeight: layout.totalHeight }}
             onClick={(e) => {
               if (!onCreateBlock) return;
@@ -360,32 +382,51 @@ function CalendarMobileView({
               <div
                 key={hIdx}
                 className="border-b border-sahara-border/8"
-                style={{ height: layout.hourTopPx[hIdx + 1] - layout.hourTopPx[hIdx] }}
+                style={{
+                  height: layout.hourTopPx[hIdx + 1] - layout.hourTopPx[hIdx],
+                }}
               />
             ))}
 
             {layout.positioned.map(({ session, topPx, heightPx }) => (
-              <CalendarSessionBlock key={session.id} session={session} topPx={topPx} heightPx={heightPx} />
-            ))}
-
-            {layout.positionedBlocks.map(({ block, topPx, heightPx, columnIndex, columnCount, stackIndex }) => (
-              <CalendarTimeBlock
-                key={`b-${block.id}`}
-                block={block}
+              <CalendarSessionBlock
+                key={session.id}
+                session={session}
                 topPx={topPx}
                 heightPx={heightPx}
-                columnIndex={columnIndex}
-                columnCount={columnCount}
-                stackIndex={stackIndex}
-                onView={onViewBlock}
-                onEdit={onEditBlock}
-                onDelete={onDeleteBlock}
-                onStartFocus={onStartFocusFromBlock}
               />
             ))}
 
+            {layout.positionedBlocks.map(
+              ({
+                block,
+                topPx,
+                heightPx,
+                columnIndex,
+                columnCount,
+                stackIndex,
+              }) => (
+                <CalendarTimeBlock
+                  key={`b-${block.id}`}
+                  block={block}
+                  topPx={topPx}
+                  heightPx={heightPx}
+                  columnIndex={columnIndex}
+                  columnCount={columnCount}
+                  stackIndex={stackIndex}
+                  onView={onViewBlock}
+                  onEdit={onEditBlock}
+                  onDelete={onDeleteBlock}
+                  onStartFocus={onStartFocusFromBlock}
+                />
+              ),
+            )}
+
             {currentTimePos !== null && today && (
-              <div className="absolute left-0 right-0 z-30 pointer-events-none flex items-center" style={{ top: currentTimePos }}>
+              <div
+                className="absolute left-0 right-0 z-30 pointer-events-none flex items-center"
+                style={{ top: currentTimePos }}
+              >
                 <div className="size-1.5 rounded-full bg-sahara-primary -ml-1 shadow-sm" />
                 <div className="flex-1 border-t border-sahara-primary/50" />
               </div>
@@ -396,8 +437,12 @@ function CalendarMobileView({
         {sessions.length === 0 && !hasBlocks && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="text-center opacity-30">
-              <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">No sessions this day</p>
-              <p className="text-[11px] text-sahara-text-muted mt-1">Completed sessions will appear here</p>
+              <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
+                No sessions this day
+              </p>
+              <p className="text-[11px] text-sahara-text-muted mt-1">
+                Completed sessions will appear here
+              </p>
             </div>
           </div>
         )}
@@ -423,9 +468,19 @@ interface CalendarDesktopViewProps {
 }
 
 function CalendarDesktopView({
-  weekDays, allDayLayouts, hours, formatHour,
-  currentTimePos, todayIdx, desktopGridTotalHeight, sessions,
-  onCreateBlock, onViewBlock, onEditBlock, onDeleteBlock, onStartFocusFromBlock,
+  weekDays,
+  allDayLayouts,
+  hours,
+  formatHour,
+  currentTimePos,
+  todayIdx,
+  desktopGridTotalHeight,
+  sessions,
+  onCreateBlock,
+  onViewBlock,
+  onEditBlock,
+  onDeleteBlock,
+  onStartFocusFromBlock,
 }: CalendarDesktopViewProps) {
   // Week has planned blocks if any day's layout positioned any. Kept in sync
   // with the `positionedBlocks` rendering below so the empty-state only shows
@@ -434,31 +489,70 @@ function CalendarDesktopView({
 
   return (
     <div className="hidden md:flex flex-col flex-1 min-h-0">
-      <div className="grid border-b border-sahara-border/30" style={{ gridTemplateColumns: `64px repeat(${weekDays.length}, 1fr)` }}>
+      <div
+        className="grid border-b border-sahara-border/30"
+        style={{ gridTemplateColumns: `64px repeat(${weekDays.length}, 1fr)` }}
+      >
         <div className="p-4 border-r border-sahara-border/20" />
         {weekDays.map((day) => {
           const dayIdx = day.getDay() === 0 ? 6 : day.getDay() - 1;
           const today = isToday(day);
           return (
-            <div key={day.toDateString()} className={cn("px-2 pt-3 pb-2 text-center border-r last:border-r-0 border-sahara-border/20 relative", today && "bg-sahara-primary-light/20")}>
-              <span className={cn("text-[10px] font-medium tracking-[0.15em] block mb-0.5", today ? "text-sahara-primary" : "text-sahara-text-muted")}>{DAY_LABELS_FULL[dayIdx]}</span>
-              <p className={cn("font-serif text-2xl leading-none", today ? "text-sahara-primary font-bold" : "text-sahara-text")}>{day.getDate()}</p>
-              {today && <div className="absolute bottom-0 left-4 right-4 h-0.5 bg-sahara-primary rounded-full" />}
+            <div
+              key={day.toDateString()}
+              className={cn(
+                "px-2 pt-3 pb-2 text-center border-r last:border-r-0 border-sahara-border/20 relative",
+                today && "bg-sahara-primary-light/20",
+              )}
+            >
+              <span
+                className={cn(
+                  "text-[10px] font-medium tracking-[0.15em] block mb-0.5",
+                  today ? "text-sahara-primary" : "text-sahara-text-muted",
+                )}
+              >
+                {DAY_LABELS_FULL[dayIdx]}
+              </span>
+              <p
+                className={cn(
+                  "font-serif text-2xl leading-none",
+                  today ? "text-sahara-primary font-bold" : "text-sahara-text",
+                )}
+              >
+                {day.getDate()}
+              </p>
+              {today && (
+                <div className="absolute bottom-0 left-4 right-4 h-0.5 bg-sahara-primary rounded-full" />
+              )}
             </div>
           );
         })}
       </div>
 
       <div className="flex-1 overflow-y-auto relative">
-        <div className="grid" style={{ gridTemplateColumns: `64px repeat(${weekDays.length}, 1fr)`, minHeight: desktopGridTotalHeight }}>
+        <div
+          className="grid"
+          style={{
+            gridTemplateColumns: `64px repeat(${weekDays.length}, 1fr)`,
+            minHeight: desktopGridTotalHeight,
+          }}
+        >
           <div className="border-r border-sahara-border/20 bg-sahara-bg/30 relative shrink-0 w-16">
             {hours.map((hour, hIdx) => {
               // Rows are uniform across all columns (see computeDayLayout), so
               // the shared axis reads one column's height — no per-column max.
-              const rowH = allDayLayouts[0].hourTopPx[hIdx + 1] - allDayLayouts[0].hourTopPx[hIdx];
+              const rowH =
+                allDayLayouts[0].hourTopPx[hIdx + 1] -
+                allDayLayouts[0].hourTopPx[hIdx];
               return (
-                <div key={hour} className="pr-3 text-right border-b border-sahara-border/15" style={{ height: rowH }}>
-                  <span className="text-[11px] font-medium text-sahara-text-muted tabular-nums leading-none inline-block mt-2">{formatHour(hour)}</span>
+                <div
+                  key={hour}
+                  className="pr-3 text-right border-b border-sahara-border/15"
+                  style={{ height: rowH }}
+                >
+                  <span className="text-[11px] font-medium text-sahara-text-muted tabular-nums leading-none inline-block mt-2">
+                    {formatHour(hour)}
+                  </span>
                 </div>
               );
             })}
@@ -484,28 +578,52 @@ function CalendarDesktopView({
                 }}
               >
                 {hours.map((_, hIdx) => (
-                  <div key={hIdx} className="border-b border-sahara-border/10" style={{ height: layout.hourTopPx[hIdx + 1] - layout.hourTopPx[hIdx] }} />
-                ))}
-                {layout.positioned.map(({ session, topPx, heightPx }) => (
-                  <CalendarSessionBlock key={session.id} session={session} topPx={topPx} heightPx={heightPx} />
-                ))}
-                {layout.positionedBlocks.map(({ block, topPx, heightPx, columnIndex, columnCount, stackIndex }) => (
-                  <CalendarTimeBlock
-                    key={`b-${block.id}`}
-                    block={block}
-                    topPx={topPx}
-                    heightPx={heightPx}
-                    columnIndex={columnIndex}
-                    columnCount={columnCount}
-                    stackIndex={stackIndex}
-                    onView={onViewBlock}
-                    onEdit={onEditBlock}
-                    onDelete={onDeleteBlock}
-                    onStartFocus={onStartFocusFromBlock}
+                  <div
+                    key={hIdx}
+                    className="border-b border-sahara-border/10"
+                    style={{
+                      height:
+                        layout.hourTopPx[hIdx + 1] - layout.hourTopPx[hIdx],
+                    }}
                   />
                 ))}
+                {layout.positioned.map(({ session, topPx, heightPx }) => (
+                  <CalendarSessionBlock
+                    key={session.id}
+                    session={session}
+                    topPx={topPx}
+                    heightPx={heightPx}
+                  />
+                ))}
+                {layout.positionedBlocks.map(
+                  ({
+                    block,
+                    topPx,
+                    heightPx,
+                    columnIndex,
+                    columnCount,
+                    stackIndex,
+                  }) => (
+                    <CalendarTimeBlock
+                      key={`b-${block.id}`}
+                      block={block}
+                      topPx={topPx}
+                      heightPx={heightPx}
+                      columnIndex={columnIndex}
+                      columnCount={columnCount}
+                      stackIndex={stackIndex}
+                      onView={onViewBlock}
+                      onEdit={onEditBlock}
+                      onDelete={onDeleteBlock}
+                      onStartFocus={onStartFocusFromBlock}
+                    />
+                  ),
+                )}
                 {currentTimePos !== null && idx === todayIdx && (
-                  <div className="absolute left-0 right-0 z-30 pointer-events-none flex items-center" style={{ top: currentTimePos }}>
+                  <div
+                    className="absolute left-0 right-0 z-30 pointer-events-none flex items-center"
+                    style={{ top: currentTimePos }}
+                  >
                     <div className="size-1.5 rounded-full bg-sahara-primary -ml-1 shadow-sm" />
                     <div className="flex-1 border-t border-sahara-primary/40" />
                   </div>
@@ -518,8 +636,12 @@ function CalendarDesktopView({
         {sessions.length === 0 && !hasBlocks && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="text-center opacity-30">
-              <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">No sessions this week</p>
-              <p className="text-[11px] text-sahara-text-muted mt-1">Completed sessions will appear here</p>
+              <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
+                No sessions this week
+              </p>
+              <p className="text-[11px] text-sahara-text-muted mt-1">
+                Completed sessions will appear here
+              </p>
             </div>
           </div>
         )}
@@ -609,9 +731,13 @@ export function CalendarGrid({
   );
 
   function getCurrentTimePosition(): number | null {
-    const currentMinutes = nowRef.current.getHours() * 60 + nowRef.current.getMinutes();
+    const currentMinutes =
+      nowRef.current.getHours() * 60 + nowRef.current.getMinutes();
     const startMinutes = visibleStartHour * 60;
-    if (currentMinutes < startMinutes || currentMinutes > (visibleEndHour + 1) * 60)
+    if (
+      currentMinutes < startMinutes ||
+      currentMinutes > (visibleEndHour + 1) * 60
+    )
       return null;
 
     const offsetMin = currentMinutes - startMinutes;

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { timerWorkerCode } from "@/features/timer/use-timer-worker";
 
 /** Same sandbox as use-timer-worker.test.ts: evaluate the script against a fake self. */
@@ -20,13 +20,12 @@ function createWorkerSandbox() {
     postMessage: (m: Record<string, unknown>) => void;
   } = { onmessage: null, postMessage: (m) => posted.push(m) };
 
-  new Function(
-    "self",
-    "setInterval",
-    "clearInterval",
-    "Date",
-    timerWorkerCode,
-  )(self, setIntervalMock, clearIntervalMock, { now: () => nowMs });
+  new Function("self", "setInterval", "clearInterval", "Date", timerWorkerCode)(
+    self,
+    setIntervalMock,
+    clearIntervalMock,
+    { now: () => nowMs },
+  );
 
   return {
     posted,

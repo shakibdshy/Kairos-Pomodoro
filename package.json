@@ -13,6 +13,8 @@
     "typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
     "tauri": "tauri"
   },
   "dependencies": {
@@ -38,6 +40,7 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "@playwright/test": "^1.59.1",
     "@tailwindcss/vite": "^4.2.2",
     "@tauri-apps/cli": "^2",

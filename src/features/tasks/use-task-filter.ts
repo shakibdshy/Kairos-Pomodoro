@@ -12,9 +12,7 @@ export function useTaskFilter(tasks: Task[], searchQuery: string) {
     const active = filtered.filter(
       (t) => t.completed_pomos < t.estimated_pomos,
     );
-    const done = filtered.filter(
-      (t) => t.completed_pomos >= t.estimated_pomos,
-    );
+    const done = filtered.filter((t) => t.completed_pomos >= t.estimated_pomos);
 
     return { filtered, active, done };
   }, [tasks, searchQuery]);

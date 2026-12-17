@@ -1,10 +1,13 @@
 import { useMemo } from "react";
-import { useTimerStore } from "@/features/timer/use-timer-store";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
+import {
+  focusedSeconds,
+  resolveLongBreakCadence,
+} from "@/features/timer/timer-helpers";
+import type { TimerPhase } from "@/features/timer/timer-types";
+import { useTimerStore } from "@/features/timer/use-timer-store";
 import { useUIStore } from "@/features/ui/use-ui-store";
 import { formatFocusedDuration, formatTimeAmPm } from "@/lib/time";
-import type { TimerPhase } from "@/features/timer/timer-types";
-import { resolveLongBreakCadence, focusedSeconds } from "@/features/timer/timer-helpers";
 
 export function useTimerSelectors() {
   const timerStyle = useSettingsStore((s) => s.settings.timerStyle);

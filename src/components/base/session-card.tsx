@@ -1,6 +1,6 @@
 import { CheckCircle2 } from "lucide-react";
 import type { Session } from "@/lib/session-utils";
-import { formatTime, formatDuration } from "@/lib/session-utils";
+import { formatDuration, formatTime } from "@/lib/session-utils";
 
 interface SessionCardProps {
   session: Session;

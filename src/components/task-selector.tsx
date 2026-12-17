@@ -1,11 +1,11 @@
+import { CheckCircle2, ChevronDown, ListTodo } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ModalOverlay } from "@/components/ui/modal-overlay";
+import { useTaskFilter } from "@/features/tasks/use-task-filter";
 import { useTaskStore } from "@/features/tasks/use-task-store";
 import { useTimerStore } from "@/features/timer/use-timer-store";
-import { useTaskFilter } from "@/features/tasks/use-task-filter";
-import { Button } from "@/components/ui/button";
-import { CheckCircle2, ChevronDown, ListTodo } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { ModalOverlay } from "@/components/ui/modal-overlay";
 
 interface TaskSelectorProps {
   disabled?: boolean;
@@ -66,11 +66,13 @@ export function TaskSelector({ disabled = false }: TaskSelectorProps) {
         )}
       </Button>
 
-      <ModalOverlay open={isOpen} onClose={() => setIsOpen(false)} showCloseButton>
+      <ModalOverlay
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        showCloseButton
+      >
         <div className="px-6 py-5 border-b border-sahara-border/20">
-          <h2 className="font-serif text-xl text-sahara-text">
-            Select Task
-          </h2>
+          <h2 className="font-serif text-xl text-sahara-text">Select Task</h2>
         </div>
 
         <div className="px-6 pt-5 pb-3">

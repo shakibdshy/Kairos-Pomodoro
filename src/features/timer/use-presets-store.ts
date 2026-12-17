@@ -1,12 +1,12 @@
 import { create } from "zustand";
-import {
-  getPresets,
-  addPreset,
-  updatePreset,
-  deletePreset,
-  type TimerPreset,
-} from "@/lib/db";
 import { useTimerStore } from "@/features/timer/use-timer-store";
+import {
+  addPreset,
+  deletePreset,
+  getPresets,
+  type TimerPreset,
+  updatePreset,
+} from "@/lib/db";
 import { clampDurationSeconds } from "@/lib/duration-limits";
 
 interface PresetsStore {

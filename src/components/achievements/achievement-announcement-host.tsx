@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { useAchievementStore } from "@/features/achievements/use-achievement-store";
 import { ACHIEVEMENT_ICONS } from "@/features/achievements/achievement-icons";
+import { useAchievementStore } from "@/features/achievements/use-achievement-store";
 
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]):not([data-achievement-backdrop]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -20,7 +20,10 @@ export function AchievementAnnouncementHost() {
   useEffect(() => {
     if (!current) return;
 
-    if (!previouslyFocusedRef.current && document.activeElement instanceof HTMLElement) {
+    if (
+      !previouslyFocusedRef.current &&
+      document.activeElement instanceof HTMLElement
+    ) {
       previouslyFocusedRef.current = document.activeElement;
     }
 
@@ -31,7 +34,9 @@ export function AchievementAnnouncementHost() {
         focusFrame = requestAnimationFrame(focusDialog);
         return;
       }
-      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      );
       (focusable[0] ?? dialog).focus();
     };
     focusFrame = requestAnimationFrame(focusDialog);
@@ -46,7 +51,9 @@ export function AchievementAnnouncementHost() {
 
       const dialog = dialogRef.current;
       if (!dialog) return;
-      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      );
       if (focusable.length === 0) {
         event.preventDefault();
         dialog.focus();
@@ -109,7 +116,9 @@ export function AchievementAnnouncementHost() {
 
           <m.div
             className="relative w-full max-w-sm overflow-hidden rounded-4xl border border-sahara-primary/35 bg-sahara-surface px-7 py-8 text-center shadow-[0_24px_100px_rgba(0,0,0,0.35)]"
-            initial={reducedMotion ? undefined : { opacity: 0, scale: 0.82, y: 18 }}
+            initial={
+              reducedMotion ? undefined : { opacity: 0, scale: 0.82, y: 18 }
+            }
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, scale: 0.9, y: 8 }}
             transition={{ type: "spring", stiffness: 230, damping: 18 }}
@@ -129,17 +138,28 @@ export function AchievementAnnouncementHost() {
               <div className="absolute inset-3 rounded-full border border-sahara-primary/25" />
               {(() => {
                 const Icon = ACHIEVEMENT_ICONS[current.icon];
-                return <Icon className="relative size-11 text-sahara-primary" strokeWidth={1.5} />;
+                return (
+                  <Icon
+                    className="relative size-11 text-sahara-primary"
+                    strokeWidth={1.5}
+                  />
+                );
               })()}
             </div>
 
             <p className="relative text-[10px] font-black uppercase tracking-[0.28em] text-sahara-primary">
               Achievement unlocked
             </p>
-            <h2 id="achievement-title" className="relative mt-2 font-serif text-3xl font-semibold text-sahara-text">
+            <h2
+              id="achievement-title"
+              className="relative mt-2 font-serif text-3xl font-semibold text-sahara-text"
+            >
               {current.title}
             </h2>
-            <p id="achievement-description" className="relative mx-auto mt-2 max-w-xs text-sm leading-relaxed text-sahara-text-muted">
+            <p
+              id="achievement-description"
+              className="relative mx-auto mt-2 max-w-xs text-sm leading-relaxed text-sahara-text-muted"
+            >
               {current.description}
             </p>
 

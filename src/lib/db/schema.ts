@@ -1,5 +1,5 @@
 import { DEFAULT_CATEGORY_COLOR } from "@/lib/constants";
-import { getDriver, type DbDriver } from "./driver";
+import { type DbDriver, getDriver } from "./driver";
 
 let writeQueue: Promise<void> = Promise.resolve();
 
@@ -77,9 +77,7 @@ async function tableColumns(db: DbDriver, table: string): Promise<string[]> {
 
 /** A statement that was already applied is not a failure. */
 function isAlreadyApplied(error: unknown): boolean {
-  const message = String(
-    (error as Error)?.message ?? error,
-  ).toLowerCase();
+  const message = String((error as Error)?.message ?? error).toLowerCase();
   return (
     message.includes("duplicate column") || message.includes("already exists")
   );
@@ -106,12 +104,7 @@ export async function applyMigrations(
   db: DbDriver,
   plan: MigrationPlan,
 ): Promise<number> {
-  const {
-    currentVersion,
-    targetVersion,
-    migrations,
-    expectations = {},
-  } = plan;
+  const { currentVersion, targetVersion, migrations, expectations = {} } = plan;
 
   if (currentVersion > targetVersion) {
     throw new Error(

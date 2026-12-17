@@ -1,76 +1,89 @@
-export { initDb, withSerializedWrite } from "./schema";
-export { getDb } from "./schema";
-export type { Session, Category, CategoryBreakdown, CategoryAnalytics, DayData, WeekSession, WeekSummary, MoodStat, SessionNoteEntry, CompletedTaskEntry, TimeBlock, TimeBlockWithMeta, JournalEntry } from "./types";
+export type { BadgeAwardRow } from "./achievements";
 export {
-  getTasks,
-  addTask,
-  updateTask,
-  deleteTask,
-  toggleTaskArchived,
-  incrementTaskPomos,
-  getTaskTimeToday,
-} from "./tasks";
+  getBadgeAwards,
+  getUnannouncedBadgeAwards,
+  markBadgeAnnounced,
+  recordBadgeAward,
+} from "./achievements";
+export type { BadgeAward } from "./analytics";
 export {
-  addSession,
-  addLoggedSession,
-  updateLoggedSession,
-  deleteSession,
-  startSession,
-  finishSession,
-  closeSession,
+  getAchievementProgress,
+  getAllCategoryBreakdown,
+  getAllTimeStats,
+  getBestStreak,
+  getCategoryAnalytics,
+  getCategoryBreakdown,
+  getCompletedTasksForPeriod,
+  getCurrentStreak,
+  getDailyScore,
+  getEarnedBadges,
+  getMoodDistribution,
+  getSessionNotes,
+  getWeeklyData,
+} from "./analytics";
+export {
+  addCategory,
+  deleteCategory,
+  getCategories,
+  getCategory,
+  updateCategory,
+} from "./categories";
+export {
+  addJournalEntry,
+  deleteJournalEntry,
+  getJournalEntries,
+  updateJournalEntry,
+} from "./journal";
+export type { TimerPreset } from "./presets";
+export { addPreset, deletePreset, getPresets, updatePreset } from "./presets";
+export { getDb, initDb, withSerializedWrite } from "./schema";
+export {
   abandonSession,
-  reconcileStaleSessions,
+  addLoggedSession,
+  addSession,
+  closeSession,
+  deleteSession,
+  finishSession,
   getSessions,
   getTodaySessions,
   getWeekSessions,
   getWeekSummary,
+  reconcileStaleSessions,
+  startSession,
+  updateLoggedSession,
 } from "./sessions";
 export { getSetting, setSetting } from "./settings";
 export {
-  getCategories,
-  getCategory,
-  addCategory,
-  updateCategory,
-  deleteCategory,
-} from "./categories";
-export {
-  getCategoryBreakdown,
-  getAllCategoryBreakdown,
-  getCategoryAnalytics,
-  getWeeklyData,
-  getAllTimeStats,
-  getCurrentStreak,
-  getBestStreak,
-  getAchievementProgress,
-  getMoodDistribution,
-  getSessionNotes,
-  getCompletedTasksForPeriod,
-  getDailyScore,
-  getEarnedBadges,
-} from "./analytics";
-export type { BadgeAward } from "./analytics";
-export {
-  getBadgeAwards,
-  getUnannouncedBadgeAwards,
-  recordBadgeAward,
-  markBadgeAnnounced,
-} from "./achievements";
-export type { BadgeAwardRow } from "./achievements";
-export { getPresets, addPreset, updatePreset, deletePreset } from "./presets";
-export type { TimerPreset } from "./presets";
-export {
-  addJournalEntry,
-  updateJournalEntry,
-  deleteJournalEntry,
-  getJournalEntries,
-} from "./journal";
+  addTask,
+  deleteTask,
+  getTasks,
+  getTaskTimeToday,
+  incrementTaskPomos,
+  toggleTaskArchived,
+  updateTask,
+} from "./tasks";
+export type { TimeBlockInput } from "./time-blocks";
 export {
   addTimeBlock,
-  updateTimeBlock,
   deleteTimeBlock,
   getTimeBlock,
   getWeekTimeBlocks,
   markTimeBlockCompleted,
+  updateTimeBlock,
   validateRange,
 } from "./time-blocks";
-export type { TimeBlockInput } from "./time-blocks";
+export type {
+  Category,
+  CategoryAnalytics,
+  CategoryBreakdown,
+  CompletedTaskEntry,
+  DayData,
+  JournalEntry,
+  MoodStat,
+  Session,
+  SessionNoteEntry,
+  TimeBlock,
+  TimeBlockWithMeta,
+  WeekSession,
+  WeekSummary,
+} from "./types";

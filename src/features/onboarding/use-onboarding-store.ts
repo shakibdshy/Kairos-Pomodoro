@@ -17,7 +17,10 @@ export const useOnboardingStore = create<OnboardingStore>((set) => ({
       const value = await getSetting("onboarding_complete");
       set({ complete: value === "true", loaded: true });
     } catch (err) {
-      console.error("[OnboardingStore] Failed to check onboarding status:", err);
+      console.error(
+        "[OnboardingStore] Failed to check onboarding status:",
+        err,
+      );
       set({ complete: false, loaded: true });
     }
   },

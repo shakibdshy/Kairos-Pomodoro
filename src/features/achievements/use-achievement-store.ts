@@ -1,10 +1,10 @@
 import { create } from "zustand";
+import type { AchievementDisplay } from "./achievement-catalog";
 import {
   getPendingAchievementAnnouncements,
   markBadgeAnnounced,
   reconcileAchievements,
 } from "./achievement-service";
-import type { AchievementDisplay } from "./achievement-catalog";
 
 interface AchievementStore {
   queue: AchievementDisplay[];
@@ -25,12 +25,19 @@ export const useAchievementStore = create<AchievementStore>((set, get) => ({
       await reconcileAchievements(null, false);
       const pending = await getPendingAchievementAnnouncements();
       set((state) => {
-        const queuedIds = new Set(state.queue.map((achievement) => achievement.id));
-        const additions = pending.filter((achievement) => !queuedIds.has(achievement.id));
+        const queuedIds = new Set(
+          state.queue.map((achievement) => achievement.id),
+        );
+        const additions = pending.filter(
+          (achievement) => !queuedIds.has(achievement.id),
+        );
         return { queue: [...state.queue, ...additions], loaded: true };
       });
     } catch (error) {
-      console.error("[Achievements] Failed to load pending announcements:", error);
+      console.error(
+        "[Achievements] Failed to load pending announcements:",
+        error,
+      );
       set({ loaded: true });
     }
   },
@@ -38,9 +45,15 @@ export const useAchievementStore = create<AchievementStore>((set, get) => ({
   enqueue: (achievements) => {
     if (achievements.length === 0) return;
     set((state) => {
-      const queuedIds = new Set(state.queue.map((achievement) => achievement.id));
-      const additions = achievements.filter((achievement) => !queuedIds.has(achievement.id));
-      return additions.length > 0 ? { queue: [...state.queue, ...additions] } : state;
+      const queuedIds = new Set(
+        state.queue.map((achievement) => achievement.id),
+      );
+      const additions = achievements.filter(
+        (achievement) => !queuedIds.has(achievement.id),
+      );
+      return additions.length > 0
+        ? { queue: [...state.queue, ...additions] }
+        : state;
     });
   },
 
@@ -50,7 +63,10 @@ export const useAchievementStore = create<AchievementStore>((set, get) => ({
     try {
       await markBadgeAnnounced(current.id);
     } catch (error) {
-      console.error(`[Achievements] Failed to mark ${current.id} announced:`, error);
+      console.error(
+        `[Achievements] Failed to mark ${current.id} announced:`,
+        error,
+      );
       return;
     }
     set((state) => ({

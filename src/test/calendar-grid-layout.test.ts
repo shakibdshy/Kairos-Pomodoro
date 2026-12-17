@@ -1,6 +1,9 @@
-import { describe, it, expect } from "vitest";
-import { computeDayLayout, computeVisibleHourRange } from "@/components/base/calendar-grid";
-import type { WeekSession, TimeBlockWithMeta } from "@/lib/db";
+import { describe, expect, it } from "vitest";
+import {
+  computeDayLayout,
+  computeVisibleHourRange,
+} from "@/components/base/calendar-grid";
+import type { TimeBlockWithMeta, WeekSession } from "@/lib/db";
 
 /**
  * Regression tests for the calendar positioning bug where a logged time block
@@ -59,17 +62,26 @@ describe("computeDayLayout — uniform hour grid", () => {
   it("every hour row is exactly BASE_HOUR_HEIGHT, even when sessions are present", () => {
     // A session that previously inflated its hour row (old min-height was 100px).
     const sessions = [
-      makeSession({ id: 1, started_at: "2026-07-05 09:00:00", duration_sec: 1500 }),
+      makeSession({
+        id: 1,
+        started_at: "2026-07-05 09:00:00",
+        duration_sec: 1500,
+      }),
     ];
     const layout = computeDayLayout(sessions, [], START_HOUR, END_HOUR);
 
     for (let h = 0; h < layout.hourTopPx.length - 1; h++) {
-      expect(layout.hourTopPx[h + 1] - layout.hourTopPx[h]).toBe(BASE_HOUR_HEIGHT);
+      expect(layout.hourTopPx[h + 1] - layout.hourTopPx[h]).toBe(
+        BASE_HOUR_HEIGHT,
+      );
     }
   });
 
   it("a block at 12:30 sits on the 12:00 axis row (the reported bug)", () => {
-    const block = makeBlock({ start_time: "2026-07-05 12:30:00", end_time: "2026-07-05 13:30:00" });
+    const block = makeBlock({
+      start_time: "2026-07-05 12:30:00",
+      end_time: "2026-07-05 13:30:00",
+    });
     const layout = computeDayLayout([], [block], START_HOUR, END_HOUR);
 
     const positioned = layout.positionedBlocks[0];
@@ -90,12 +102,28 @@ describe("computeDayLayout — uniform hour grid", () => {
   it("a block's position is not affected by sessions on the same day", () => {
     // Morning sessions on the same column must not shift an afternoon block.
     const sessions = [
-      makeSession({ id: 1, started_at: "2026-07-05 08:00:00", duration_sec: 3600 }),
-      makeSession({ id: 2, started_at: "2026-07-05 10:00:00", duration_sec: 3600 }),
+      makeSession({
+        id: 1,
+        started_at: "2026-07-05 08:00:00",
+        duration_sec: 3600,
+      }),
+      makeSession({
+        id: 2,
+        started_at: "2026-07-05 10:00:00",
+        duration_sec: 3600,
+      }),
     ];
-    const block = makeBlock({ start_time: "2026-07-05 12:30:00", end_time: "2026-07-05 13:30:00" });
+    const block = makeBlock({
+      start_time: "2026-07-05 12:30:00",
+      end_time: "2026-07-05 13:30:00",
+    });
 
-    const withSessions = computeDayLayout(sessions, [block], START_HOUR, END_HOUR);
+    const withSessions = computeDayLayout(
+      sessions,
+      [block],
+      START_HOUR,
+      END_HOUR,
+    );
     const withoutSessions = computeDayLayout([], [block], START_HOUR, END_HOUR);
 
     expect(withSessions.positionedBlocks[0].topPx).toBe(
@@ -107,8 +135,16 @@ describe("computeDayLayout — uniform hour grid", () => {
     // Two adjacent 25-min sessions at 09:00 and 09:25. Previously the second
     // was nudged to existingEnd + 4, detaching it from its labeled time.
     const sessions = [
-      makeSession({ id: 1, started_at: "2026-07-05 09:00:00", duration_sec: 1500 }),
-      makeSession({ id: 2, started_at: "2026-07-05 09:25:00", duration_sec: 1500 }),
+      makeSession({
+        id: 1,
+        started_at: "2026-07-05 09:00:00",
+        duration_sec: 1500,
+      }),
+      makeSession({
+        id: 2,
+        started_at: "2026-07-05 09:25:00",
+        duration_sec: 1500,
+      }),
     ];
     const layout = computeDayLayout(sessions, [], START_HOUR, END_HOUR);
 
@@ -118,11 +154,28 @@ describe("computeDayLayout — uniform hour grid", () => {
   });
 
   it("keeps overlapping time blocks in one vertical column", () => {
-    const layout = computeDayLayout([], [
-      makeBlock({ id: 1, start_time: "2026-07-05 16:00:00", end_time: "2026-07-05 16:25:00" }),
-      makeBlock({ id: 2, start_time: "2026-07-05 16:00:00", end_time: "2026-07-05 16:25:00" }),
-      makeBlock({ id: 3, start_time: "2026-07-05 17:00:00", end_time: "2026-07-05 17:25:00" }),
-    ], START_HOUR, END_HOUR);
+    const layout = computeDayLayout(
+      [],
+      [
+        makeBlock({
+          id: 1,
+          start_time: "2026-07-05 16:00:00",
+          end_time: "2026-07-05 16:25:00",
+        }),
+        makeBlock({
+          id: 2,
+          start_time: "2026-07-05 16:00:00",
+          end_time: "2026-07-05 16:25:00",
+        }),
+        makeBlock({
+          id: 3,
+          start_time: "2026-07-05 17:00:00",
+          end_time: "2026-07-05 17:25:00",
+        }),
+      ],
+      START_HOUR,
+      END_HOUR,
+    );
 
     const [first, second, backToBack] = layout.positionedBlocks;
     expect(first.columnCount).toBe(1);
@@ -136,18 +189,41 @@ describe("computeDayLayout — uniform hour grid", () => {
   });
 
   it("stacks dense overlap groups in one readable column", () => {
-    const layout = computeDayLayout([], [
-      makeBlock({ id: 1, start_time: "2026-07-05 16:00:00", end_time: "2026-07-05 16:25:00" }),
-      makeBlock({ id: 2, start_time: "2026-07-05 16:00:00", end_time: "2026-07-05 16:25:00" }),
-      makeBlock({ id: 3, start_time: "2026-07-05 16:00:00", end_time: "2026-07-05 16:25:00" }),
-      makeBlock({ id: 4, start_time: "2026-07-05 16:00:00", end_time: "2026-07-05 16:25:00" }),
-    ], START_HOUR, END_HOUR);
+    const layout = computeDayLayout(
+      [],
+      [
+        makeBlock({
+          id: 1,
+          start_time: "2026-07-05 16:00:00",
+          end_time: "2026-07-05 16:25:00",
+        }),
+        makeBlock({
+          id: 2,
+          start_time: "2026-07-05 16:00:00",
+          end_time: "2026-07-05 16:25:00",
+        }),
+        makeBlock({
+          id: 3,
+          start_time: "2026-07-05 16:00:00",
+          end_time: "2026-07-05 16:25:00",
+        }),
+        makeBlock({
+          id: 4,
+          start_time: "2026-07-05 16:00:00",
+          end_time: "2026-07-05 16:25:00",
+        }),
+      ],
+      START_HOUR,
+      END_HOUR,
+    );
 
-    expect(layout.positionedBlocks.map((block) => [
-      block.columnIndex,
-      block.columnCount,
-      block.stackIndex,
-    ])).toEqual([
+    expect(
+      layout.positionedBlocks.map((block) => [
+        block.columnIndex,
+        block.columnCount,
+        block.stackIndex,
+      ]),
+    ).toEqual([
       [0, 1, 0],
       [0, 1, 1],
       [0, 1, 2],
@@ -163,7 +239,12 @@ describe("computeVisibleHourRange — dynamic axis window", () => {
   it("returns the default 6–22 window when all content fits inside it", () => {
     const range = computeVisibleHourRange(
       [makeSession({ started_at: "2026-07-05 09:00:00", duration_sec: 1500 })],
-      [makeBlock({ start_time: "2026-07-05 12:30:00", end_time: "2026-07-05 13:30:00" })],
+      [
+        makeBlock({
+          start_time: "2026-07-05 12:30:00",
+          end_time: "2026-07-05 13:30:00",
+        }),
+      ],
       START_HOUR,
       END_HOUR,
     );
@@ -174,7 +255,12 @@ describe("computeVisibleHourRange — dynamic axis window", () => {
     // 00:30 block → axis must start at 0 so the card lands on the 00:00 row.
     const range = computeVisibleHourRange(
       [],
-      [makeBlock({ start_time: "2026-07-05 00:30:00", end_time: "2026-07-05 01:15:00" })],
+      [
+        makeBlock({
+          start_time: "2026-07-05 00:30:00",
+          end_time: "2026-07-05 01:15:00",
+        }),
+      ],
       START_HOUR,
       END_HOUR,
     );
@@ -195,7 +281,12 @@ describe("computeVisibleHourRange — dynamic axis window", () => {
   it("expands both ends when content spans before 6 AM and after 22:00", () => {
     const range = computeVisibleHourRange(
       [makeSession({ started_at: "2026-07-05 23:30:00", duration_sec: 900 })],
-      [makeBlock({ start_time: "2026-07-05 02:00:00", end_time: "2026-07-05 02:45:00" })],
+      [
+        makeBlock({
+          start_time: "2026-07-05 02:00:00",
+          end_time: "2026-07-05 02:45:00",
+        }),
+      ],
       START_HOUR,
       END_HOUR,
     );
@@ -206,7 +297,12 @@ describe("computeVisibleHourRange — dynamic axis window", () => {
     // 18:00 is inside 6–22; the window must not change.
     const range = computeVisibleHourRange(
       [],
-      [makeBlock({ start_time: "2026-07-05 18:00:00", end_time: "2026-07-05 18:30:00" })],
+      [
+        makeBlock({
+          start_time: "2026-07-05 18:00:00",
+          end_time: "2026-07-05 18:30:00",
+        }),
+      ],
       START_HOUR,
       END_HOUR,
     );

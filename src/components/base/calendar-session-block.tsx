@@ -1,4 +1,4 @@
-import { Clock, CheckCircle2, Circle, Tag } from "lucide-react";
+import { CheckCircle2, Circle, Clock, Tag } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { WeekSession } from "@/lib/db";
 import { formatTimeAmPm } from "@/lib/time";

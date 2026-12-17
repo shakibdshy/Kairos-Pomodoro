@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState, useMemo } from "react";
 import { useAnimationFrame } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Text } from "@/components/ui/text";
+import type { TimerPhase } from "@/features/timer/timer-types";
 import { cn } from "@/lib/cn";
 import { formatSeconds } from "@/lib/time";
 import {
-  sanitizeTimeInput,
-  parseTimeInput,
   formatEditableValueFromSeconds,
   formatEditingDisplay,
+  parseTimeInput,
+  sanitizeTimeInput,
   TIME_INPUT_PATTERN,
 } from "@/lib/timer-utils";
-import type { TimerPhase } from "@/features/timer/timer-types";
 
 interface TimerDisplayProps {
   secondsRemaining: number;

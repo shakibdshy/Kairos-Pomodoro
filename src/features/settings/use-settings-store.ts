@@ -1,13 +1,13 @@
 import { create } from "zustand";
 import type { Settings } from "@/features/settings/settings-types";
-import { getSetting, setSetting } from "@/lib/db";
 import {
-  DEFAULT_WORK_SEC,
-  DEFAULT_SHORT_BREAK_SEC,
   DEFAULT_LONG_BREAK_SEC,
-  POMOS_BEFORE_LONG_BREAK,
+  DEFAULT_SHORT_BREAK_SEC,
+  DEFAULT_WORK_SEC,
   HOTKEY_DEFAULT,
+  POMOS_BEFORE_LONG_BREAK,
 } from "@/lib/constants";
+import { getSetting, setSetting } from "@/lib/db";
 
 const DEFAULTS: Settings = {
   workDuration: DEFAULT_WORK_SEC,

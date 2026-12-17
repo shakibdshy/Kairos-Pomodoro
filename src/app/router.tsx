@@ -1,16 +1,15 @@
 import { useEffect } from "react";
-import { Outlet, Navigate } from "react-router-dom";
-import { HashRouter, Routes, Route } from "react-router-dom";
-import { TimerPage } from "@/pages/timer-page";
-import { TasksPage } from "@/pages/tasks-page";
-import { CalendarPage } from "@/pages/calendar-page";
-import { AnalyticsPage } from "@/pages/analytics-page";
-import { JournalPage } from "@/pages/journal-page";
-import { SettingsPage } from "@/pages/settings-page";
-import { OnboardingPage } from "@/pages/onboarding-page";
-import { useOnboardingStore } from "@/features/onboarding/use-onboarding-store";
-import { TimerMiniPlayer } from "@/components/layout/timer-mini-player";
+import { HashRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { AchievementAnnouncementHost } from "@/components/achievements/achievement-announcement-host";
+import { TimerMiniPlayer } from "@/components/layout/timer-mini-player";
+import { useOnboardingStore } from "@/features/onboarding/use-onboarding-store";
+import { AnalyticsPage } from "@/pages/analytics-page";
+import { CalendarPage } from "@/pages/calendar-page";
+import { JournalPage } from "@/pages/journal-page";
+import { OnboardingPage } from "@/pages/onboarding-page";
+import { SettingsPage } from "@/pages/settings-page";
+import { TasksPage } from "@/pages/tasks-page";
+import { TimerPage } from "@/pages/timer-page";
 
 function OnboardingGuard() {
   const loaded = useOnboardingStore((s) => s.loaded);

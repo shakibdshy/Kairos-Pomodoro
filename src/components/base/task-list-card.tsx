@@ -1,4 +1,4 @@
-import { Target, Clock, CheckCircle2, Trash2, Edit3, Play } from "lucide-react";
+import { CheckCircle2, Clock, Edit3, Play, Target, Trash2 } from "lucide-react";
 import type { Task } from "@/features/tasks/task-types";
 import { cn } from "@/lib/cn";
 
@@ -39,7 +39,8 @@ export function TaskListCard({
         isDone
           ? "opacity-60 hover:opacity-80 border-sahara-border/10"
           : "hover:border-sahara-primary/25 hover:shadow-sm",
-        isActive && !isDone &&
+        isActive &&
+          !isDone &&
           "border-sahara-primary shadow-lg shadow-sahara-primary/5",
       )}
     >
@@ -74,13 +75,13 @@ export function TaskListCard({
                   e.stopPropagation();
                   onCompletePomo();
                 }}
-              className="p-1 rounded-lg hover:bg-sahara-card transition-colors cursor-pointer"
-              title="Complete pomodoro"
-            >
-              <CheckCircle2 className="size-3.5 text-green-500" />
-            </button>
-          </>
-        )}
+                className="p-1 rounded-lg hover:bg-sahara-card transition-colors cursor-pointer"
+                title="Complete pomodoro"
+              >
+                <CheckCircle2 className="size-3.5 text-green-500" />
+              </button>
+            </>
+          )}
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -107,9 +108,7 @@ export function TaskListCard({
       <h3
         className={cn(
           "font-serif text-base md:text-lg leading-snug",
-          isDone
-            ? "line-through text-sahara-text-muted"
-            : "text-sahara-text",
+          isDone ? "line-through text-sahara-text-muted" : "text-sahara-text",
         )}
       >
         {task.name}
@@ -120,9 +119,7 @@ export function TaskListCard({
           <Target className="size-3 md:w-3.5 md:h-3.5 text-sahara-primary" />
           <span className="text-[10px] md:text-xs font-bold text-sahara-text-secondary tabular-nums">
             {task.completed_pomos}/{task.estimated_pomos}{" "}
-            <span className="text-sahara-text-muted font-normal">
-              pomos
-            </span>
+            <span className="text-sahara-text-muted font-normal">pomos</span>
           </span>
         </div>
 
@@ -151,9 +148,7 @@ export function TaskListCard({
             style={{
               width: `${Math.min(
                 100,
-                Math.round(
-                  (task.completed_pomos / task.estimated_pomos) * 100,
-                ),
+                Math.round((task.completed_pomos / task.estimated_pomos) * 100),
               )}%`,
             }}
           />

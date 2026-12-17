@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { initDb } from "@/lib/db";
-import { setDriverFactory, type DbDriver } from "@/lib/db/driver";
+import { type DbDriver, setDriverFactory } from "@/lib/db/driver";
 
 /**
  * Bind a positional parameter array against SQL that uses `$1`-style

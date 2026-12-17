@@ -1,17 +1,17 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
+import { DURATION_CONFIGS } from "@/features/settings/duration-config";
 import {
+  clampDurationMinutes,
+  clampDurationSeconds,
+  type DurationKind,
+  exceedsMaxDuration,
+  MAX_ANY_DURATION_SECONDS,
   MAX_DURATION_MINUTES,
   MAX_DURATION_SECONDS,
   MIN_DURATION_MINUTES,
   MIN_DURATION_SECONDS,
-  clampDurationMinutes,
-  clampDurationSeconds,
-  exceedsMaxDuration,
-  MAX_ANY_DURATION_SECONDS,
-  type DurationKind,
 } from "@/lib/duration-limits";
 import { MAX_INPUT_SECONDS, parseTimeInput } from "@/lib/timer-utils";
-import { DURATION_CONFIGS } from "@/features/settings/duration-config";
 
 const KINDS: DurationKind[] = ["work", "shortBreak", "longBreak"];
 

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   computeDailyScore,
   DAILY_FOCUS_CAP_SECONDS,
@@ -23,8 +23,14 @@ describe("computeDailyScore", () => {
       sessionsCompleted: 0,
       streakDays: 0,
     };
-    const atCap = computeDailyScore({ ...base, focusSeconds: DAILY_FOCUS_CAP_SECONDS });
-    const aboveCap = computeDailyScore({ ...base, focusSeconds: DAILY_FOCUS_CAP_SECONDS * 3 });
+    const atCap = computeDailyScore({
+      ...base,
+      focusSeconds: DAILY_FOCUS_CAP_SECONDS,
+    });
+    const aboveCap = computeDailyScore({
+      ...base,
+      focusSeconds: DAILY_FOCUS_CAP_SECONDS * 3,
+    });
     expect(atCap).toBe(aboveCap); // no extra points past the cap
     expect(atCap).toBe(50); // full focus marks
   });
@@ -70,7 +76,9 @@ describe("computeDailyScore", () => {
       sessionsStarted: 0,
       sessionsCompleted: 0,
     };
-    expect(computeDailyScore({ ...base, streakDays: STREAK_FULL_DAYS })).toBe(20);
+    expect(computeDailyScore({ ...base, streakDays: STREAK_FULL_DAYS })).toBe(
+      20,
+    );
     expect(computeDailyScore({ ...base, streakDays: 100 })).toBe(20);
   });
 
@@ -83,7 +91,9 @@ describe("computeDailyScore", () => {
     };
     expect(computeDailyScore({ ...base, moodCounts: { focused: 2 } })).toBe(10);
     expect(computeDailyScore({ ...base, moodCounts: { neutral: 4 } })).toBe(5);
-    expect(computeDailyScore({ ...base, moodCounts: { distracted: 3 } })).toBe(0);
+    expect(computeDailyScore({ ...base, moodCounts: { distracted: 3 } })).toBe(
+      0,
+    );
   });
 
   it("never exceeds 100 or goes below 0", () => {

@@ -1,8 +1,8 @@
-import { useTimerStore } from "@/features/timer/use-timer-store";
-import { useUIStore } from "@/features/ui/use-ui-store";
-import { Button } from "@/components/ui/button";
 import { Coffee, Flag, Pause } from "lucide-react";
 import { FullscreenButton } from "@/components/timer/idle-actions";
+import { Button } from "@/components/ui/button";
+import { useTimerStore } from "@/features/timer/use-timer-store";
+import { useUIStore } from "@/features/ui/use-ui-store";
 
 interface FocusCompleteActionsProps {
   isWorkPhase: boolean;
@@ -66,7 +66,9 @@ export function FocusCompleteActions({
 
       <FullscreenButton
         isFullscreenFocus={isFullscreenFocus}
-        onClick={() => useUIStore.getState().setFullscreenFocus(!isFullscreenFocus)}
+        onClick={() =>
+          useUIStore.getState().setFullscreenFocus(!isFullscreenFocus)
+        }
       />
     </>
   );
