@@ -31,6 +31,20 @@ test.describe("Focus mode", () => {
     await expect(page.getByTitle("Exit Focus Mode").first()).toBeVisible();
   });
 
+  test("does not enter focus mode when a session starts", async ({ page }) => {
+    // Regression: START FOCUS used to force Focus Mode on. That control starts
+    // a session; Focus Mode stays behind the expand control.
+    await page.getByRole("button", { name: /start focus/i }).click();
+
+    await expect(page.getByTitle("Exit Focus Mode")).toHaveCount(0);
+    const aside = page.locator("aside");
+    await expect(aside).toBeVisible();
+    const width = await aside.evaluate(
+      (el) => el.getBoundingClientRect().width,
+    );
+    expect(width).toBeGreaterThan(100);
+  });
+
   test("exiting focus mode restores the normal controls", async ({ page }) => {
     await page.getByTitle("Enter Focus Mode").click();
     await expect(page.getByTitle("Exit Focus Mode").first()).toBeVisible();

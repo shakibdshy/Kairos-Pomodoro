@@ -35,7 +35,12 @@ export function IdleActions({
         shape="rounded-full"
         onClick={() => {
           runDetached("Start focus", start);
-          setFullscreenFocus(true);
+          // Starting a session must not force Focus Mode. This line is copied
+          // from v1.7.0, but there it was a silent no-op — the m components it
+          // drives never animated without LazyMotion, so the layout never
+          // changed. With that fixed, it would yank the window fullscreen on
+          // every session start, which the control does not advertise. Focus
+          // Mode is entered explicitly through the expand control.
         }}
         className="gap-1.5 md:gap-2 text-xs md:text-xs px-6 md:px-8 py-3 md:py-3.5"
       >
