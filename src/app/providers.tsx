@@ -1,3 +1,4 @@
+import { domMax, LazyMotion } from "framer-motion";
 import { type ReactNode, useEffect, useState } from "react";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { UpdateProvider } from "@/components/providers/update-provider";
@@ -105,8 +106,14 @@ export function Providers({ children }: ProvidersProps) {
   }
 
   return (
-    <ThemeProvider>
-      <UpdateProvider>{children}</UpdateProvider>
-    </ThemeProvider>
+    // LazyMotion + strict powers every m component in the app (sidebar, layout,
+    // timer controls, focus stage). Without it those components render as
+    // static elements and Focus Mode's layout changes silently never applied.
+    // strict keeps anyone from reaching for the heavier motion components.
+    <LazyMotion features={domMax} strict>
+      <ThemeProvider>
+        <UpdateProvider>{children}</UpdateProvider>
+      </ThemeProvider>
+    </LazyMotion>
   );
 }
