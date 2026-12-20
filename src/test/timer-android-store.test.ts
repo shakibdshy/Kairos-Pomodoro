@@ -315,23 +315,25 @@ describe("deadline notification scheduling across timer transitions", () => {
     expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
   });
 
-  it("cancels the alarm on every completion and re-arms nothing in overtime", async () => {
+  it("keeps the armed alarm through completion — it is the deadline alert", async () => {
     await useTimerStore.getState().start(600);
     vi.advanceTimersByTime(600_000);
+    mocks.scheduler.cancelPhaseEnd.mockClear();
 
+    // Foreground or background, completion must not cancel the alarm (the
+    // chime carries the foreground; the alarm carries the background) and
+    // must not send a second Android system notification.
     useTimerStore.getState().reconcile({
       now: T0 + 600_000,
       foreground: true,
     });
+    expect(mocks.scheduler.cancelPhaseEnd).not.toHaveBeenCalled();
 
-    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
-    mocks.scheduler.schedulePhaseEnd.mockClear();
     vi.advanceTimersByTime(60_000);
     useTimerStore.getState().reconcile({
       now: T0 + 660_000,
-      foreground: true,
+      foreground: false,
     });
-    expect(mocks.scheduler.schedulePhaseEnd).not.toHaveBeenCalled();
-    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+    expect(mocks.scheduler.cancelPhaseEnd).not.toHaveBeenCalled();
   });
 });

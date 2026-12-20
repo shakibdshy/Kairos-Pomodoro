@@ -323,8 +323,10 @@ describe("live timer persistence and process-death restore (real SQLite)", () =>
       startFrom: 120,
       usesDeadlineTimer: true,
     });
-    // The phase already ended: no alarm may survive the restore.
-    expect(scheduler.cancelPhaseEnd).toHaveBeenCalled();
+    // The phase already ended: the alarm (which fired at the deadline while
+    // the process was dead) stays in the tray for the user until the session
+    // is resolved — restoring must not strip it.
+    expect(scheduler.cancelPhaseEnd).not.toHaveBeenCalled();
 
     // Finishing records planned time plus the live overtime, exactly once.
     await useTimerStore.getState().finishSession();

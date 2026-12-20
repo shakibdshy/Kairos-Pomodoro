@@ -240,16 +240,14 @@ export const useTimerStore = create<TimerStore>((set, get) => {
     }
 
     if (result.transition === "completed") {
-      // The phase ended: drop the pending deadline alarm (and a fired tray
-      // alert) before doing anything that could leave it stale. When the
-      // completion was observed in the foreground the in-app chime and
-      // notification are the alert; after a background completion the
-      // scheduled notification already fired at the deadline, so firing the
-      // foreground path again would double-alert.
-      cancelDeadline();
-      if (foreground) {
-        notifyPhaseComplete(state.phase, Math.round(state.totalSeconds / 60));
-      }
+      // On Android the armed alarm IS the deadline alert — it fires ~1.5s
+      // after this moment whether the process is foreground, backgrounded,
+      // or killed — so completion cancels nothing and sends no second system
+      // notification. In the foreground the user is watching: chime only.
+      // Desktop has no scheduled alarm and keeps the immediate notification.
+      notifyPhaseComplete(state.phase, Math.round(state.totalSeconds / 60), {
+        systemNotification: !getPlatformCapabilities().usesDeadlineTimer,
+      });
       engine.terminate();
       applyPolicyFields(result.state);
       if (result.autoStartBreak) {
@@ -271,7 +269,6 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       lastObservedAt: result.state.lastObservedAt,
     });
     persistSnapshot();
-    cancelDeadline();
   }
 
   function onTimerDone() {
@@ -884,7 +881,9 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         });
         engine.startOvertime(overtimeSeconds, { usesDeadlineTimer: true });
         persistSnapshot();
-        cancelDeadline();
+        // No cancel here: the alarm already fired at the deadline while the
+        // process was dead, and that tray alert is still true and useful
+        // until the user resolves the session.
         return;
       }
 
