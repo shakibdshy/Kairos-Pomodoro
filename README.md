@@ -64,21 +64,22 @@ the macOS build published in each stable GitHub release.
 </p>
 
 <p align="center">
-  <sup><strong>v1.7.0</strong> &nbsp;·&nbsp; MIT Licensed &nbsp;·&nbsp; <a href="#getting-started">Build from source →</a></sup>
+  <sup><strong>v1.8.0</strong> &nbsp;·&nbsp; MIT Licensed &nbsp;·&nbsp; <a href="#getting-started">Build from source →</a></sup>
 </p>
 
-## 🆕 What's New in v1.7.0
+## 🆕 What's New in v1.8.0
 
 Current release highlights, all present in the codebase:
 
-- **Custom color themes** — pick from Sahara, Forest, Ocean, or Mono palettes alongside light/dark/system mode
-- **Productivity score & streaks** — a daily 0–100 score plus current/best streaks surfaced on the Timer and Analytics pages
-- **Real achievement badges** — Early Bird, Marathon Runner, and Consistency King evaluate from your actual session history
-- **Time-blocking on the calendar** — plan focus blocks (click any time slot or "Add Time"), link them to a task/category, and start a focus session straight from a block
-- **Journal page** — write free-form daily reflections, with your completed session notes pulled in alongside
-- **Free-text session intentions** — name what you're focusing on for each session, beyond just a category
-- **Local backup & restore** — export all your data to a JSON file and restore it later (Settings → Backup & Restore)
-- **All-time stats** — total focus, sessions, longest session, and total breaks on the Analytics page
+- **Focus Mode, fixed** — START FOCUS enters app-level Focus Mode: sidebar and chrome hide, the countdown centres inside the existing window, and the OS window is never forced fullscreen
+- **Safer restore** — backups are validated against the real schema before anything is touched, an automatic snapshot is taken first, partial failures are reported honestly, and files from newer versions are refused
+- **Guarded Clear All Data** — confirmation lists what will be deleted, offers to export first, and reports partial wipes instead of claiming success
+- **Trustworthy migrations** — a migration version is recorded only after every statement succeeds, previously failed migrations are repaired, and databases from newer builds are refused
+- **Accurate focused time** — durations are derived from the clock with paused and suspended time excluded, including overtime and across sleep
+- **One record per session** — skip, reset, and phase changes resolve the single started session; long breaks require a completed pomodoro
+- **Fully offline typography** — Manrope and EB Garamond ship in the app bundle, with no third-party font requests
+- **Switchable update checks** — automatic update checks can be turned off in Settings → General → Updates
+- **Hardened release pipeline** — real-SQLite migration/restore tests, Biome lint and format gates, Rust compilation and dependency audits in CI
 
 ## 🍎 macOS Installation Guide
 
