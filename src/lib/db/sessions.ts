@@ -1,6 +1,17 @@
 import { getDb } from "./schema";
 import type { Session, WeekSession, WeekSummary } from "./types";
 
+/**
+ * Format an epoch-ms moment as the local-naive SQL datetime string the rest of
+ * the schema uses (`datetime('now', 'localtime')` output shape), so a restored
+ * session can be stamped at its original deadline instead of launch time.
+ */
+export function toLocalSqlDateTime(ms: number): string {
+  const date = new Date(ms);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
 export async function addSession(
   taskId: number | null,
   phase: string,
@@ -107,25 +118,34 @@ export async function startSession(
 
 /** Focus duration is always computed by the caller (focused time: planned
  *  duration − remaining + overtime); the DB never derives it from wall clock,
- *  which would count paused time. */
+ *  which would count paused time. `endedAtMs` stamps the row at a specific
+ *  moment instead of "now" — used when a process-death restore finishes a
+ *  session at its original deadline, possibly long after that moment. */
 export async function finishSession(
   sessionId: number,
   durationSec: number,
   mood?: string,
   notes?: string,
+  endedAtMs?: number,
 ): Promise<void> {
   const database = await getDb();
   await database.execute(
     `
     UPDATE sessions
-    SET ended_at = datetime('now', 'localtime'),
+    SET ended_at = COALESCE($5, datetime('now', 'localtime')),
         duration_sec = $2,
         completed = 1,
         mood = $3,
         notes = $4
     WHERE id = $1
   `,
-    [sessionId, durationSec, mood ?? null, notes ?? null],
+    [
+      sessionId,
+      durationSec,
+      mood ?? null,
+      notes ?? null,
+      endedAtMs === undefined ? null : toLocalSqlDateTime(endedAtMs),
+    ],
   );
 }
 
@@ -166,17 +186,49 @@ export async function closeSession(
  * Abandon session rows left open by an unclean exit. Their focused time cannot
  * be recovered, so they are discarded rather than left behind counting as
  * started sessions.
+ *
+ * `keepSessionId` spares one row: the session a persisted live-timer snapshot
+ * still owns. That row is recoverable on restore and must survive the sweep —
+ * dropping it would turn an intentionally running background session into the
+ * very unclean-exit row this sweep exists to remove.
  */
-export async function reconcileStaleSessions(): Promise<number> {
+export async function reconcileStaleSessions(
+  keepSessionId: number | null = null,
+): Promise<number> {
   const database = await getDb();
-  const stale = await database.select<{ id: number }[]>(
-    "SELECT id FROM sessions WHERE completed = 0 AND ended_at IS NULL",
-  );
+  const stale =
+    keepSessionId === null
+      ? await database.select<{ id: number }[]>(
+          "SELECT id FROM sessions WHERE completed = 0 AND ended_at IS NULL",
+        )
+      : await database.select<{ id: number }[]>(
+          "SELECT id FROM sessions WHERE completed = 0 AND ended_at IS NULL AND id != $1",
+          [keepSessionId],
+        );
   if (stale.length === 0) return 0;
-  await database.execute(
-    "DELETE FROM sessions WHERE completed = 0 AND ended_at IS NULL",
-  );
+  if (keepSessionId === null) {
+    await database.execute(
+      "DELETE FROM sessions WHERE completed = 0 AND ended_at IS NULL",
+    );
+  } else {
+    await database.execute(
+      "DELETE FROM sessions WHERE completed = 0 AND ended_at IS NULL AND id != $1",
+      [keepSessionId],
+    );
+  }
   return stale.length;
+}
+
+/** Fetch one session row by id, or null when absent. Used by the process-death
+ *  restore to detect a session that was already finished before a crash, so
+ *  the same completion is never written twice. */
+export async function getSession(sessionId: number): Promise<Session | null> {
+  const database = await getDb();
+  const rows = await database.select<Session[]>(
+    "SELECT * FROM sessions WHERE id = $1",
+    [sessionId],
+  );
+  return rows.length > 0 ? rows[0] : null;
 }
 
 export async function getSessions(): Promise<Session[]> {

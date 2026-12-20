@@ -1,5 +1,10 @@
 import { create } from "zustand";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
+import {
+  clearLiveTimerSnapshot,
+  type LiveTimerSnapshot,
+  persistLiveTimerSnapshot,
+} from "@/features/timer/live-timer-snapshot";
 import { recordPomoCompletion } from "@/features/timer/pomo-tracker";
 import { SessionService } from "@/features/timer/session-service";
 import { TimerEngine } from "@/features/timer/timer-engine";
@@ -31,7 +36,7 @@ import {
   DEFAULT_WORK_SEC,
 } from "@/lib/constants";
 import type { Category } from "@/lib/db";
-import { getCategory, getTasks } from "@/lib/db";
+import { getCategory, getSession, getTasks } from "@/lib/db";
 import { getPlatformCapabilities } from "@/lib/platform";
 
 interface TimerStore {
@@ -75,6 +80,18 @@ interface TimerStore {
   addFiveMinutes: () => void;
   endWithoutBreak: () => Promise<void>;
   reconcile: (options?: { now?: number; foreground?: boolean }) => void;
+  /**
+   * Rebuild the timer from a persisted live snapshot after an Android process
+   * death. A running snapshot before its deadline resumes the countdown; one
+   * whose deadline passed is finished and recorded exactly once at the
+   * original deadline; paused and overtime snapshots restore their frozen
+   * state. `keepLiveSessionId` on the result tells the stale-row sweep which
+   * row is still owned by a live timer.
+   */
+  restoreLiveTimer: (
+    snapshot: LiveTimerSnapshot,
+    options?: { now?: number },
+  ) => Promise<void>;
 }
 
 const engine = new TimerEngine();
@@ -134,6 +151,48 @@ export const useTimerStore = create<TimerStore>((set, get) => {
   }
 
   /**
+   * Persist the live snapshot after a state transition. Only Android writes
+   * one: desktop unclean exits stay unrecoverable by design, so the stale-row
+   * sweep keeps dropping their rows.
+   */
+  function persistSnapshot() {
+    if (!getPlatformCapabilities().usesDeadlineTimer) return;
+    const state = get();
+    if (state.currentSessionId === null || state.startedAt === null) return;
+    if (
+      state.status !== "running" &&
+      state.status !== "paused" &&
+      state.status !== "focus_complete"
+    ) {
+      return;
+    }
+    void persistLiveTimerSnapshot({
+      version: 1,
+      sessionId: state.currentSessionId,
+      phase: state.phase,
+      status: state.status,
+      totalSeconds: state.totalSeconds,
+      secondsRemaining: state.secondsRemaining,
+      deadlineAt: state.deadlineAt,
+      startedAt: state.startedAt,
+      overtimeSeconds: state.overtimeSeconds,
+      overtimeAnchorAt: state.overtimeAnchorAt,
+      activeTaskId: state.activeTaskId,
+      categoryId: state.selectedCategory?.id ?? null,
+      customIntention: state.customIntention,
+      completedPomos: state.completedPomos,
+      savedAt: Date.now(),
+    });
+  }
+
+  /** Queue a snapshot removal — every exit path that resolves the live session
+   *  calls this so a killed process never restores a finished session. */
+  function clearSnapshot() {
+    if (!getPlatformCapabilities().usesDeadlineTimer) return;
+    void clearLiveTimerSnapshot();
+  }
+
+  /**
    * Reconcile the live Android timer against the wall clock. Safe to call when
    * hidden/visible and on worker ticks; desktop ignores it and keeps worker
    * suspend-gap semantics.
@@ -156,6 +215,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         deadlineAt: result.state.deadlineAt,
         lastObservedAt: result.state.lastObservedAt,
       });
+      persistSnapshot();
       return;
     }
 
@@ -170,6 +230,9 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       engine.startOvertime(result.state.overtimeSeconds, {
         usesDeadlineTimer: true,
       });
+      // The deadline was reached while live: keep the snapshot current so a
+      // process death during overtime still restores the overtime anchor.
+      persistSnapshot();
       return;
     }
 
@@ -178,6 +241,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       overtimeAnchorAt: result.state.overtimeAnchorAt,
       lastObservedAt: result.state.lastObservedAt,
     });
+    persistSnapshot();
   }
 
   function onTimerDone() {
@@ -279,6 +343,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         overtimeAnchorAt: null,
         lastObservedAt: now,
       });
+      persistSnapshot();
     },
 
     pause: () => {
@@ -291,6 +356,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
           usesDeadlineTimer: true,
         });
         applyPolicyFields(policy);
+        persistSnapshot();
         return;
       }
       set({ status: "paused" });
@@ -309,6 +375,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
           usesDeadlineTimer: true,
         });
         applyPolicyFields(policy);
+        persistSnapshot();
         return;
       }
       set({ status: "running" });
@@ -347,6 +414,9 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       }
 
       engine.terminate();
+      // The phase ends here: drop the snapshot before the (possibly async)
+      // next start persists its own, so the queue keeps the right order.
+      clearSnapshot();
 
       const newPomos =
         phase === "work" && completed ? completedPomos + 1 : completedPomos;
@@ -387,6 +457,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
           console.error("[Timer] Failed to abandon session on reset:", err);
         });
       }
+      clearSnapshot();
       const duration = getPhaseDuration(state.phase, state.durations);
       set({
         status: "idle",
@@ -414,6 +485,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
           );
         });
       }
+      clearSnapshot();
       const duration = getPhaseDuration(phase, state.durations);
       set({
         phase,
@@ -498,6 +570,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
             usesDeadlineTimer: true,
           });
           applyPolicyFields(policy);
+          persistSnapshot();
         } else {
           set((s) => {
             // Adjustments must never invent focused time: clamp the remaining
@@ -525,6 +598,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       const state = get();
       const { currentSessionId, activeTaskId, phase } = state;
       engine.terminate();
+      clearSnapshot();
 
       if (currentSessionId) {
         await SessionService.finish(
@@ -556,6 +630,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
     abandonSession: async () => {
       const state = get();
       engine.terminate();
+      clearSnapshot();
 
       if (state.currentSessionId) {
         await SessionService.abandon(state.currentSessionId);
@@ -587,6 +662,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       const state = get();
       const { currentSessionId, activeTaskId, phase } = state;
       engine.terminate();
+      clearSnapshot();
 
       if (currentSessionId) {
         await SessionService.finish(
@@ -640,6 +716,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
             usesDeadlineTimer: true,
           });
           applyPolicyFields(policy);
+          persistSnapshot();
         } else {
           set((s) => ({
             totalSeconds: s.totalSeconds + addedSec,
@@ -653,6 +730,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       const state = get();
       const { currentSessionId, activeTaskId, phase } = state;
       engine.terminate();
+      clearSnapshot();
 
       if (currentSessionId) {
         await SessionService.finish(currentSessionId, focusedSeconds(state));
@@ -672,6 +750,134 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         deadlineAt: null,
         overtimeAnchorAt: null,
         lastObservedAt: null,
+      });
+    },
+
+    restoreLiveTimer: async (snapshot, options) => {
+      const now = options?.now ?? Date.now();
+
+      let category: Category | null = null;
+      if (snapshot.categoryId !== null) {
+        try {
+          category = await getCategory(snapshot.categoryId);
+        } catch (err) {
+          console.error(
+            "[Timer] Failed to load restored category:",
+            snapshot.categoryId,
+            err,
+          );
+        }
+      }
+
+      const restored = {
+        phase: snapshot.phase,
+        totalSeconds: snapshot.totalSeconds,
+        completedPomos: snapshot.completedPomos,
+        activeTaskId: snapshot.activeTaskId,
+        currentSessionId: snapshot.sessionId,
+        startedAt: snapshot.startedAt,
+        selectedCategory: category,
+        customIntention: snapshot.customIntention,
+        lastObservedAt: now,
+      };
+
+      engine.terminate();
+
+      if (snapshot.status === "paused") {
+        // Paused time never elapses, so the frozen remaining is still exact.
+        set({
+          ...restored,
+          status: "paused",
+          secondsRemaining: snapshot.secondsRemaining,
+          deadlineAt: null,
+          overtimeSeconds: snapshot.overtimeSeconds,
+          overtimeAnchorAt: null,
+        });
+        persistSnapshot();
+        return;
+      }
+
+      if (snapshot.status === "focus_complete") {
+        // Overtime keeps accruing on the wall clock (ADR-0003), so the anchor
+        // from the snapshot reconstructs the overtime the dead process missed.
+        const anchor = snapshot.overtimeAnchorAt ?? snapshot.deadlineAt ?? now;
+        const overtimeSeconds = Math.max(
+          snapshot.overtimeSeconds,
+          Math.max(0, Math.floor((now - anchor) / 1000)),
+        );
+        set({
+          ...restored,
+          status: "focus_complete",
+          secondsRemaining: 0,
+          deadlineAt: null,
+          overtimeSeconds,
+          overtimeAnchorAt: anchor,
+        });
+        engine.startOvertime(overtimeSeconds, { usesDeadlineTimer: true });
+        persistSnapshot();
+        return;
+      }
+
+      const deadlineAt = snapshot.deadlineAt;
+      if (deadlineAt !== null && now < deadlineAt) {
+        // Still running: pick the countdown back up at the original deadline.
+        const remaining = Math.max(1, Math.ceil((deadlineAt - now) / 1000));
+        set({
+          ...restored,
+          status: "running",
+          secondsRemaining: remaining,
+          deadlineAt,
+          overtimeSeconds: 0,
+          overtimeAnchorAt: null,
+        });
+        engine.start(remaining, { usesDeadlineTimer: true, deadlineAt });
+        persistSnapshot();
+        return;
+      }
+
+      // The deadline passed while the process was dead: finish the session
+      // exactly once, recorded against its original deadline with deadline-
+      // based focused time. The row check makes a crash between the finish
+      // and the snapshot clear a no-op on the next launch instead of a
+      // double record.
+      const endedAtMs = deadlineAt ?? now;
+      try {
+        const existing = await getSession(snapshot.sessionId);
+        if (existing && existing.ended_at === null) {
+          await SessionService.finish(
+            snapshot.sessionId,
+            Math.max(0, snapshot.totalSeconds),
+            undefined,
+            undefined,
+            endedAtMs,
+          );
+          recordPomoCompletion(snapshot.phase, snapshot.activeTaskId);
+        } else if (!existing) {
+          // No row to finish (data wipe or an earlier sweep): nothing to
+          // restore the timer to, so just drop the stale snapshot.
+          await clearLiveTimerSnapshot();
+          return;
+        }
+      } catch (err) {
+        // Recording failed: leave the snapshot in place so the next launch
+        // retries instead of silently losing the session.
+        console.error(
+          "[Timer] Failed to finalize restored session:",
+          snapshot.sessionId,
+          err,
+        );
+        throw err;
+      }
+
+      await clearLiveTimerSnapshot();
+      set({
+        ...restored,
+        currentSessionId: null,
+        status: "focus_complete",
+        secondsRemaining: 0,
+        deadlineAt: null,
+        overtimeSeconds: 0,
+        overtimeAnchorAt: endedAtMs,
       });
     },
 

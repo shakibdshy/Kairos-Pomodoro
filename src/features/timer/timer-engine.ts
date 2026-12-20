@@ -2,6 +2,9 @@ import { createTimerWorker } from "@/features/timer/use-timer-worker";
 
 export interface TimerEngineOptions {
   usesDeadlineTimer?: boolean;
+  /** Restore seam: restart a countdown against its original deadline instead
+   *  of now + seconds, so a process-death restore stays on the same anchor. */
+  deadlineAt?: number;
 }
 
 export interface TimerEngineCallbacks {
@@ -28,11 +31,15 @@ export class TimerEngine {
       if (type === "done") this.callbacks?.onDone();
       if (type === "overtime_tick") this.callbacks?.onOvertimeTick(overtime);
     };
-    worker.postMessage({
+    const startMessage: Record<string, unknown> = {
       command: "start",
       seconds,
       usesDeadlineTimer: options?.usesDeadlineTimer ?? false,
-    });
+    };
+    if (options?.deadlineAt !== undefined) {
+      startMessage.deadlineAt = options.deadlineAt;
+    }
+    worker.postMessage(startMessage);
     this.worker = worker;
   }
 

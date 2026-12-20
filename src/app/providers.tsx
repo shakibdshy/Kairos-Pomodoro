@@ -7,6 +7,7 @@ import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { useHotkeys } from "@/features/system/use-hotkeys";
 import { useNativeUI } from "@/features/system/use-native-ui";
 import { useTaskStore } from "@/features/tasks/use-task-store";
+import { loadLiveTimerSnapshot } from "@/features/timer/live-timer-snapshot";
 import { useTimerStore } from "@/features/timer/use-timer-store";
 import { initDb, reconcileStaleSessions } from "@/lib/db";
 import { getPlatformCapabilities } from "@/lib/platform";
@@ -33,24 +34,11 @@ function useDbInit() {
   useEffect(() => {
     initDb()
       .then(async () => {
-        // A session row left open by an unclean exit has no recoverable focused
-        // time, so drop it instead of letting it count as a started session.
-        const swept = await reconcileStaleSessions().catch((err) => {
-          console.warn("[Providers] Failed to reconcile stale sessions:", err);
-          return 0;
-        });
-        if (swept > 0) {
-          console.warn(`[Providers] Reconciled ${swept} stale session row(s).`);
-        }
-      })
-      .then(() => {
-        return Promise.all([
+        await Promise.all([
           loadSettings(),
           loadTasks(),
           checkNotificationPermission(),
         ]);
-      })
-      .then(() => {
         const { settings } = useSettingsStore.getState();
         useTimerStore
           .getState()
@@ -59,6 +47,44 @@ function useDbInit() {
             settings.shortBreakDuration,
             settings.longBreakDuration,
           );
+
+        // Restore a live timer persisted before an Android process death.
+        // This must happen before the stale-row sweep: the snapshot is what
+        // distinguishes an intentionally running session (finish it exactly
+        // once, or resume it) from an unclean-exit row the sweep should drop.
+        let keepSessionId: number | null = null;
+        if (getPlatformCapabilities().usesDeadlineTimer) {
+          const snapshot = await loadLiveTimerSnapshot().catch((err) => {
+            console.warn("[Providers] Failed to read live timer:", err);
+            return null;
+          });
+          if (snapshot) {
+            keepSessionId = snapshot.sessionId;
+            await useTimerStore
+              .getState()
+              .restoreLiveTimer(snapshot)
+              .catch((err) => {
+                // Recording failed: the snapshot and its row stay for the
+                // next launch, so the sweep must not delete the row now.
+                console.error("[Providers] Failed to restore live timer:", err);
+              });
+          }
+        }
+
+        // A session row left open by an unclean exit has no recoverable focused
+        // time, so drop it instead of letting it count as a started session.
+        const swept = await reconcileStaleSessions(keepSessionId).catch(
+          (err) => {
+            console.warn(
+              "[Providers] Failed to reconcile stale sessions:",
+              err,
+            );
+            return 0;
+          },
+        );
+        if (swept > 0) {
+          console.warn(`[Providers] Reconciled ${swept} stale session row(s).`);
+        }
         setState({ loading: false, error: null });
       })
       .catch((err) => {

@@ -74,7 +74,13 @@ export const timerWorkerCode = `
       remaining = e.data.seconds;
       overtime = 0;
       usesDeadlineTimer = !!e.data.usesDeadlineTimer;
-      targetEndTime = Date.now() + remaining * 1000;
+      // A process-death restore passes the original deadline so the restored
+      // countdown stays anchored where the session left off; a normal start
+      // anchors to now.
+      targetEndTime =
+        typeof e.data.deadlineAt === "number"
+          ? e.data.deadlineAt
+          : Date.now() + remaining * 1000;
       startCountdown();
     }
 
