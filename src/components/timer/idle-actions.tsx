@@ -34,11 +34,14 @@ export function IdleActions({
         size="lg"
         shape="rounded-full"
         onClick={() => {
-          runDetached("Start focus", start);
           // v1.7.0 behaviour: START FOCUS starts the session and enters Focus
           // Mode in-app (chrome hidden, countdown centred in this window). It
-          // must not touch the OS window; Focus Mode is app-level state.
-          setFullscreenFocus(true);
+          // must not touch the OS window; Focus Mode is app-level state. Only
+          // enter it once the session start actually succeeds, so a failed
+          // start does not strand the idle timer in Focus Mode.
+          runDetached("Start focus", () =>
+            start().then(() => setFullscreenFocus(true)),
+          );
         }}
         className="gap-1.5 md:gap-2 text-xs md:text-xs px-6 md:px-8 py-3 md:py-3.5"
       >

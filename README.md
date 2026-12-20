@@ -72,7 +72,7 @@ the macOS build published in each stable GitHub release.
 Current release highlights, all present in the codebase:
 
 - **Focus Mode, fixed** — START FOCUS enters app-level Focus Mode: sidebar and chrome hide, the countdown centres inside the existing window, and the OS window is never forced fullscreen
-- **Safer restore** — backups are validated against the real schema before anything is touched, an automatic snapshot is taken first, partial failures are reported honestly, and files from newer versions are refused
+- **Safer restore** — backup columns and value types are validated before restore, an automatic snapshot is taken first, partial failures are reported honestly, and files from newer versions are refused
 - **Guarded Clear All Data** — confirmation lists what will be deleted, offers to export first, and reports partial wipes instead of claiming success
 - **Trustworthy migrations** — a migration version is recorded only after every statement succeeds, previously failed migrations are repaired, and databases from newer builds are refused
 - **Accurate focused time** — durations are derived from the clock with paused and suspended time excluded, including overtime and across sleep
