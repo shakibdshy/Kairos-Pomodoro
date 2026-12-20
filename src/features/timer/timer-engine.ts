@@ -1,5 +1,9 @@
 import { createTimerWorker } from "@/features/timer/use-timer-worker";
 
+export interface TimerEngineOptions {
+  usesDeadlineTimer?: boolean;
+}
+
 export interface TimerEngineCallbacks {
   onTick: (remaining: number) => void;
   onDone: () => void;
@@ -14,7 +18,7 @@ export class TimerEngine {
     this.callbacks = cb;
   }
 
-  start(seconds: number) {
+  start(seconds: number, options?: TimerEngineOptions) {
     this.terminate();
 
     const worker = createTimerWorker();
@@ -24,7 +28,11 @@ export class TimerEngine {
       if (type === "done") this.callbacks?.onDone();
       if (type === "overtime_tick") this.callbacks?.onOvertimeTick(overtime);
     };
-    worker.postMessage({ command: "start", seconds });
+    worker.postMessage({
+      command: "start",
+      seconds,
+      usesDeadlineTimer: options?.usesDeadlineTimer ?? false,
+    });
     this.worker = worker;
   }
 
@@ -42,7 +50,7 @@ export class TimerEngine {
     }
   }
 
-  startOvertime(startFrom = 0) {
+  startOvertime(startFrom = 0, options?: TimerEngineOptions) {
     this.terminateWorker();
     const worker = createTimerWorker();
     worker.onmessage = (e: MessageEvent) => {
@@ -50,7 +58,11 @@ export class TimerEngine {
       if (type === "overtime_tick") this.callbacks?.onOvertimeTick(overtime);
       if (type === "done") this.callbacks?.onDone();
     };
-    worker.postMessage({ command: "start_overtime", startFrom });
+    worker.postMessage({
+      command: "start_overtime",
+      startFrom,
+      usesDeadlineTimer: options?.usesDeadlineTimer ?? false,
+    });
     this.worker = worker;
   }
 

@@ -16,6 +16,14 @@ import {
   notifySessionComplete,
   notifySkipped,
 } from "@/features/timer/timer-notifications";
+import {
+  adjustTimer,
+  pauseTimer,
+  reconcileTimer,
+  resumeTimer,
+  startTimer,
+  type TimerPolicyState,
+} from "@/features/timer/timer-reconciliation";
 import type { TimerPhase, TimerStatus } from "@/features/timer/timer-types";
 import {
   DEFAULT_LONG_BREAK_SEC,
@@ -24,6 +32,7 @@ import {
 } from "@/lib/constants";
 import type { Category } from "@/lib/db";
 import { getCategory, getTasks } from "@/lib/db";
+import { getPlatformCapabilities } from "@/lib/platform";
 
 interface TimerStore {
   phase: TimerPhase;
@@ -40,6 +49,12 @@ interface TimerStore {
   /** Free-text intention for the upcoming session (overrides category name when set). */
   customIntention: string | null;
   overtimeSeconds: number;
+  /** Absolute wall-clock deadline while running on the Android deadline timer. */
+  deadlineAt: number | null;
+  /** Wall-clock moment overtime began (the deadline that just passed). */
+  overtimeAnchorAt: number | null;
+  /** Last moment the timer state was observed on the wall clock. */
+  lastObservedAt: number | null;
   durations: TimerDurations;
 
   start: (duration?: number) => Promise<void>;
@@ -59,17 +74,124 @@ interface TimerStore {
   confirmStartNextPhase: (mood?: string, notes?: string) => Promise<void>;
   addFiveMinutes: () => void;
   endWithoutBreak: () => Promise<void>;
+  reconcile: (options?: { now?: number; foreground?: boolean }) => void;
 }
 
 const engine = new TimerEngine();
 
+let hiddenAt: number | null = null;
+let visibleAt: number | null = null;
+
+function isDocumentHidden(): boolean {
+  return (
+    typeof document !== "undefined" && document.visibilityState === "hidden"
+  );
+}
+
+/**
+ * Was the deadline crossed while the app was backgrounded? Used on Android so
+ * an auto-start break only advances when completion was observed in the
+ * foreground; a late wake-up after a background completion must wait.
+ */
+function completionWasForeground(
+  deadlineAt: number | null,
+  now: number,
+): boolean {
+  if (isDocumentHidden()) return false;
+  if (hiddenAt !== null) {
+    const end = visibleAt ?? now;
+    if (deadlineAt !== null && deadlineAt >= hiddenAt && deadlineAt <= end) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export const useTimerStore = create<TimerStore>((set, get) => {
+  function toPolicy(state: TimerStore): TimerPolicyState {
+    return {
+      phase: state.phase,
+      status: state.status,
+      secondsRemaining: state.secondsRemaining,
+      totalSeconds: state.totalSeconds,
+      deadlineAt: state.deadlineAt,
+      overtimeSeconds: state.overtimeSeconds,
+      overtimeAnchorAt: state.overtimeAnchorAt,
+      lastObservedAt: state.lastObservedAt ?? Date.now(),
+    };
+  }
+
+  function applyPolicyFields(policy: TimerPolicyState) {
+    set({
+      status: policy.status,
+      secondsRemaining: policy.secondsRemaining,
+      totalSeconds: policy.totalSeconds,
+      overtimeSeconds: policy.overtimeSeconds,
+      deadlineAt: policy.deadlineAt,
+      overtimeAnchorAt: policy.overtimeAnchorAt,
+      lastObservedAt: policy.lastObservedAt,
+    });
+  }
+
+  /**
+   * Reconcile the live Android timer against the wall clock. Safe to call when
+   * hidden/visible and on worker ticks; desktop ignores it and keeps worker
+   * suspend-gap semantics.
+   */
+  function reconcileInternal(now: number, foreground: boolean) {
+    if (!getPlatformCapabilities().usesDeadlineTimer) return;
+    const state = get();
+    if (state.status !== "running" && state.status !== "focus_complete") return;
+
+    const settings = useSettingsStore.getState().settings;
+    const result = reconcileTimer(toPolicy(state), now, {
+      usesDeadlineTimer: true,
+      foreground,
+      autoStartBreaks: settings.autoStartBreaks,
+    });
+
+    if (result.transition === "none") {
+      set({
+        secondsRemaining: result.state.secondsRemaining,
+        deadlineAt: result.state.deadlineAt,
+        lastObservedAt: result.state.lastObservedAt,
+      });
+      return;
+    }
+
+    if (result.transition === "completed") {
+      notifyPhaseComplete(state.phase, Math.round(state.totalSeconds / 60));
+      engine.terminate();
+      applyPolicyFields(result.state);
+      if (result.autoStartBreak) {
+        get().skip();
+        return;
+      }
+      engine.startOvertime(result.state.overtimeSeconds, {
+        usesDeadlineTimer: true,
+      });
+      return;
+    }
+
+    set({
+      overtimeSeconds: result.state.overtimeSeconds,
+      overtimeAnchorAt: result.state.overtimeAnchorAt,
+      lastObservedAt: result.state.lastObservedAt,
+    });
+  }
+
   function onTimerDone() {
     const state = get();
+    const settings = useSettingsStore.getState().settings;
+    if (getPlatformCapabilities().usesDeadlineTimer) {
+      const now = Date.now();
+      reconcileInternal(now, completionWasForeground(state.deadlineAt, now));
+      return;
+    }
+
     const durationMin = Math.round(state.totalSeconds / 60);
     notifyPhaseComplete(state.phase, durationMin);
 
-    const settings = useSettingsStore.getState().settings;
     if (state.phase === "work" && settings.autoStartBreaks) {
       state.skip();
       return;
@@ -80,9 +202,21 @@ export const useTimerStore = create<TimerStore>((set, get) => {
   }
 
   engine.setCallbacks({
-    onTick: (remaining) => set({ secondsRemaining: remaining }),
+    onTick: (remaining) => {
+      if (getPlatformCapabilities().usesDeadlineTimer) {
+        set({ secondsRemaining: remaining, lastObservedAt: Date.now() });
+        return;
+      }
+      set({ secondsRemaining: remaining });
+    },
     onDone: onTimerDone,
-    onOvertimeTick: (overtime) => set({ overtimeSeconds: overtime }),
+    onOvertimeTick: (overtime) => {
+      if (getPlatformCapabilities().usesDeadlineTimer) {
+        set({ overtimeSeconds: overtime, lastObservedAt: Date.now() });
+        return;
+      }
+      set({ overtimeSeconds: overtime });
+    },
   });
 
   return {
@@ -97,6 +231,9 @@ export const useTimerStore = create<TimerStore>((set, get) => {
     selectedCategory: null,
     customIntention: null,
     overtimeSeconds: 0,
+    deadlineAt: null,
+    overtimeAnchorAt: null,
+    lastObservedAt: null,
     durations: {
       work: DEFAULT_WORK_SEC,
       short: DEFAULT_SHORT_BREAK_SEC,
@@ -120,7 +257,15 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         state.customIntention ?? state.selectedCategory?.name,
       );
 
-      engine.start(secs);
+      const now = Date.now();
+      const usesDeadlineTimer = getPlatformCapabilities().usesDeadlineTimer;
+      engine.start(secs, { usesDeadlineTimer });
+      const initial = startTimer({
+        phase: resolvedPhase,
+        seconds: secs,
+        now,
+        usesDeadlineTimer,
+      });
 
       set({
         phase: resolvedPhase,
@@ -128,18 +273,44 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         secondsRemaining: secs,
         totalSeconds: secs,
         currentSessionId: sessionId,
-        startedAt: Date.now(),
+        startedAt: now,
         overtimeSeconds: 0,
+        deadlineAt: initial.deadlineAt,
+        overtimeAnchorAt: null,
+        lastObservedAt: now,
       });
     },
 
     pause: () => {
+      const state = get();
+      const usesDeadlineTimer = getPlatformCapabilities().usesDeadlineTimer;
       engine.pause();
+      if (usesDeadlineTimer) {
+        const now = Date.now();
+        const policy = pauseTimer(toPolicy(state), now, {
+          usesDeadlineTimer: true,
+        });
+        applyPolicyFields(policy);
+        return;
+      }
       set({ status: "paused" });
     },
 
     resume: () => {
+      const state = get();
+      const usesDeadlineTimer = getPlatformCapabilities().usesDeadlineTimer;
       engine.resume();
+      if (
+        usesDeadlineTimer &&
+        (state.status === "paused" || state.status === "running")
+      ) {
+        const now = Date.now();
+        const policy = resumeTimer(toPolicy(state), now, {
+          usesDeadlineTimer: true,
+        });
+        applyPolicyFields(policy);
+        return;
+      }
       set({ status: "running" });
     },
 
@@ -197,6 +368,9 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         currentSessionId: null,
         startedAt: null,
         overtimeSeconds: 0,
+        deadlineAt: null,
+        overtimeAnchorAt: null,
+        lastObservedAt: null,
       });
 
       if (phase === "work" && completed) {
@@ -221,6 +395,9 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         currentSessionId: null,
         startedAt: null,
         overtimeSeconds: 0,
+        deadlineAt: null,
+        overtimeAnchorAt: null,
+        lastObservedAt: null,
       });
     },
 
@@ -246,6 +423,9 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         currentSessionId: null,
         startedAt: null,
         overtimeSeconds: 0,
+        deadlineAt: null,
+        overtimeAnchorAt: null,
+        lastObservedAt: null,
       });
     },
 
@@ -312,21 +492,29 @@ export const useTimerStore = create<TimerStore>((set, get) => {
           totalSeconds: newDuration,
         });
       } else {
-        set((s) => {
-          // Adjustments must never invent focused time: clamp the remaining
-          // first, then rebuild the total as focused-so-far plus that
-          // remaining, with no floor — a session that has focused nothing and
-          // has nothing left records 0, not 1. Focused-so-far deliberately
-          // excludes overtime — focusedSeconds() adds it back at finish, and
-          // baking it into the total would double-count it. Progress rings
-          // guard a zero total themselves.
-          const focused = s.totalSeconds - s.secondsRemaining;
-          const newRemaining = Math.max(0, s.secondsRemaining + deltaSec);
-          return {
-            totalSeconds: focused + newRemaining,
-            secondsRemaining: newRemaining,
-          };
-        });
+        if (getPlatformCapabilities().usesDeadlineTimer) {
+          const now = Date.now();
+          const policy = adjustTimer(toPolicy(get()), deltaSec, now, {
+            usesDeadlineTimer: true,
+          });
+          applyPolicyFields(policy);
+        } else {
+          set((s) => {
+            // Adjustments must never invent focused time: clamp the remaining
+            // first, then rebuild the total as focused-so-far plus that
+            // remaining, with no floor — a session that has focused nothing and
+            // has nothing left records 0, not 1. Focused-so-far deliberately
+            // excludes overtime — focusedSeconds() adds it back at finish, and
+            // baking it into the total would double-count it. Progress rings
+            // guard a zero total themselves.
+            const focused = s.totalSeconds - s.secondsRemaining;
+            const newRemaining = Math.max(0, s.secondsRemaining + deltaSec);
+            return {
+              totalSeconds: focused + newRemaining,
+              secondsRemaining: newRemaining,
+            };
+          });
+        }
         if (status === "running" || status === "paused") {
           engine.addTime(deltaSec);
         }
@@ -359,6 +547,9 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         startedAt: null,
         completedPomos: get().completedPomos + (phase === "work" ? 1 : 0),
         overtimeSeconds: 0,
+        deadlineAt: null,
+        overtimeAnchorAt: null,
+        lastObservedAt: null,
       });
     },
 
@@ -378,6 +569,9 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         currentSessionId: null,
         startedAt: null,
         overtimeSeconds: 0,
+        deadlineAt: null,
+        overtimeAnchorAt: null,
+        lastObservedAt: null,
       });
     },
 
@@ -422,6 +616,9 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         currentSessionId: null,
         startedAt: null,
         overtimeSeconds: 0,
+        deadlineAt: null,
+        overtimeAnchorAt: null,
+        lastObservedAt: null,
       });
 
       void get().start(next.duration);
@@ -437,10 +634,18 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       } else {
         const addedSec = 5 * 60;
         engine.addTime(addedSec);
-        set((s) => ({
-          totalSeconds: s.totalSeconds + addedSec,
-          secondsRemaining: s.secondsRemaining + addedSec,
-        }));
+        if (getPlatformCapabilities().usesDeadlineTimer) {
+          const now = Date.now();
+          const policy = adjustTimer(toPolicy(state), addedSec, now, {
+            usesDeadlineTimer: true,
+          });
+          applyPolicyFields(policy);
+        } else {
+          set((s) => ({
+            totalSeconds: s.totalSeconds + addedSec,
+            secondsRemaining: s.secondsRemaining + addedSec,
+          }));
+        }
       }
     },
 
@@ -464,7 +669,43 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         startedAt: null,
         completedPomos: get().completedPomos + (phase === "work" ? 1 : 0),
         overtimeSeconds: 0,
+        deadlineAt: null,
+        overtimeAnchorAt: null,
+        lastObservedAt: null,
       });
+    },
+
+    reconcile: (options) => {
+      const now = options?.now ?? Date.now();
+      const foreground = options?.foreground ?? !isDocumentHidden();
+      reconcileInternal(now, foreground);
     },
   };
 });
+
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (!getPlatformCapabilities().usesDeadlineTimer) return;
+    const now = Date.now();
+    if (document.visibilityState === "hidden") {
+      hiddenAt = now;
+      visibleAt = null;
+      return;
+    }
+    visibleAt = now;
+    const state = useTimerStore.getState();
+    if (state.status === "running" || state.status === "focus_complete") {
+      const completedInBackground =
+        state.deadlineAt !== null &&
+        hiddenAt !== null &&
+        state.deadlineAt >= hiddenAt &&
+        state.deadlineAt <= now;
+      state.reconcile({
+        now,
+        foreground: !completedInBackground,
+      });
+    }
+    hiddenAt = null;
+    visibleAt = null;
+  });
+}

@@ -8,6 +8,9 @@ export const timerWorkerCode = `
   let overtimeAnchor = 0;
   let suspendedMs = 0;
   let lastTickAt = 0;
+  // Android anchors a running session to its wall-clock deadline: background,
+  // lock and Doze time count as focused time, so long gaps are not excluded.
+  let usesDeadlineTimer = false;
 
   // A single gap longer than this means the machine was suspended or the timer
   // was frozen, not that the user kept focusing. Throttled ticks (about one per
@@ -25,7 +28,7 @@ export const timerWorkerCode = `
       const now = Date.now();
       const gap = lastTickAt === 0 ? 0 : now - lastTickAt;
       lastTickAt = now;
-      if (gap > SUSPENDED_GAP_MS) {
+      if (!usesDeadlineTimer && gap > SUSPENDED_GAP_MS) {
         // Suspended: the countdown was not running, so hand the time back.
         targetEndTime += gap;
       }
@@ -57,7 +60,7 @@ export const timerWorkerCode = `
       const now = Date.now();
       const gap = lastTickAt === 0 ? 0 : now - lastTickAt;
       lastTickAt = now;
-      if (gap > SUSPENDED_GAP_MS) suspendedMs += gap;
+      if (!usesDeadlineTimer && gap > SUSPENDED_GAP_MS) suspendedMs += gap;
       overtime = Math.max(
         0,
         Math.floor((now - overtimeAnchor - suspendedMs) / 1000),
@@ -70,11 +73,13 @@ export const timerWorkerCode = `
     if (e.data.command === "start") {
       remaining = e.data.seconds;
       overtime = 0;
+      usesDeadlineTimer = !!e.data.usesDeadlineTimer;
       targetEndTime = Date.now() + remaining * 1000;
       startCountdown();
     }
 
     if (e.data.command === "pause") {
+      if (interval) remaining = computeRemaining();
       clearInterval(interval);
       interval = null;
     }
@@ -98,6 +103,7 @@ export const timerWorkerCode = `
 
     if (e.data.command === "start_overtime") {
       overtime = e.data.startFrom || 0;
+      usesDeadlineTimer = !!e.data.usesDeadlineTimer;
       startOvertime();
     }
 

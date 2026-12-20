@@ -100,4 +100,42 @@ describe("timer worker script", () => {
     const lastTick = worker.posted.filter((m) => m.type === "tick").at(-1);
     expect(lastTick).toEqual({ type: "tick", remaining: 307 });
   });
+
+  it("counts a long background gap on Android instead of treating it as suspend", () => {
+    const worker = createWorkerSandbox();
+    worker.send({
+      command: "start",
+      seconds: 600,
+      usesDeadlineTimer: true,
+    });
+    worker.advanceSeconds(130); // screen locked / backgrounded >2 minutes
+
+    const lastTick = worker.posted.filter((m) => m.type === "tick").at(-1);
+    expect(lastTick).toEqual({ type: "tick", remaining: 470 });
+
+    worker.send({
+      command: "start",
+      seconds: 10,
+      usesDeadlineTimer: true,
+    });
+    worker.advanceSeconds(25);
+    expect(worker.posted.filter((m) => m.type === "done").at(-1)).toEqual({
+      type: "done",
+      remaining: 0,
+    });
+  });
+
+  it("counts long background gaps in Android overtime", () => {
+    const worker = createWorkerSandbox();
+    worker.send({
+      command: "start_overtime",
+      startFrom: 0,
+      usesDeadlineTimer: true,
+    });
+    worker.advanceSeconds(5);
+    worker.advanceSeconds(3600);
+
+    const last = worker.posted.filter((m) => m.type === "overtime_tick").at(-1);
+    expect(last).toEqual({ type: "overtime_tick", overtime: 3605 });
+  });
 });
