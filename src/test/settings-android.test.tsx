@@ -9,6 +9,7 @@ import { domMax, LazyMotion } from "framer-motion";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SettingsGeneralSection } from "@/components/settings/settings-general-section";
+import { SettingsNotifications } from "@/components/settings/settings-notifications-section";
 import { SettingsPrivacySection } from "@/components/settings/settings-privacy-section";
 import { WIPED_TABLES } from "@/lib/data-wipe";
 import { addTask, getDb } from "@/lib/db";
@@ -178,5 +179,77 @@ describe("Settings on Android", () => {
     } finally {
       teardown();
     }
+  });
+});
+
+describe("Notifications settings on Android", () => {
+  it("shows the off state with an enable-later action and no macOS paths", () => {
+    makeTauri();
+    setPlatformOverride("android");
+    const requestPermission = vi.fn();
+    render(
+      <SettingsNotifications
+        notifStatus={{ status: "denied", checking: false, error: null }}
+        requestPermission={requestPermission}
+        soundEnabled
+        onSoundToggle={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(/Deadline alerts are off/i)).toBeTruthy();
+    expect(screen.queryByText(/System Preferences/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Open Settings" })).toBeNull();
+
+    const enable = screen.getByRole("button", { name: "Enable Notifications" });
+    fireEvent.click(enable);
+    expect(requestPermission).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the enabled state without the recovery copy", () => {
+    makeTauri();
+    setPlatformOverride("android");
+    render(
+      <SettingsNotifications
+        notifStatus={{ status: "granted", checking: false, error: null }}
+        requestPermission={vi.fn()}
+        soundEnabled
+        onSoundToggle={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(/Enabled/i)).toBeTruthy();
+    expect(screen.queryByText(/Deadline alerts are off/i)).toBeNull();
+  });
+});
+
+describe("Privacy policy link on Android", () => {
+  it("links the hosted policy via the opener fallback", async () => {
+    makeTauri();
+    setPlatformOverride("android");
+    const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+    render(<SettingsPrivacySection />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Read the Privacy Policy" }),
+    );
+
+    await waitFor(() =>
+      expect(openSpy).toHaveBeenCalledWith(
+        "https://shakibdshy.github.io/Kairos-Pomodoro/privacy",
+        "_blank",
+        "noopener",
+      ),
+    );
+    openSpy.mockRestore();
+  });
+
+  it("does not offer the hosted-policy link on desktop", () => {
+    makeTauri();
+    setPlatformOverride("desktop");
+    render(<SettingsPrivacySection />);
+
+    expect(
+      screen.queryByRole("button", { name: "Read the Privacy Policy" }),
+    ).toBeNull();
   });
 });

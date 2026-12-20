@@ -30,6 +30,9 @@ function useDbInit() {
   const checkNotificationPermission = useNotificationStore(
     (s) => s.checkPermission,
   );
+  const loadNotificationPromptChoice = useNotificationStore(
+    (s) => s.loadPromptChoice,
+  );
 
   useEffect(() => {
     initDb()
@@ -38,6 +41,7 @@ function useDbInit() {
           loadSettings(),
           loadTasks(),
           checkNotificationPermission(),
+          loadNotificationPromptChoice(),
         ]);
         const { settings } = useSettingsStore.getState();
         useTimerStore
@@ -91,7 +95,12 @@ function useDbInit() {
         console.error("[Providers] Failed to initialize database:", err);
         setState({ loading: false, error: String(err) });
       });
-  }, [loadSettings, loadTasks, checkNotificationPermission]);
+  }, [
+    loadSettings,
+    loadTasks,
+    checkNotificationPermission,
+    loadNotificationPromptChoice,
+  ]);
 
   return state;
 }

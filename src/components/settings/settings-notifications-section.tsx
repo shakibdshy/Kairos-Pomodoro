@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/cn";
 import { sendNotification } from "@/lib/notifications";
+import { getPlatformCapabilities } from "@/lib/platform";
 
 interface NotificationStatus {
   status: "granted" | "denied" | "unknown" | "unavailable";
@@ -32,6 +33,7 @@ export function SettingsNotifications({
   onSoundToggle,
 }: SettingsNotificationsProps) {
   const [testing, setTesting] = useState(false);
+  const isAndroid = getPlatformCapabilities().isAndroid;
 
   const handleTestNotification = async () => {
     setTesting(true);
@@ -71,7 +73,9 @@ export function SettingsNotifications({
                 System Notifications
               </h4>
               <p className="text-[10px] md:text-[11px] text-sahara-text-muted mt-0.5">
-                macOS desktop notifications when timer ends
+                {isAndroid
+                  ? "Alerts when a session or break ends — even with the screen off"
+                  : "macOS desktop notifications when timer ends"}
               </p>
             </div>
           </div>
@@ -158,7 +162,7 @@ export function SettingsNotifications({
             {testing ? "Sent!" : "Test Notification"}
           </Button>
 
-          {status === "denied" && !checking && (
+          {!isAndroid && (
             <Button
               variant="outline"
               intent="sahara"
@@ -174,11 +178,25 @@ export function SettingsNotifications({
 
         {status === "denied" && !checking && (
           <p className="mt-3 text-[10px] md:text-[11px] text-sahara-text-muted leading-relaxed">
-            Kairos-Pomodoro needs permission to show notifications. Click{" "}
-            <strong>"Enable Notifications"</strong> above to trigger the macOS
-            permission dialog, or open{" "}
-            <strong>System Preferences → Notifications</strong> manually and
-            find <em>Kairos-Pomodoro</em> in the list.
+            {isAndroid ? (
+              <>
+                Deadline alerts are off. Tap{" "}
+                <strong>"Enable Notifications"</strong> above to let Android ask
+                again, or allow them in{" "}
+                <strong>
+                  Android Settings → Apps → Kairos-Pomodoro → Notifications
+                </strong>
+                . Your timer keeps working either way.
+              </>
+            ) : (
+              <>
+                Kairos-Pomodoro needs permission to show notifications. Click{" "}
+                <strong>"Enable Notifications"</strong> above to trigger the
+                macOS permission dialog, or open{" "}
+                <strong>System Preferences → Notifications</strong> manually and
+                find <em>Kairos-Pomodoro</em> in the list.
+              </>
+            )}
           </p>
         )}
       </div>
