@@ -18,6 +18,7 @@ import type {
   ThemePreset,
 } from "@/features/settings/settings-types";
 import { cn } from "@/lib/cn";
+import { getPlatformCapabilities } from "@/lib/platform";
 
 const THEME_OPTIONS: { id: ThemeMode; label: string; icon: typeof Sun }[] = [
   { id: "light", label: "Light", icon: Sun },
@@ -118,6 +119,7 @@ export function SettingsGeneralSection({
   onToggle,
 }: SettingsGeneralProps) {
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
+  const capabilities = getPlatformCapabilities();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -256,10 +258,12 @@ export function SettingsGeneralSection({
         ))}
       </div>
 
-      <UpdatesSection
-        autoUpdateCheck={settings.autoUpdateCheck}
-        onAutoUpdateCheckChange={(v) => onToggle("autoUpdateCheck", v)}
-      />
+      {capabilities.hasUpdater && (
+        <UpdatesSection
+          autoUpdateCheck={settings.autoUpdateCheck}
+          onAutoUpdateCheckChange={(v) => onToggle("autoUpdateCheck", v)}
+        />
+      )}
     </section>
   );
 }

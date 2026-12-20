@@ -12,6 +12,7 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
+import { getPlatformCapabilities } from "@/lib/platform";
 import { isTauri } from "@/lib/tauri";
 
 const RECHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -54,6 +55,13 @@ export function useUpdate(): UpdateContextValue | null {
 }
 
 export function UpdateProvider({ children }: UpdateProviderProps) {
+  if (!getPlatformCapabilities().hasUpdater) {
+    return <>{children}</>;
+  }
+  return <UpdateProviderInner>{children}</UpdateProviderInner>;
+}
+
+function UpdateProviderInner({ children }: UpdateProviderProps) {
   const [pendingUpdate, setPendingUpdate] = useState<Update | null>(null);
   const [status, setStatus] = useState<UpdateCheckStatus>({ kind: "idle" });
   const [currentVersion, setCurrentVersion] = useState<string | null>(null);

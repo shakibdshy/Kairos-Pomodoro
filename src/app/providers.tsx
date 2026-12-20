@@ -9,6 +9,7 @@ import { useNativeUI } from "@/features/system/use-native-ui";
 import { useTaskStore } from "@/features/tasks/use-task-store";
 import { useTimerStore } from "@/features/timer/use-timer-store";
 import { initDb, reconcileStaleSessions } from "@/lib/db";
+import { getPlatformCapabilities } from "@/lib/platform";
 
 interface ProvidersProps {
   children: ReactNode;
@@ -105,6 +106,8 @@ export function Providers({ children }: ProvidersProps) {
     );
   }
 
+  const capabilities = getPlatformCapabilities();
+
   return (
     // LazyMotion + strict powers every m component in the app (sidebar, layout,
     // timer controls, focus stage). Without it those components render as
@@ -112,7 +115,11 @@ export function Providers({ children }: ProvidersProps) {
     // strict keeps anyone from reaching for the heavier motion components.
     <LazyMotion features={domMax} strict>
       <ThemeProvider>
-        <UpdateProvider>{children}</UpdateProvider>
+        {capabilities.hasUpdater ? (
+          <UpdateProvider>{children}</UpdateProvider>
+        ) : (
+          children
+        )}
       </ThemeProvider>
     </LazyMotion>
   );

@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect } from "react";
 import { useTimerStore } from "@/features/timer/use-timer-store";
+import { getPlatformCapabilities } from "@/lib/platform";
 import { isTauri } from "@/lib/tauri";
 import { formatSeconds } from "@/lib/time";
 
@@ -25,7 +26,7 @@ export function useNativeUI() {
   const totalSeconds = useTimerStore((s) => s.totalSeconds);
 
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!getPlatformCapabilities().hasTray || !isTauri()) return;
 
     if (status === "idle") {
       invoke("menubar_hide").catch(() => {});

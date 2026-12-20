@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { exportBackup } from "@/lib/backup";
 import { WIPED_ITEM_LABELS, WIPED_TABLES } from "@/lib/data-wipe";
 import { getDb } from "@/lib/db";
+import { getPlatformCapabilities } from "@/lib/platform";
 import { isTauri } from "@/lib/tauri";
 
 type ClearState =
@@ -16,6 +17,7 @@ type ClearState =
 export function SettingsPrivacySection() {
   const [state, setState] = useState<ClearState>({ status: "idle" });
   const [confirming, setConfirming] = useState(false);
+  const capabilities = getPlatformCapabilities();
 
   const wipe = async () => {
     if (!isTauri()) return;
@@ -84,9 +86,9 @@ export function SettingsPrivacySection() {
       </h3>
       <div className="bg-sahara-bg/50 border border-sahara-border/15 rounded-xl md:rounded-2xl p-4 md:p-6 space-y-4">
         <p className="text-sm text-sahara-text-secondary leading-relaxed">
-          All your data is stored locally on this device using SQLite. No data
-          is sent to any external server; the only outbound request is the
-          optional update check, which you can turn off in General → Updates.
+          {capabilities.isAndroid
+            ? "All your data is stored locally on this device using SQLite. Kairos does not collect, transmit, or share any data. There is no update check and no network requests are made on Android."
+            : "All your data is stored locally on this device using SQLite. No data is sent to any external server; the only outbound request is the optional update check, which you can turn off in General → Updates."}
         </p>
         <div className="pt-4 border-t border-sahara-border/20 space-y-3">
           {state.status === "cleared" ? (
@@ -117,7 +119,9 @@ export function SettingsPrivacySection() {
                       <p className="text-xs text-sahara-text-secondary">
                         This will <strong>permanently delete</strong> everything
                         stored on this device, including your settings and
-                        history. A backup is the only way to get it back.
+                        history.
+                        {capabilities.hasFileBackup &&
+                          " A backup is the only way to get it back."}
                       </p>
                       <ul className="list-disc pl-4 text-xs text-sahara-text-secondary space-y-0.5">
                         {WIPED_ITEM_LABELS.map((label) => (
@@ -143,21 +147,24 @@ export function SettingsPrivacySection() {
                       variant="solid"
                       intent="red"
                       size="xs"
+                      autoFocus={!capabilities.hasFileBackup}
                       onClick={handleClearConfirmed}
                     >
                       Delete Everything
                     </Button>
-                    <Button
-                      variant="solid"
-                      intent="sahara"
-                      size="xs"
-                      autoFocus
-                      onClick={handleExportFirst}
-                      className="gap-1.5"
-                    >
-                      <Download className="size-3" />
-                      Export First, Then Clear
-                    </Button>
+                    {capabilities.hasFileBackup && (
+                      <Button
+                        variant="solid"
+                        intent="sahara"
+                        size="xs"
+                        autoFocus
+                        onClick={handleExportFirst}
+                        className="gap-1.5"
+                      >
+                        <Download className="size-3" />
+                        Export First, Then Clear
+                      </Button>
+                    )}
                   </div>
                 </div>
               )}
