@@ -1,6 +1,6 @@
 cask "kairos-pomodoro" do
-  version "1.7.0"
-  sha256 "c60197fb71cacaaa7a5a6acf04d9967afb1d4c909c5cfd6eddd36d6400de0fea"
+  version "1.8.0"
+  sha256 "a020aacd988fa8f49465e096e05d0d956c45c39d897e0ab2a024fb894f954271"
 
   url "https://github.com/shakibdshy/Kairos-Pomodoro/releases/download/v#{version}/Kairos-Pomodoro_#{version}_aarch64.dmg"
   name "Kairos-Pomodoro"
