@@ -25,8 +25,19 @@ const mockWorker = {
   onmessage: null as ((e: MessageEvent) => void) | null,
 };
 
+const scheduler = vi.hoisted(() => ({
+  schedulePhaseEnd: vi.fn().mockResolvedValue(undefined),
+  cancelPhaseEnd: vi.fn().mockResolvedValue(undefined),
+}));
+
 vi.mock("@/features/timer/use-timer-worker", () => ({
   createTimerWorker: vi.fn(() => mockWorker),
+}));
+
+vi.mock("@/features/timer/deadline-scheduler", () => ({
+  schedulePhaseEnd: scheduler.schedulePhaseEnd,
+  cancelPhaseEnd: scheduler.cancelPhaseEnd,
+  setDeadlineScheduler: vi.fn(),
 }));
 
 vi.mock("@/lib/notifications", () => ({
@@ -88,6 +99,8 @@ describe("live timer persistence and process-death restore (real SQLite)", () =>
     vi.setSystemTime(T0);
     mockWorker.postMessage.mockClear();
     mockWorker.terminate.mockClear();
+    scheduler.schedulePhaseEnd.mockClear();
+    scheduler.cancelPhaseEnd.mockClear();
     setPlatformOverride("android");
     resetStore();
   });
@@ -192,6 +205,12 @@ describe("live timer persistence and process-death restore (real SQLite)", () =>
       usesDeadlineTimer: true,
       deadlineAt: T0 + 600_000,
     });
+    // The restored session re-arms its deadline notification.
+    expect(scheduler.schedulePhaseEnd).toHaveBeenCalledWith(
+      T0 + 600_000,
+      "work",
+      10,
+    );
 
     const sessions = await getSessions();
     expect(sessions).toHaveLength(1);
@@ -230,6 +249,8 @@ describe("live timer persistence and process-death restore (real SQLite)", () =>
     expect(state.overtimeSeconds).toBe(0);
     expect(state.overtimeAnchorAt).toBe(T0 + 600_000);
     expect(await loadLiveTimerSnapshot()).toBeNull();
+    // The dead process's alarm is stale — it must not survive the restore.
+    expect(scheduler.cancelPhaseEnd).toHaveBeenCalled();
 
     // The task's pomo count moved exactly once.
     const tasks = await getTasksFor(taskId);
@@ -261,6 +282,8 @@ describe("live timer persistence and process-death restore (real SQLite)", () =>
     expect(state.status).toBe("paused");
     expect(state.secondsRemaining).toBe(500);
     expect(state.deadlineAt).toBeNull();
+    // No alarm may fire mid-pause.
+    expect(scheduler.cancelPhaseEnd).toHaveBeenCalled();
 
     // The stale sweep runs on every launch; the live row must survive it.
     expect(await reconcileStaleSessions(sessionId)).toBe(0);
@@ -300,6 +323,8 @@ describe("live timer persistence and process-death restore (real SQLite)", () =>
       startFrom: 120,
       usesDeadlineTimer: true,
     });
+    // The phase already ended: no alarm may survive the restore.
+    expect(scheduler.cancelPhaseEnd).toHaveBeenCalled();
 
     // Finishing records planned time plus the live overtime, exactly once.
     await useTimerStore.getState().finishSession();

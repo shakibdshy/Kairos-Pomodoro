@@ -3,6 +3,14 @@
     <!-- AndroidTV support -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
+    <!-- Exact alarms arm the phase-deadline notification: a focus session or
+         break that ends while the app is backgrounded, the screen is locked,
+         or the process was killed must still alert the user at the deadline.
+         USE_EXACT_ALARM is the declaration-gated permission for timer apps
+         (see docs/play-console-declarations.md). The notification plugin adds
+         POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED and WAKE_LOCK. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
     <application
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"

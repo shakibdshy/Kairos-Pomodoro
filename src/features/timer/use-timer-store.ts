@@ -1,6 +1,10 @@
 import { create } from "zustand";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
 import {
+  cancelPhaseEnd,
+  schedulePhaseEnd,
+} from "@/features/timer/deadline-scheduler";
+import {
   clearLiveTimerSnapshot,
   type LiveTimerSnapshot,
   persistLiveTimerSnapshot,
@@ -192,6 +196,22 @@ export const useTimerStore = create<TimerStore>((set, get) => {
     void clearLiveTimerSnapshot();
   }
 
+  /** Arm the deadline notification for the live phase (Android only; other
+   *  platforms notify directly when the worker observes completion). */
+  function scheduleDeadline(
+    deadlineAt: number | null,
+    phase: TimerPhase,
+    durationMinutes: number,
+  ) {
+    if (deadlineAt === null) return;
+    void schedulePhaseEnd(deadlineAt, phase, durationMinutes);
+  }
+
+  /** Drop the pending deadline alarm and any already-fired tray alert. */
+  function cancelDeadline() {
+    void cancelPhaseEnd();
+  }
+
   /**
    * Reconcile the live Android timer against the wall clock. Safe to call when
    * hidden/visible and on worker ticks; desktop ignores it and keeps worker
@@ -220,7 +240,16 @@ export const useTimerStore = create<TimerStore>((set, get) => {
     }
 
     if (result.transition === "completed") {
-      notifyPhaseComplete(state.phase, Math.round(state.totalSeconds / 60));
+      // The phase ended: drop the pending deadline alarm (and a fired tray
+      // alert) before doing anything that could leave it stale. When the
+      // completion was observed in the foreground the in-app chime and
+      // notification are the alert; after a background completion the
+      // scheduled notification already fired at the deadline, so firing the
+      // foreground path again would double-alert.
+      cancelDeadline();
+      if (foreground) {
+        notifyPhaseComplete(state.phase, Math.round(state.totalSeconds / 60));
+      }
       engine.terminate();
       applyPolicyFields(result.state);
       if (result.autoStartBreak) {
@@ -242,6 +271,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       lastObservedAt: result.state.lastObservedAt,
     });
     persistSnapshot();
+    cancelDeadline();
   }
 
   function onTimerDone() {
@@ -344,6 +374,11 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         lastObservedAt: now,
       });
       persistSnapshot();
+      scheduleDeadline(
+        initial.deadlineAt,
+        resolvedPhase,
+        Math.round(secs / 60),
+      );
     },
 
     pause: () => {
@@ -357,6 +392,9 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         });
         applyPolicyFields(policy);
         persistSnapshot();
+        // Paused time never elapses, so the deadline alarm has nothing to
+        // fire for until Resume re-arms it.
+        cancelDeadline();
         return;
       }
       set({ status: "paused" });
@@ -376,6 +414,11 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         });
         applyPolicyFields(policy);
         persistSnapshot();
+        scheduleDeadline(
+          policy.deadlineAt,
+          state.phase,
+          Math.round(state.totalSeconds / 60),
+        );
         return;
       }
       set({ status: "running" });
@@ -414,9 +457,11 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       }
 
       engine.terminate();
-      // The phase ends here: drop the snapshot before the (possibly async)
-      // next start persists its own, so the queue keeps the right order.
+      // The phase ends here: drop the snapshot and the deadline alarm before
+      // the (possibly async) next start persists its own, so the queues keep
+      // the right order.
       clearSnapshot();
+      cancelDeadline();
 
       const newPomos =
         phase === "work" && completed ? completedPomos + 1 : completedPomos;
@@ -458,6 +503,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         });
       }
       clearSnapshot();
+      cancelDeadline();
       const duration = getPhaseDuration(state.phase, state.durations);
       set({
         status: "idle",
@@ -486,6 +532,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         });
       }
       clearSnapshot();
+      cancelDeadline();
       const duration = getPhaseDuration(phase, state.durations);
       set({
         phase,
@@ -571,6 +618,17 @@ export const useTimerStore = create<TimerStore>((set, get) => {
           });
           applyPolicyFields(policy);
           persistSnapshot();
+          // A running adjustment moves the deadline, so the alarm moves with
+          // it; while paused there is nothing to fire for.
+          if (policy.status === "running" && policy.deadlineAt !== null) {
+            scheduleDeadline(
+              policy.deadlineAt,
+              policy.phase,
+              Math.round(policy.totalSeconds / 60),
+            );
+          } else {
+            cancelDeadline();
+          }
         } else {
           set((s) => {
             // Adjustments must never invent focused time: clamp the remaining
@@ -599,6 +657,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       const { currentSessionId, activeTaskId, phase } = state;
       engine.terminate();
       clearSnapshot();
+      cancelDeadline();
 
       if (currentSessionId) {
         await SessionService.finish(
@@ -631,6 +690,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       const state = get();
       engine.terminate();
       clearSnapshot();
+      cancelDeadline();
 
       if (state.currentSessionId) {
         await SessionService.abandon(state.currentSessionId);
@@ -663,6 +723,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       const { currentSessionId, activeTaskId, phase } = state;
       engine.terminate();
       clearSnapshot();
+      cancelDeadline();
 
       if (currentSessionId) {
         await SessionService.finish(
@@ -717,6 +778,11 @@ export const useTimerStore = create<TimerStore>((set, get) => {
           });
           applyPolicyFields(policy);
           persistSnapshot();
+          scheduleDeadline(
+            policy.deadlineAt,
+            policy.phase,
+            Math.round(policy.totalSeconds / 60),
+          );
         } else {
           set((s) => ({
             totalSeconds: s.totalSeconds + addedSec,
@@ -731,6 +797,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       const { currentSessionId, activeTaskId, phase } = state;
       engine.terminate();
       clearSnapshot();
+      cancelDeadline();
 
       if (currentSessionId) {
         await SessionService.finish(currentSessionId, focusedSeconds(state));
@@ -794,6 +861,8 @@ export const useTimerStore = create<TimerStore>((set, get) => {
           overtimeAnchorAt: null,
         });
         persistSnapshot();
+        // Whatever alarm the dead process armed must not fire mid-pause.
+        cancelDeadline();
         return;
       }
 
@@ -815,6 +884,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         });
         engine.startOvertime(overtimeSeconds, { usesDeadlineTimer: true });
         persistSnapshot();
+        cancelDeadline();
         return;
       }
 
@@ -832,6 +902,13 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         });
         engine.start(remaining, { usesDeadlineTimer: true, deadlineAt });
         persistSnapshot();
+        // The alarm armed by the dead process may have died with it; arm a
+        // fresh one against the same original deadline.
+        scheduleDeadline(
+          deadlineAt,
+          snapshot.phase,
+          Math.round(snapshot.totalSeconds / 60),
+        );
         return;
       }
 
@@ -879,6 +956,9 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         overtimeSeconds: 0,
         overtimeAnchorAt: endedAtMs,
       });
+      // The deadline already passed: whatever the dead process armed is now
+      // stale — the tray alert (if it fired) is dropped with the pending one.
+      cancelDeadline();
     },
 
     reconcile: (options) => {

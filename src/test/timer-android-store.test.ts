@@ -16,10 +16,20 @@ const mocks = vi.hoisted(() => ({
     onmessage: null as ((e: MessageEvent) => void) | null,
   },
   settings: { autoStartBreaks: false },
+  scheduler: {
+    schedulePhaseEnd: vi.fn().mockResolvedValue(undefined),
+    cancelPhaseEnd: vi.fn().mockResolvedValue(undefined),
+  },
 }));
 
 vi.mock("@/features/timer/use-timer-worker", () => ({
   createTimerWorker: vi.fn(() => mocks.worker),
+}));
+
+vi.mock("@/features/timer/deadline-scheduler", () => ({
+  schedulePhaseEnd: mocks.scheduler.schedulePhaseEnd,
+  cancelPhaseEnd: mocks.scheduler.cancelPhaseEnd,
+  setDeadlineScheduler: vi.fn(),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -226,5 +236,102 @@ describe("timer store on Android deadline semantics", () => {
     expect(state.phase).toBe("work");
     expect(state.status).toBe("focus_complete");
     expect(state.completedPomos).toBe(0);
+  });
+});
+
+describe("deadline notification scheduling across timer transitions", () => {
+  it("schedules on start with the deadline, phase and duration", async () => {
+    await useTimerStore.getState().start(600);
+
+    expect(mocks.scheduler.schedulePhaseEnd).toHaveBeenCalledWith(
+      T0 + 600_000,
+      "work",
+      10,
+    );
+    expect(mocks.scheduler.cancelPhaseEnd).not.toHaveBeenCalled();
+  });
+
+  it("cancels on pause and re-arms on resume", async () => {
+    await useTimerStore.getState().start(600);
+    mocks.scheduler.schedulePhaseEnd.mockClear();
+
+    useTimerStore.getState().pause();
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+
+    // Paused at T0 with the full 600s frozen, resumed 100s later: the new
+    // deadline anchors at the resume moment plus the frozen remaining.
+    vi.advanceTimersByTime(100_000);
+    useTimerStore.getState().resume();
+    expect(mocks.scheduler.schedulePhaseEnd).toHaveBeenCalledWith(
+      T0 + 700_000,
+      "work",
+      10,
+    );
+  });
+
+  it("moves the alarm with a running adjustment and cancels while paused", async () => {
+    await useTimerStore.getState().start(600);
+    vi.advanceTimersByTime(100_000);
+    mocks.scheduler.schedulePhaseEnd.mockClear();
+
+    useTimerStore.getState().adjustDuration(5);
+    expect(mocks.scheduler.schedulePhaseEnd).toHaveBeenCalledTimes(1);
+    expect(mocks.scheduler.schedulePhaseEnd).toHaveBeenLastCalledWith(
+      T0 + 900_000,
+      "work",
+      15,
+    );
+
+    useTimerStore.getState().pause();
+    useTimerStore.getState().adjustDuration(-5);
+    // Adjusting while paused must not re-arm an alarm.
+    expect(mocks.scheduler.schedulePhaseEnd).toHaveBeenCalledTimes(1);
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+  });
+
+  it("cancels on skip, reset, phase change, finish, abandon and end-without-break", async () => {
+    await useTimerStore.getState().start(600);
+    useTimerStore.getState().skip();
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+
+    await useTimerStore.getState().start(600);
+    useTimerStore.getState().reset();
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+
+    await useTimerStore.getState().start(600);
+    useTimerStore.getState().setPhase("short_break");
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+
+    await useTimerStore.getState().start(600);
+    await useTimerStore.getState().finishSession();
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+
+    await useTimerStore.getState().start(600);
+    await useTimerStore.getState().abandonSession();
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+
+    useTimerStore.setState({ status: "focus_complete", secondsRemaining: 0 });
+    await useTimerStore.getState().endWithoutBreak();
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+  });
+
+  it("cancels the alarm on every completion and re-arms nothing in overtime", async () => {
+    await useTimerStore.getState().start(600);
+    vi.advanceTimersByTime(600_000);
+
+    useTimerStore.getState().reconcile({
+      now: T0 + 600_000,
+      foreground: true,
+    });
+
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+    mocks.scheduler.schedulePhaseEnd.mockClear();
+    vi.advanceTimersByTime(60_000);
+    useTimerStore.getState().reconcile({
+      now: T0 + 660_000,
+      foreground: true,
+    });
+    expect(mocks.scheduler.schedulePhaseEnd).not.toHaveBeenCalled();
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
   });
 });
