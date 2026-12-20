@@ -192,6 +192,9 @@ jobs:
           set -euo pipefail
           tap_name="${REPOSITORY%/*}/kairos-pomodoro"
           brew tap "$tap_name" "$GITHUB_WORKSPACE"
+          # Homebrew refuses to load casks from a third-party tap unless it is
+          # trusted; trust this tap on the runner before style/audit.
+          brew trust "$tap_name"
           brew style --cask "$tap_name/kairos-pomodoro"
           brew audit --cask --strict "$tap_name/kairos-pomodoro"
 
