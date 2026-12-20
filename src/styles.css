@@ -317,3 +317,15 @@ input[type="range"]::-webkit-slider-thumb {
     animation-duration: 1ms;
   }
 }
+
+/* Android touch floor: the desktop chrome is hover-driven and compact, but on
+   a touchscreen every tappable element needs a ~44px target (Material's 48dp
+   guidance; 44px matches the app's densest rows). A pointer-coarse media
+   query keeps desktop layouts pixel-identical. Buttons that already exceed
+   the floor are untouched — this only lifts the smallest ones. */
+@media (pointer: coarse) {
+  button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

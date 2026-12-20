@@ -20,7 +20,10 @@ export function MainLayout({ children }: MainLayoutProps) {
   // the Tauri window API — taking the OS window fullscreen is not this mode.
 
   return (
-    <div className="flex h-screen bg-sahara-bg text-sahara-text font-sans overflow-hidden">
+    // pt safe-area: Android's edge-to-edge status bar overlays the top of the
+    // window, so the whole column starts below it (zero on desktop, where the
+    // env() inset does not resolve).
+    <div className="flex h-screen bg-sahara-bg text-sahara-text font-sans overflow-hidden pt-[env(safe-area-inset-top)]">
       <Sidebar
         isCollapsed={isCollapsed}
         isFullscreenFocus={isFullscreenFocus}
