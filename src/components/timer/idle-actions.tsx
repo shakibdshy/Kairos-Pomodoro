@@ -35,12 +35,10 @@ export function IdleActions({
         shape="rounded-full"
         onClick={() => {
           runDetached("Start focus", start);
-          // Starting a session must not force Focus Mode. This line is copied
-          // from v1.7.0, but there it was a silent no-op — the m components it
-          // drives never animated without LazyMotion, so the layout never
-          // changed. With that fixed, it would yank the window fullscreen on
-          // every session start, which the control does not advertise. Focus
-          // Mode is entered explicitly through the expand control.
+          // v1.7.0 behaviour: START FOCUS starts the session and enters Focus
+          // Mode in-app (chrome hidden, countdown centred in this window). It
+          // must not touch the OS window; Focus Mode is app-level state.
+          setFullscreenFocus(true);
         }}
         className="gap-1.5 md:gap-2 text-xs md:text-xs px-6 md:px-8 py-3 md:py-3.5"
       >
