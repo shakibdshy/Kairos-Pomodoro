@@ -76,10 +76,13 @@ Current release highlights, all present in the codebase:
 - **Guarded Clear All Data** — confirmation lists what will be deleted, offers to export first, and reports partial wipes instead of claiming success
 - **Trustworthy migrations** — a migration version is recorded only after every statement succeeds, previously failed migrations are repaired, and databases from newer builds are refused
 - **Accurate focused time** — durations are derived from the clock with paused and suspended time excluded, including overtime and across sleep
-- **One record per session** — skip, reset, and phase changes resolve the single started session; long breaks require a completed pomodoro
+- **One record per session** — skip, reset, and phase changes resolve the single started session; long breaks require a completed focus session
 - **Fully offline typography** — Manrope and EB Garamond ship in the app bundle, with no third-party font requests
 - **Switchable update checks** — automatic update checks can be turned off in Settings → General → Updates
-- **Hardened release pipeline** — real-SQLite migration/restore tests, Biome lint and format gates, Rust compilation and dependency audits in CI
+- **Dependency security fixes** — dependency upgrades clear all 51 audit advisories (17 high), including react-router, Vite, Vitest, and Tauri plugins
+- **Clean lint baseline** — all 107 warnings fixed and Biome rules restored to full severity
+- **Hardened CI** — real-SQLite migration and restore tests, Biome lint and format gates, Rust compilation checks, and dependency audits
+- **Store listing assets** — Windows Store manifest and listing metadata added under `listing/` and `scripts/`
 
 ## 🍎 macOS Installation Guide
 

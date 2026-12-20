@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "./helpers";
 
 /**
@@ -9,6 +10,21 @@ import { expect, test } from "./helpers";
  * records any OS fullscreen request on `window.__e2eFullscreen`, so the specs
  * can assert that none was made.
  */
+async function expectInAppFocusMode(page: Page) {
+  // The sidebar is the load-bearing part of this mode: it animates to zero
+  // width so the countdown centres on the screen.
+  const aside = page.locator("aside");
+  await expect(aside).toHaveCSS("opacity", "0");
+  await expect
+    .poll(async () => aside.evaluate((el) => el.getBoundingClientRect().width))
+    .toBeLessThan(2);
+
+  await expect(page.getByTitle("Exit Focus Mode").first()).toBeVisible();
+
+  // In-app only: the OS window must stay windowed.
+  expect(await page.evaluate(() => window.__e2eFullscreen)).toBeUndefined();
+}
+
 test.describe("Focus mode", () => {
   test("entering focus mode swaps the layout and offers an exit", async ({
     page,
@@ -23,19 +39,7 @@ test.describe("Focus mode", () => {
 
     await page.getByTitle("Enter Focus Mode").click();
 
-    // The sidebar is the load-bearing part of this mode: it animates to zero
-    // width so the countdown centres on the screen.
-    await expect(aside).toHaveCSS("opacity", "0");
-    await expect
-      .poll(async () =>
-        aside.evaluate((el) => el.getBoundingClientRect().width),
-      )
-      .toBeLessThan(2);
-
-    await expect(page.getByTitle("Exit Focus Mode").first()).toBeVisible();
-
-    // In-app only: the OS window must stay windowed.
-    expect(await page.evaluate(() => window.__e2eFullscreen)).toBeUndefined();
+    await expectInAppFocusMode(page);
   });
 
   test("starting a session enters app-level focus mode, not OS fullscreen", async ({
@@ -45,17 +49,7 @@ test.describe("Focus mode", () => {
     await page.getByRole("button", { name: /start focus/i }).click();
 
     await expect(page.getByRole("button", { name: "PAUSE" })).toBeVisible();
-
-    const aside = page.locator("aside");
-    await expect(aside).toHaveCSS("opacity", "0");
-    await expect
-      .poll(async () =>
-        aside.evaluate((el) => el.getBoundingClientRect().width),
-      )
-      .toBeLessThan(2);
-
-    await expect(page.getByTitle("Exit Focus Mode").first()).toBeVisible();
-    expect(await page.evaluate(() => window.__e2eFullscreen)).toBeUndefined();
+    await expectInAppFocusMode(page);
   });
 
   test("sidebar START SESSION starts the timer without entering focus mode", async ({
