@@ -17,8 +17,8 @@ const e2eTauriAliases = e2e
       "@tauri-apps/api/event": fileURLToPath(
         new URL("./e2e/mocks/event-mock.ts", import.meta.url),
       ),
-      // Focus Mode reads the window API; in a browser there is no window to
-      // control, so the mock records the request instead.
+      // Focus Mode is in-app only; the mock records any OS fullscreen request
+      // so specs can assert the window is never taken fullscreen.
       "@tauri-apps/api/window": fileURLToPath(
         new URL("./e2e/mocks/window-mock.ts", import.meta.url),
       ),
