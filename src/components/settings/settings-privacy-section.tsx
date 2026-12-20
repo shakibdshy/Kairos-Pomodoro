@@ -1,4 +1,4 @@
-import { AlertTriangle, Download } from "lucide-react";
+import { AlertTriangle, Download, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { exportBackup } from "@/lib/backup";
@@ -6,6 +6,12 @@ import { WIPED_ITEM_LABELS, WIPED_TABLES } from "@/lib/data-wipe";
 import { getDb } from "@/lib/db";
 import { getPlatformCapabilities } from "@/lib/platform";
 import { isTauri } from "@/lib/tauri";
+
+/** The published, Android-inclusive privacy policy (#67). The Play listing
+ *  links the same URL, so the in-app copy and the review-facing document
+ *  cannot drift apart silently — a test keeps docs/privacy.md in sync. */
+export const PRIVACY_POLICY_URL =
+  "https://shakibdshy.github.io/Kairos-Pomodoro/privacy";
 
 type ClearState =
   | { status: "idle" }
@@ -18,6 +24,16 @@ export function SettingsPrivacySection() {
   const [state, setState] = useState<ClearState>({ status: "idle" });
   const [confirming, setConfirming] = useState(false);
   const capabilities = getPlatformCapabilities();
+
+  const handleOpenPrivacyPolicy = async () => {
+    try {
+      const { openUrl } = await import("@tauri-apps/plugin-opener");
+      await openUrl(PRIVACY_POLICY_URL);
+    } catch {
+      // Browser dev mode / web build has no opener — fall back to a plain tab.
+      window.open(PRIVACY_POLICY_URL, "_blank", "noopener");
+    }
+  };
 
   const wipe = async () => {
     if (!isTauri()) return;
@@ -90,6 +106,19 @@ export function SettingsPrivacySection() {
             ? "All your data is stored locally on this device using SQLite. Kairos does not collect, transmit, or share any data. There is no update check and no network requests are made on Android."
             : "All your data is stored locally on this device using SQLite. No data is sent to any external server; the only outbound request is the optional update check, which you can turn off in General → Updates."}
         </p>
+        {capabilities.isAndroid && (
+          <Button
+            variant="outline"
+            intent="sahara"
+            size="sm"
+            shape="rounded-xl"
+            onClick={() => void handleOpenPrivacyPolicy()}
+            className="gap-2 text-[11px]"
+          >
+            <ExternalLink className="size-3" />
+            Read the Privacy Policy
+          </Button>
+        )}
         <div className="pt-4 border-t border-sahara-border/20 space-y-3">
           {state.status === "cleared" ? (
             <p className="text-xs font-semibold text-green-600 uppercase tracking-wider">

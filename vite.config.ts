@@ -25,6 +25,9 @@ const e2eTauriAliases = e2e
       "@tauri-apps/plugin-notification": fileURLToPath(
         new URL("./e2e/mocks/notification-plugin-mock.ts", import.meta.url),
       ),
+      "@tauri-apps/plugin-opener": fileURLToPath(
+        new URL("./e2e/mocks/opener-mock.ts", import.meta.url),
+      ),
     }
   : {};
 

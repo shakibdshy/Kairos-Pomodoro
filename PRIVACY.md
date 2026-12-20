@@ -1,20 +1,21 @@
 # Privacy Policy
 
-**Effective Date:** April 25, 2026  
-**App:** Kairos-Pomodoro  
-**Version:** 1.0.0
+**Effective Date:** December 20, 2026
+**App:** Kairos-Pomodoro
+**Version:** 1.8.0
+**Platforms:** Android, macOS, Windows, Linux
 
 ---
 
 ## Introduction
 
-Kairos-Pomodoro is a **local-first desktop application** built with Tauri. We believe your productivity data belongs to you — and only you. This policy explains how (or rather, how little) we interact with your personal information.
+Kairos-Pomodoro is a **local-first focus timer** built with Tauri, available as an Android app on Google Play and as a desktop app for macOS, Windows, and Linux. We believe your productivity data belongs to you — and only you. This policy explains how (or rather, how little) we interact with your personal information.
 
 ---
 
 ## Data Collection
 
-**We do not collect, transmit, or share any of your personal data externally.**
+**We do not collect, transmit, or share any of your personal data — on any platform.**
 
 Kairos-Pomodoro operates entirely on your device. There is:
 
@@ -22,7 +23,14 @@ Kairos-Pomodoro operates entirely on your device. There is:
 - ❌ No analytics or telemetry services
 - ❌ No tracking cookies or identifiers
 - ❌ No cloud synchronization
+- ❌ No advertising
 - ❌ No third-party data sharing
+
+### On Android
+
+The Android app makes **zero network requests**. It does not check for updates, fetch fonts, contact any server, or transmit anything at all — the release build does not even declare the INTERNET permission. Everything below about the optional update check applies to the desktop versions only.
+
+### On Desktop
 
 The app does not send your data anywhere. Its only outbound request is the optional update check described below, which asks GitHub for version metadata and transmits none of your content.
 
@@ -32,46 +40,44 @@ The app does not send your data anywhere. Its only outbound request is the optio
 
 All of your data is stored **locally on your device** using SQLite (`Kairos-Pomodoro.db`). This includes:
 
-| Data Type      | Description                                                      |
-| -------------- | ---------------------------------------------------------------- |
-| **Tasks**      | Task names, estimated/completed pomodoros, archive status        |
-| **Sessions**   | Focus session records, duration, completion status, timestamps   |
-| **Categories** | Custom category names and color preferences                      |
-| **Settings**   | App preferences (timer durations, notifications, hotkeys, theme) |
+| Data Type      | Description                                                    |
+| -------------- | -------------------------------------------------------------- |
+| **Tasks**      | Task names, estimated/completed pomodoros, archive status      |
+| **Sessions**   | Focus session records, duration, completion status, timestamps |
+| **Categories** | Custom category names and color preferences                    |
+| **Settings**   | App preferences (timer durations, notifications, theme)        |
+| **Journal**    | Your free-form daily reflections                               |
+| **Badges**     | Locally computed achievements                                  |
 
-This database file resides within your system's standard application data directory managed by Tauri. It never leaves your machine.
+This database file resides within your system's standard application data directory managed by the operating system. It never leaves your device.
+
+---
+
+## Notifications & Alarms (Android)
+
+Kairos sends **one local notification** when a focus session or break reaches its deadline, so you don't have to watch the screen. The alert is scheduled as a local exact alarm and displayed by Android itself; it carries no data off the device and is never sent through any push service. Notification permission is optional — declining it never limits the timer, which always reconciles your session against its deadline when you return to the app.
 
 ---
 
 ## Third-Party Services
 
-### GitHub Releases (App Updates)
+### GitHub Releases (Desktop App Updates Only)
 
-Kairos-Pomodoro checks for updates via GitHub Releases (`github.com/shakibdshy/kairos-pomodoro`). This process:
+The **desktop** versions check for updates via GitHub Releases (`github.com/shakibdshy/kairos-pomodoro`). This process:
 
 - Only retrieves **version metadata** to determine if an update is available.
 - Does **not** transmit any user data, usage statistics, or identifiable information.
 - Is optional — turn it off with **Settings → General → Updates → Automatic update checks**. Checking manually stays available when it is off.
 
+The **Android** app performs no update check of any kind.
+
 ### Fonts
 
-The interface font ships inside the application bundle. Text renders from that bundled file, so no request is made to a third-party font service and the app looks the same with no network connection.
-
-### Tauri Framework & Dependencies
-
-The app is built on [Tauri](https://tauri.app), a Rust-based framework for building desktop applications. Tauri itself does not collect telemetry through our build. All bundled dependencies operate locally within the app sandbox.
+The interface fonts ship inside the application bundle on every platform. Text renders from bundled files, so no request is made to a third-party font service and the app looks the same with no network connection.
 
 ### Open Source Libraries
 
-Kairos-Pomodoro uses the following open-source libraries, all of which run locally:
-
-- React, Zustand (UI & state management)
-- Recharts (local analytics rendering)
-- Framer Motion (animations)
-- Lucide React (icons)
-- Tailwind CSS (styling)
-
-None of these libraries initiate external network requests for data collection purposes. The only network request the app makes at all is the optional update check described above.
+Kairos-Pomodoro uses open-source libraries (React, Zustand, Recharts, Framer Motion, Lucide, Tailwind CSS, and the Tauri framework). All of them run locally; none of them initiate external network requests for data collection purposes. On Android, no outbound network request is possible at all.
 
 ---
 
@@ -81,19 +87,11 @@ You have **full control** over your data at all times:
 
 1. **View Your Data** — Your SQLite database file can be inspected with any SQLite browser tool.
 
-2. **Export Your Data** — The `Kairos-Pomodoro.db` file can be copied and backed up manually from your system's app data directory.
+2. **Export Your Data** — Desktop: export a backup file from **Settings → Backup & Restore**, or copy the database file from your system's app data directory. Android: the data is on your device; backup export is planned for a future release.
 
 3. **Delete Your Data** — Navigate to **Settings → Privacy & Data → Clear All Data** to permanently delete all tasks, sessions, categories, and settings from local storage.
 
-4. **Uninstall** — Removing the app will remove the application binary. You may also wish to manually delete the remaining data directory for complete removal.
-
----
-
-## Security
-
-- All data is stored using SQLite with file-system level permissions provided by your operating system.
-- The app runs within Tauri's security sandbox, limiting access to only the resources it needs.
-- No network requests are made for data purposes, eliminating network-based attack vectors for data exfiltration.
+4. **Uninstall** — Removing the app removes the application binary and, on Android, its local data with it.
 
 ---
 
@@ -116,7 +114,3 @@ If we ever change how Kairos-Pomodoro handles data (for example, if optional clo
 ## Contact
 
 If you have questions about this Privacy Policy or how Kairos-Pomodoro handles your data, you can reach us through the [GitHub repository](https://github.com/shakibdshy/kairos-pomodoro/issues).
-
----
-
-_This privacy policy reflects the fact that Kairos-Pomodoro is designed from the ground up as a privacy-respecting, offline-first application. Your data stays on your device._
