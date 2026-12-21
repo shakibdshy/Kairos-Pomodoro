@@ -19,6 +19,7 @@ import { SettingsSidebar } from "@/components/settings/settings-sidebar";
 import { MainLayout } from "@/components/template/main-layout";
 import { useNotificationStore } from "@/features/notifications/use-notification-store";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
+import { useTimerStore } from "@/features/timer/use-timer-store";
 import { getPlatformCapabilities } from "@/lib/platform";
 
 const TABS: SidebarTab[] = [
@@ -48,6 +49,7 @@ export function SettingsPage() {
   const requestNotifPermission = useNotificationStore(
     (s) => s.requestPermission,
   );
+  const armCurrentDeadline = useTimerStore((s) => s.armCurrentDeadline);
 
   return (
     <MainLayout>
@@ -101,7 +103,12 @@ export function SettingsPage() {
                     checking: notifChecking,
                     error: notifError,
                   }}
-                  requestPermission={requestNotifPermission}
+                  requestPermission={async () => {
+                    await requestNotifPermission();
+                    // Permission may have just been granted from Settings: arm
+                    // the running phase's deadline that scheduling skipped.
+                    armCurrentDeadline();
+                  }}
                   soundEnabled={settings.soundEnabled}
                   onSoundToggle={(v: boolean) =>
                     updateSetting("soundEnabled", v)

@@ -1,4 +1,4 @@
-# Google Play submission runbook — Kairos-Pomodoro 1.8.0 (Android)
+# Google Play submission runbook — Kairos-Pomodoro 1.0.0 (Android)
 
 Owner-executable checklist for taking the app from this repository to Google
 Play Internal testing, the 12-tester closed test, and Production. Every
@@ -46,12 +46,14 @@ export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 export TAURI_ANDROID_KEYSTORE_PATH="$HOME/kairos-release-keys/kairos-upload.keystore"
 export TAURI_ANDROID_KEYSTORE_PASSWORD="$(sed -n 's/^storepass=//p' ~/kairos-release-keys/credentials.txt)"
 export TAURI_ANDROID_KEY_ALIAS=kairos-upload
-CI=true bunx tauri android build --aab --target aarch64 --release
+CI=true bunx tauri android build --aab --target aarch64
 ```
 
-- Artifact: `src-tauri/gen/android/app/build/outputs/bundle/universal/release/app-universal-release.aab`
-  (versionName **1.8.0**, versionCode **1008000** — monotonic per release:
-  next release must be > 1008000, e.g. derived from `minor*10000+patch*100+rev`).
+- Artifact: `src-tauri/gen/android/app/build/outputs/bundle/universalRelease/app-universal-release.aab`
+  (versionName **1.0.0**, versionCode **1000000** — the Android release line is
+  independent of the desktop app, which stays at 1.8.0. The version lives in
+  `src-tauri/tauri.android.conf.json`; the next Android release must use a
+  higher versionCode, e.g. `major*1_000_000 + minor*1_000 + patch`).
 - Verify what you are uploading:
   `bundletool dump manifest --bundle <aab>` → package, versionCode,
   versionName, `USE_EXACT_ALARM` permission, **no INTERNET permission** in
@@ -68,7 +70,7 @@ CI=true bunx tauri android build --aab --target aarch64 --release
 - [ ] Opt a phone/emulator into the internal track or sideload the AAB's
       universal APK via bundletool:
       `java -jar bundletool.jar build-apks --bundle=app.aab --output=app.apks
-      --ks=~/kairos-release-keys/kairos-upload.keystore --ks-key-alias=kairos-upload`
+      --ks="$HOME/kairos-release-keys/kairos-upload.keystore" --ks-key-alias=kairos-upload`
       then `install-apks --apks=app.apks`.
 - [ ] Smoke checklist (release build, all must pass):
   - [ ] Onboarding reaches the Timer screen on a phone layout.
@@ -155,7 +157,7 @@ contact email) and assets (`metadata/android/images/`).
   - [ ] Privacy URL returns HTTP 200.
   - [ ] `.app-review-readiness.json` current (`checked_on` = release test
         date, every manual check honest).
-  - [ ] Signed release AAB matches versionName 1.8.0 / versionCode 1008000 /
+  - [ ] Signed release AAB matches versionName 1.0.0 / versionCode 1000000 /
         package `com.kairos.pomodoro.app`.
 - [ ] After submission: monitor the Play Console inbox daily for the first
       week; typical review time 1–7 days.

@@ -30,6 +30,9 @@ export function NotificationPrePrompt() {
   const handleAllow = async () => {
     await recordPromptChoice("allowed");
     await requestPermission();
+    // The initial schedule attempt ran before permission existed and skipped.
+    // Arm the still-running phase's deadline now that Allow may have granted.
+    useTimerStore.getState().armCurrentDeadline();
   };
 
   const handleNotNow = () => {

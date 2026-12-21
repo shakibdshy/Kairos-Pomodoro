@@ -55,7 +55,10 @@ export function getPlatformCapabilities(
   const isAndroid = platform === "android";
   return {
     platform,
-    isTauriRuntime: platform !== "web",
+    // Runtime detection is independent of OS detection and test overrides: a
+    // browser on Android is still not the Tauri runtime, and the field is the
+    // guard for native-only calls.
+    isTauriRuntime: isTauri(),
     isAndroid,
     hasTray: platform === "desktop",
     hasGlobalHotkeys: !isAndroid,

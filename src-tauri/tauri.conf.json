@@ -42,8 +42,7 @@
       "icons/icon.ico"
     ],
     "android": {
-      "minSdkVersion": 24,
-      "versionCode": 1008000
+      "minSdkVersion": 24
     }
   },
   "plugins": {

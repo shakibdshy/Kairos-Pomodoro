@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useNotificationStore } from "@/features/notifications/use-notification-store";
+import { useSettingsStore } from "@/features/settings/use-settings-store";
+import { sendNotification } from "@/lib/notifications";
 import { setPlatformOverride } from "@/lib/platform";
 
 const plugin = vi.hoisted(() => ({
@@ -88,5 +90,39 @@ describe("notification permission store", () => {
     db.getSetting.mockResolvedValue("garbage");
     await useNotificationStore.getState().loadPromptChoice();
     expect(useNotificationStore.getState().promptChoice).toBeNull();
+  });
+});
+
+describe("automatic notification senders on Android", () => {
+  beforeEach(() => {
+    useSettingsStore.setState({
+      settings: {
+        ...useSettingsStore.getState().settings,
+        soundEnabled: false,
+      },
+    });
+  });
+
+  it("never requests permission when permission is off (Not now is respected)", async () => {
+    makeTauri();
+    setPlatformOverride("android");
+    plugin.isPermissionGranted.mockResolvedValue(false);
+    plugin.requestPermission.mockResolvedValue("granted");
+
+    await sendNotification("focus-complete", "body");
+
+    expect(plugin.requestPermission).not.toHaveBeenCalled();
+    expect(plugin.sendNotification).not.toHaveBeenCalled();
+  });
+
+  it("sends without prompting when permission is already granted", async () => {
+    makeTauri();
+    setPlatformOverride("android");
+    plugin.isPermissionGranted.mockResolvedValue(true);
+
+    await sendNotification("focus-complete", "body");
+
+    expect(plugin.requestPermission).not.toHaveBeenCalled();
+    expect(plugin.sendNotification).toHaveBeenCalledTimes(1);
   });
 });

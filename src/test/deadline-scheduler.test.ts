@@ -99,6 +99,29 @@ describe("deadline scheduler", () => {
     expect(plugin.removeActive).toHaveBeenCalledWith([{ id: 1001 }]);
   });
 
+  it("does not arm an in-flight schedule after a cancel", async () => {
+    setPlatformOverride("android");
+    vi.setSystemTime(T0);
+    let releaseChannel: () => void = () => {};
+    plugin.createChannel.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          releaseChannel = resolve;
+        }),
+    );
+
+    const scheduling = schedulePhaseEnd(T0 + 600_000, "work", 10);
+    await vi.waitFor(() => {
+      expect(plugin.createChannel).toHaveBeenCalled();
+    });
+    // Pause/Skip arrives while the native channel call is still in flight.
+    await cancelPhaseEnd();
+    releaseChannel();
+    await scheduling;
+
+    expect(plugin.sendNotification).not.toHaveBeenCalled();
+  });
+
   it("never throws when the plugin fails — the timer keeps reconciling", async () => {
     setPlatformOverride("android");
     plugin.isPermissionGranted.mockRejectedValue(new Error("no runtime"));

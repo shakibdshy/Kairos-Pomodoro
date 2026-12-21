@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NotificationPrePrompt } from "@/components/timer/notification-pre-prompt";
 import { useNotificationStore } from "@/features/notifications/use-notification-store";
+import { setDeadlineScheduler } from "@/features/timer/deadline-scheduler";
 import { useTimerStore } from "@/features/timer/use-timer-store";
 import { setPlatformOverride } from "@/lib/platform";
 
@@ -43,6 +44,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  setDeadlineScheduler(null);
   cleanup();
   setPlatformOverride(null);
 });
@@ -96,6 +98,29 @@ describe("Android notification pre-prompt", () => {
     expect(
       useNotificationStore.getState().requestPermission,
     ).not.toHaveBeenCalled();
+  });
+
+  it("re-arms the running phase's deadline after Allow", async () => {
+    const schedulePhaseEnd = vi.fn().mockResolvedValue(undefined);
+    setDeadlineScheduler({
+      schedulePhaseEnd,
+      cancelPhaseEnd: vi.fn().mockResolvedValue(undefined),
+    });
+    const deadlineAt = Date.now() + 600_000;
+    useTimerStore.setState({
+      status: "running",
+      phase: "work",
+      secondsRemaining: 600,
+      totalSeconds: 600,
+      deadlineAt,
+    });
+    setPermission("denied");
+    render(<NotificationPrePrompt />);
+
+    fireEvent.click(screen.getByText("Allow"));
+    await vi.waitFor(() => {
+      expect(schedulePhaseEnd).toHaveBeenCalledWith(deadlineAt, "work", 10);
+    });
   });
 
   it("stays hidden when permission is already granted", () => {

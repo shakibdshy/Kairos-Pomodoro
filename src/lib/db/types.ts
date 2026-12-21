@@ -13,6 +13,7 @@ export interface Session {
   intention: string | null;
   mood: string | null;
   notes: string | null;
+  pomo_recorded?: number;
 }
 
 export interface Category {

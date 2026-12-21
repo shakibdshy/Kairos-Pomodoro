@@ -9,7 +9,7 @@ title: Privacy Policy
 
 **Effective Date:** December 20, 2026
 **App:** Kairos-Pomodoro
-**Version:** 1.8.0
+**Version:** 1.0.0 (Android) · 1.8.0 (desktop)
 **Platforms:** Android, macOS, Windows, Linux
 
 ---

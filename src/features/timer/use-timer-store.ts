@@ -40,7 +40,12 @@ import {
   DEFAULT_WORK_SEC,
 } from "@/lib/constants";
 import type { Category } from "@/lib/db";
-import { getCategory, getSession, getTasks } from "@/lib/db";
+import {
+  claimSessionPomoCompletion,
+  getCategory,
+  getSession,
+  getTasks,
+} from "@/lib/db";
 import { getPlatformCapabilities } from "@/lib/platform";
 
 interface TimerStore {
@@ -83,6 +88,12 @@ interface TimerStore {
   confirmStartNextPhase: (mood?: string, notes?: string) => Promise<void>;
   addFiveMinutes: () => void;
   endWithoutBreak: () => Promise<void>;
+  /**
+   * Arm the deadline alarm for the live phase again. Used after the user
+   * grants notification permission from the pre-prompt or Settings: the first
+   * scheduling attempt ran before permission existed, so it silently skipped.
+   */
+  armCurrentDeadline: () => void;
   reconcile: (options?: { now?: number; foreground?: boolean }) => void;
   /**
    * Rebuild the timer from a persisted live snapshot after an Android process
@@ -213,6 +224,100 @@ export const useTimerStore = create<TimerStore>((set, get) => {
   }
 
   /**
+   * Enter overtime from a policy result. Shared by Pause and the adjustment
+   * actions, which can cross the deadline during their reconcile step.
+   */
+  function applyCompletion(policy: TimerPolicyState) {
+    const state = get();
+    notifyPhaseComplete(state.phase, Math.round(state.totalSeconds / 60), {
+      systemNotification: !getPlatformCapabilities().usesDeadlineTimer,
+    });
+    engine.terminate();
+    applyPolicyFields(policy);
+    engine.startOvertime(policy.overtimeSeconds, { usesDeadlineTimer: true });
+    persistSnapshot();
+  }
+
+  /**
+   * Advance to the next phase after a completed session. A user-driven Skip
+   * closes the row, cancels the armed deadline alarm and sends the skipped
+   * notification; an automatic auto-start transition keeps the completion
+   * alert intact and stays silent (the chime and the armed alarm already
+   * carried it).
+   */
+  function advancePhase(options: { userInitiated: boolean }) {
+    const state = get();
+    const {
+      phase,
+      secondsRemaining,
+      activeTaskId,
+      completedPomos,
+      overtimeSeconds,
+    } = state;
+
+    const completed = secondsRemaining <= 0 || overtimeSeconds > 0;
+    const elapsed = focusedSeconds(state);
+    // Close the row this session opened. Writing a second row here is what
+    // turned one skip into two sessions, and the stray row still counted
+    // toward the daily score's started total.
+    // Fire-and-forget by design (skip must not block on the DB write), but a
+    // failed write must not surface as an unhandled rejection.
+    if (state.currentSessionId) {
+      void SessionService.end(state.currentSessionId, elapsed, completed).catch(
+        (err) => {
+          console.error("[Timer] Failed to close skipped session:", err);
+        },
+      );
+    }
+
+    if (completed) {
+      recordPomoCompletion(phase, activeTaskId);
+      if (options.userInitiated) notifySkipped(phase);
+    }
+
+    engine.terminate();
+    if (options.userInitiated) {
+      // The phase ends here: drop the snapshot and the deadline alarm before
+      // the (possibly async) next start persists its own, so the queues keep
+      // the right order. Automatic advancement leaves the alarm alone so the
+      // completed phase's deadline alert still stands.
+      clearSnapshot();
+      cancelDeadline();
+    } else {
+      clearSnapshot();
+    }
+
+    const newPomos =
+      phase === "work" && completed ? completedPomos + 1 : completedPomos;
+    const next = getNextPhase(
+      phase,
+      newPomos,
+      state.durations,
+      useSettingsStore.getState().settings.pomosBeforeLongBreak,
+      // A long break requires this skip to have completed a pomodoro.
+      completed,
+    );
+
+    set({
+      phase: next.phase,
+      status: phase === "work" && completed ? "running" : "idle",
+      secondsRemaining: next.duration,
+      totalSeconds: next.duration,
+      completedPomos: newPomos,
+      currentSessionId: null,
+      startedAt: null,
+      overtimeSeconds: 0,
+      deadlineAt: null,
+      overtimeAnchorAt: null,
+      lastObservedAt: null,
+    });
+
+    if (phase === "work" && completed) {
+      void get().start(next.duration);
+    }
+  }
+
+  /**
    * Reconcile the live Android timer against the wall clock. Safe to call when
    * hidden/visible and on worker ticks; desktop ignores it and keeps worker
    * suspend-gap semantics.
@@ -251,7 +356,7 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       engine.terminate();
       applyPolicyFields(result.state);
       if (result.autoStartBreak) {
-        get().skip();
+        advancePhase({ userInitiated: false });
         return;
       }
       engine.startOvertime(result.state.overtimeSeconds, {
@@ -381,26 +486,32 @@ export const useTimerStore = create<TimerStore>((set, get) => {
     pause: () => {
       const state = get();
       const usesDeadlineTimer = getPlatformCapabilities().usesDeadlineTimer;
-      engine.pause();
-      if (usesDeadlineTimer) {
-        const now = Date.now();
-        const policy = pauseTimer(toPolicy(state), now, {
-          usesDeadlineTimer: true,
-        });
-        applyPolicyFields(policy);
-        persistSnapshot();
-        // Paused time never elapses, so the deadline alarm has nothing to
-        // fire for until Resume re-arms it.
-        cancelDeadline();
+      if (!usesDeadlineTimer) {
+        engine.pause();
+        set({ status: "paused" });
         return;
       }
-      set({ status: "paused" });
+      const now = Date.now();
+      const policy = pauseTimer(toPolicy(state), now, {
+        usesDeadlineTimer: true,
+      });
+      // The deadline may have passed before the pause landed; treat that as
+      // completion (overtime) rather than freezing a finished phase.
+      if (state.status === "running" && policy.status === "focus_complete") {
+        applyCompletion(policy);
+        return;
+      }
+      engine.pause();
+      applyPolicyFields(policy);
+      persistSnapshot();
+      // Paused time never elapses, so the deadline alarm has nothing to
+      // fire for until Resume re-arms it.
+      cancelDeadline();
     },
 
     resume: () => {
       const state = get();
       const usesDeadlineTimer = getPlatformCapabilities().usesDeadlineTimer;
-      engine.resume();
       if (
         usesDeadlineTimer &&
         (state.status === "paused" || state.status === "running")
@@ -410,6 +521,14 @@ export const useTimerStore = create<TimerStore>((set, get) => {
           usesDeadlineTimer: true,
         });
         applyPolicyFields(policy);
+        // Recreate the worker from the authoritative policy remaining and
+        // deadline. A paused session restored after process death has no
+        // worker at all, and an existing worker can hold a different deadline
+        // than the policy after a pause/resume boundary.
+        engine.start(policy.secondsRemaining, {
+          usesDeadlineTimer: true,
+          deadlineAt: policy.deadlineAt ?? undefined,
+        });
         persistSnapshot();
         scheduleDeadline(
           policy.deadlineAt,
@@ -418,76 +537,12 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         );
         return;
       }
+      engine.resume();
       set({ status: "running" });
     },
 
     skip: () => {
-      const state = get();
-      const {
-        phase,
-        secondsRemaining,
-        activeTaskId,
-        completedPomos,
-        overtimeSeconds,
-      } = state;
-
-      const completed = secondsRemaining <= 0 || overtimeSeconds > 0;
-      const elapsed = focusedSeconds(state);
-      // Close the row this session opened. Writing a second row here is what
-      // turned one skip into two sessions, and the stray row still counted
-      // toward the daily score's started total.
-      // Fire-and-forget by design (skip must not block on the DB write), but a
-      // failed write must not surface as an unhandled rejection.
-      if (state.currentSessionId) {
-        void SessionService.end(
-          state.currentSessionId,
-          elapsed,
-          completed,
-        ).catch((err) => {
-          console.error("[Timer] Failed to close skipped session:", err);
-        });
-      }
-
-      if (completed) {
-        recordPomoCompletion(phase, activeTaskId);
-        notifySkipped(phase);
-      }
-
-      engine.terminate();
-      // The phase ends here: drop the snapshot and the deadline alarm before
-      // the (possibly async) next start persists its own, so the queues keep
-      // the right order.
-      clearSnapshot();
-      cancelDeadline();
-
-      const newPomos =
-        phase === "work" && completed ? completedPomos + 1 : completedPomos;
-      const next = getNextPhase(
-        phase,
-        newPomos,
-        state.durations,
-        useSettingsStore.getState().settings.pomosBeforeLongBreak,
-        // A long break requires this skip to have completed a pomodoro.
-        completed,
-      );
-
-      set({
-        phase: next.phase,
-        status: phase === "work" && completed ? "running" : "idle",
-        secondsRemaining: next.duration,
-        totalSeconds: next.duration,
-        completedPomos: newPomos,
-        currentSessionId: null,
-        startedAt: null,
-        overtimeSeconds: 0,
-        deadlineAt: null,
-        overtimeAnchorAt: null,
-        lastObservedAt: null,
-      });
-
-      if (phase === "work" && completed) {
-        void get().start(next.duration);
-      }
+      advancePhase({ userInitiated: true });
     },
 
     reset: () => {
@@ -610,14 +665,25 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       } else {
         if (getPlatformCapabilities().usesDeadlineTimer) {
           const now = Date.now();
-          const policy = adjustTimer(toPolicy(get()), deltaSec, now, {
+          const current = get();
+          const policy = adjustTimer(toPolicy(current), deltaSec, now, {
             usesDeadlineTimer: true,
           });
+          // A negative adjustment can cross the deadline; enter overtime
+          // instead of issuing more countdown commands to a finished phase.
+          if (
+            current.status === "running" &&
+            policy.status === "focus_complete"
+          ) {
+            applyCompletion(policy);
+            return;
+          }
           applyPolicyFields(policy);
           persistSnapshot();
-          // A running adjustment moves the deadline, so the alarm moves with
-          // it; while paused there is nothing to fire for.
+          // A running adjustment moves the deadline, so the worker and the
+          // alarm move with it; while paused there is nothing to fire for.
           if (policy.status === "running" && policy.deadlineAt !== null) {
+            engine.setDeadline(policy.deadlineAt);
             scheduleDeadline(
               policy.deadlineAt,
               policy.phase,
@@ -626,23 +692,23 @@ export const useTimerStore = create<TimerStore>((set, get) => {
           } else {
             cancelDeadline();
           }
-        } else {
-          set((s) => {
-            // Adjustments must never invent focused time: clamp the remaining
-            // first, then rebuild the total as focused-so-far plus that
-            // remaining, with no floor — a session that has focused nothing and
-            // has nothing left records 0, not 1. Focused-so-far deliberately
-            // excludes overtime — focusedSeconds() adds it back at finish, and
-            // baking it into the total would double-count it. Progress rings
-            // guard a zero total themselves.
-            const focused = s.totalSeconds - s.secondsRemaining;
-            const newRemaining = Math.max(0, s.secondsRemaining + deltaSec);
-            return {
-              totalSeconds: focused + newRemaining,
-              secondsRemaining: newRemaining,
-            };
-          });
+          return;
         }
+        set((s) => {
+          // Adjustments must never invent focused time: clamp the remaining
+          // first, then rebuild the total as focused-so-far plus that
+          // remaining, with no floor — a session that has focused nothing and
+          // has nothing left records 0, not 1. Focused-so-far deliberately
+          // excludes overtime — focusedSeconds() adds it back at finish, and
+          // baking it into the total would double-count it. Progress rings
+          // guard a zero total themselves.
+          const focused = s.totalSeconds - s.secondsRemaining;
+          const newRemaining = Math.max(0, s.secondsRemaining + deltaSec);
+          return {
+            totalSeconds: focused + newRemaining,
+            secondsRemaining: newRemaining,
+          };
+        });
         if (status === "running" || status === "paused") {
           engine.addTime(deltaSec);
         }
@@ -653,8 +719,6 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       const state = get();
       const { currentSessionId, activeTaskId, phase } = state;
       engine.terminate();
-      clearSnapshot();
-      cancelDeadline();
 
       if (currentSessionId) {
         await SessionService.finish(
@@ -663,8 +727,15 @@ export const useTimerStore = create<TimerStore>((set, get) => {
           mood,
           notes,
         );
+        // Only drop recovery state once the finish write has committed; a
+        // failed write keeps the snapshot and row so the next launch retries.
+        clearSnapshot();
+        cancelDeadline();
         notifySessionComplete();
         recordPomoCompletion(phase, activeTaskId);
+      } else {
+        clearSnapshot();
+        cancelDeadline();
       }
 
       const duration = getPhaseDuration("work", state.durations);
@@ -719,8 +790,6 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       const state = get();
       const { currentSessionId, activeTaskId, phase } = state;
       engine.terminate();
-      clearSnapshot();
-      cancelDeadline();
 
       if (currentSessionId) {
         await SessionService.finish(
@@ -729,7 +798,12 @@ export const useTimerStore = create<TimerStore>((set, get) => {
           mood,
           notes,
         );
+        clearSnapshot();
+        cancelDeadline();
         recordPomoCompletion(phase, activeTaskId);
+      } else {
+        clearSnapshot();
+        cancelDeadline();
       }
 
       const newPomos =
@@ -765,40 +839,56 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       if (overtimeSeconds > 0 || state.secondsRemaining <= 0) {
         engine.terminate();
         void get().start(5 * 60);
-      } else {
-        const addedSec = 5 * 60;
-        engine.addTime(addedSec);
-        if (getPlatformCapabilities().usesDeadlineTimer) {
-          const now = Date.now();
-          const policy = adjustTimer(toPolicy(state), addedSec, now, {
-            usesDeadlineTimer: true,
-          });
-          applyPolicyFields(policy);
-          persistSnapshot();
+        return;
+      }
+      const addedSec = 5 * 60;
+      if (getPlatformCapabilities().usesDeadlineTimer) {
+        const now = Date.now();
+        const current = get();
+        const policy = adjustTimer(toPolicy(current), addedSec, now, {
+          usesDeadlineTimer: true,
+        });
+        if (
+          current.status === "running" &&
+          policy.status === "focus_complete"
+        ) {
+          applyCompletion(policy);
+          return;
+        }
+        applyPolicyFields(policy);
+        persistSnapshot();
+        if (policy.status === "running" && policy.deadlineAt !== null) {
+          engine.setDeadline(policy.deadlineAt);
           scheduleDeadline(
             policy.deadlineAt,
             policy.phase,
             Math.round(policy.totalSeconds / 60),
           );
         } else {
-          set((s) => ({
-            totalSeconds: s.totalSeconds + addedSec,
-            secondsRemaining: s.secondsRemaining + addedSec,
-          }));
+          cancelDeadline();
         }
+        return;
       }
+      engine.addTime(addedSec);
+      set((s) => ({
+        totalSeconds: s.totalSeconds + addedSec,
+        secondsRemaining: s.secondsRemaining + addedSec,
+      }));
     },
 
     endWithoutBreak: async () => {
       const state = get();
       const { currentSessionId, activeTaskId, phase } = state;
       engine.terminate();
-      clearSnapshot();
-      cancelDeadline();
 
       if (currentSessionId) {
         await SessionService.finish(currentSessionId, focusedSeconds(state));
+        clearSnapshot();
+        cancelDeadline();
         recordPomoCompletion(phase, activeTaskId);
+      } else {
+        clearSnapshot();
+        cancelDeadline();
       }
 
       const duration = getPhaseDuration("work", state.durations);
@@ -919,7 +1009,13 @@ export const useTimerStore = create<TimerStore>((set, get) => {
       const endedAtMs = deadlineAt ?? now;
       try {
         const existing = await getSession(snapshot.sessionId);
-        if (existing && existing.ended_at === null) {
+        if (!existing) {
+          // No row to finish (data wipe or an earlier sweep): nothing to
+          // restore the timer to, so just drop the stale snapshot.
+          await clearLiveTimerSnapshot();
+          return;
+        }
+        if (existing.ended_at === null) {
           await SessionService.finish(
             snapshot.sessionId,
             Math.max(0, snapshot.totalSeconds),
@@ -927,12 +1023,15 @@ export const useTimerStore = create<TimerStore>((set, get) => {
             undefined,
             endedAtMs,
           );
-          recordPomoCompletion(snapshot.phase, snapshot.activeTaskId);
-        } else if (!existing) {
-          // No row to finish (data wipe or an earlier sweep): nothing to
-          // restore the timer to, so just drop the stale snapshot.
-          await clearLiveTimerSnapshot();
-          return;
+        }
+        // Task progress is claimed durably on the session row. A crash
+        // between the finish write and this increment therefore still records
+        // the pomodoro on the next launch, and a retry never double-counts.
+        if (await claimSessionPomoCompletion(snapshot.sessionId)) {
+          recordPomoCompletion(
+            snapshot.phase,
+            existing.task_id ?? snapshot.activeTaskId,
+          );
         }
       } catch (err) {
         // Recording failed: leave the snapshot in place so the next launch
@@ -955,9 +1054,20 @@ export const useTimerStore = create<TimerStore>((set, get) => {
         overtimeSeconds: 0,
         overtimeAnchorAt: endedAtMs,
       });
-      // The deadline already passed: whatever the dead process armed is now
-      // stale — the tray alert (if it fired) is dropped with the pending one.
-      cancelDeadline();
+      // Deliberately no cancelDeadline(): this deadline passing is completion,
+      // not a user exit. The armed alarm (or the tray alert it already
+      // posted) is still the true completion alert for this restored session.
+    },
+
+    armCurrentDeadline: () => {
+      const state = get();
+      if (!getPlatformCapabilities().usesDeadlineTimer) return;
+      if (state.status !== "running" || state.deadlineAt === null) return;
+      scheduleDeadline(
+        state.deadlineAt,
+        state.phase,
+        Math.round(state.totalSeconds / 60),
+      );
     },
 
     reconcile: (options) => {

@@ -249,8 +249,10 @@ describe("live timer persistence and process-death restore (real SQLite)", () =>
     expect(state.overtimeSeconds).toBe(0);
     expect(state.overtimeAnchorAt).toBe(T0 + 600_000);
     expect(await loadLiveTimerSnapshot()).toBeNull();
-    // The dead process's alarm is stale — it must not survive the restore.
-    expect(scheduler.cancelPhaseEnd).toHaveBeenCalled();
+    // Restoring an expired deadline is completion, not a user exit: the
+    // armed alarm (or the tray alert it already posted) is the true deadline
+    // alert and must not be cancelled.
+    expect(scheduler.cancelPhaseEnd).not.toHaveBeenCalled();
 
     // The task's pomo count moved exactly once.
     const tasks = await getTasksFor(taskId);
@@ -296,6 +298,14 @@ describe("live timer persistence and process-death restore (real SQLite)", () =>
     vi.setSystemTime(later);
     useTimerStore.getState().resume();
     expect(useTimerStore.getState().deadlineAt).toBe(later + 500_000);
+    // A restored paused session has no worker; Resume must create one anchored
+    // to the same deadline or the visible countdown never ticks or completes.
+    expect(mockWorker.postMessage).toHaveBeenCalledWith({
+      command: "start",
+      seconds: 500,
+      usesDeadlineTimer: true,
+      deadlineAt: later + 500_000,
+    });
   });
 
   it("restores a session that died during overtime and resumes its accrual", async () => {

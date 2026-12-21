@@ -1,4 +1,4 @@
-# Play Console declarations (Kairos-Pomodoro 1.8.0, Android)
+# Play Console declarations (Kairos-Pomodoro 1.0.0, Android)
 
 The record of what the Play Console forms must say, kept next to the code that
 makes each answer true. The owner transcribes these during submission (#69/#70).

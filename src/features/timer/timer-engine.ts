@@ -57,6 +57,12 @@ export class TimerEngine {
     }
   }
 
+  setDeadline(deadlineAt: number) {
+    if (this.worker) {
+      this.worker.postMessage({ command: "set_deadline", deadlineAt });
+    }
+  }
+
   startOvertime(startFrom = 0, options?: TimerEngineOptions) {
     this.terminateWorker();
     const worker = createTimerWorker();

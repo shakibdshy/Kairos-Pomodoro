@@ -167,6 +167,28 @@ describe("timer reconciliation policy", () => {
     expect(beforeEnd.state.status).toBe("running");
   });
 
+  it("shifts the unrounded deadline so the worker and policy cannot drift", () => {
+    const adjusted = adjustTimer(androidState(600), 300, T0 + 100_500, {
+      usesDeadlineTimer: true,
+    });
+    // Deadline moves from T0+600000 to T0+900000, not to T0+900500 as a
+    // rebuild from ceil-rounded remaining would produce.
+    expect(adjusted.deadlineAt).toBe(T0 + 900_000);
+    expect(adjusted.secondsRemaining).toBe(800);
+  });
+
+  it("treats a negative adjustment that crosses the deadline as completion", () => {
+    const adjusted = adjustTimer(androidState(600), -600, T0 + 10_000, {
+      usesDeadlineTimer: true,
+    });
+    expect(adjusted.status).toBe("focus_complete");
+    expect(adjusted.secondsRemaining).toBe(0);
+    expect(adjusted.deadlineAt).toBeNull();
+    expect(adjusted.overtimeSeconds).toBe(0);
+    expect(adjusted.overtimeAnchorAt).toBe(T0 + 10_000);
+    expect(adjusted.totalSeconds).toBe(10);
+  });
+
   it("carries an adjustment while paused without consulting a deadline", () => {
     const paused = pauseTimer(androidState(600), T0 + 100_000, {
       usesDeadlineTimer: true,

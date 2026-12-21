@@ -41,6 +41,7 @@ export {
   abandonSession,
   addLoggedSession,
   addSession,
+  claimSessionPomoCompletion,
   closeSession,
   deleteSession,
   finishSession,

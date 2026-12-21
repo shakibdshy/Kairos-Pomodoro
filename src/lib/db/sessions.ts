@@ -219,6 +219,24 @@ export async function reconcileStaleSessions(
   return stale.length;
 }
 
+/**
+ * Claim the one-time task pomodoro increment for a completed session. The
+ * UPDATE flips the durable marker only once, so a retry after a crash (or a
+ * double restore) cannot increment the same session's task twice, while a
+ * crash between finishing the row and incrementing the task still lets the
+ * next launch claim it.
+ */
+export async function claimSessionPomoCompletion(
+  sessionId: number,
+): Promise<boolean> {
+  const database = await getDb();
+  const result = await database.execute(
+    "UPDATE sessions SET pomo_recorded = 1 WHERE id = $1 AND pomo_recorded = 0",
+    [sessionId],
+  );
+  return (result.rowsAffected ?? 0) > 0;
+}
+
 /** Fetch one session row by id, or null when absent. Used by the process-death
  *  restore to detect a session that was already finished before a crash, so
  *  the same completion is never written twice. */

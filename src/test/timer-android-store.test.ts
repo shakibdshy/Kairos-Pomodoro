@@ -44,6 +44,7 @@ vi.mock("@/lib/db", () => ({
   closeSession: vi.fn().mockResolvedValue(undefined),
   abandonSession: vi.fn().mockResolvedValue(undefined),
   getSession: vi.fn().mockResolvedValue(null),
+  claimSessionPomoCompletion: vi.fn().mockResolvedValue(true),
   deleteSetting: vi.fn().mockResolvedValue(undefined),
   incrementTaskPomos: vi.fn().mockResolvedValue(undefined),
   getSessionsByDateRange: vi.fn().mockResolvedValue([]),
@@ -220,6 +221,11 @@ describe("timer store on Android deadline semantics", () => {
       seconds: DEFAULT_SHORT_BREAK_SEC,
       usesDeadlineTimer: true,
     });
+    // Automatic advancement is not a user Skip: no second system alert and
+    // the completed phase's armed deadline alarm is not cancelled.
+    const { sendNotification } = await import("@/lib/notifications");
+    expect(sendNotification).not.toHaveBeenCalled();
+    expect(mocks.scheduler.cancelPhaseEnd).not.toHaveBeenCalled();
   });
 
   it("does not auto-start a break after background completion", async () => {
@@ -292,27 +298,32 @@ describe("deadline notification scheduling across timer transitions", () => {
   it("cancels on skip, reset, phase change, finish, abandon and end-without-break", async () => {
     await useTimerStore.getState().start(600);
     useTimerStore.getState().skip();
-    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalledTimes(1);
 
     await useTimerStore.getState().start(600);
+    mocks.scheduler.cancelPhaseEnd.mockClear();
     useTimerStore.getState().reset();
-    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalledTimes(1);
 
     await useTimerStore.getState().start(600);
+    mocks.scheduler.cancelPhaseEnd.mockClear();
     useTimerStore.getState().setPhase("short_break");
-    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalledTimes(1);
 
     await useTimerStore.getState().start(600);
+    mocks.scheduler.cancelPhaseEnd.mockClear();
     await useTimerStore.getState().finishSession();
-    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalledTimes(1);
 
     await useTimerStore.getState().start(600);
+    mocks.scheduler.cancelPhaseEnd.mockClear();
     await useTimerStore.getState().abandonSession();
-    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalledTimes(1);
 
     useTimerStore.setState({ status: "focus_complete", secondsRemaining: 0 });
+    mocks.scheduler.cancelPhaseEnd.mockClear();
     await useTimerStore.getState().endWithoutBreak();
-    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalled();
+    expect(mocks.scheduler.cancelPhaseEnd).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the armed alarm through completion — it is the deadline alert", async () => {

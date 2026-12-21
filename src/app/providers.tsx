@@ -7,7 +7,10 @@ import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { useHotkeys } from "@/features/system/use-hotkeys";
 import { useNativeUI } from "@/features/system/use-native-ui";
 import { useTaskStore } from "@/features/tasks/use-task-store";
-import { loadLiveTimerSnapshot } from "@/features/timer/live-timer-snapshot";
+import {
+  type LiveTimerSnapshot,
+  loadLiveTimerSnapshot,
+} from "@/features/timer/live-timer-snapshot";
 import { useTimerStore } from "@/features/timer/use-timer-store";
 import { initDb, reconcileStaleSessions } from "@/lib/db";
 import { getPlatformCapabilities } from "@/lib/platform";
@@ -58,20 +61,23 @@ function useDbInit() {
         // once, or resume it) from an unclean-exit row the sweep should drop.
         let keepSessionId: number | null = null;
         if (getPlatformCapabilities().usesDeadlineTimer) {
-          const snapshot = await loadLiveTimerSnapshot().catch((err) => {
+          let snapshot: LiveTimerSnapshot | null = null;
+          try {
+            snapshot = await loadLiveTimerSnapshot();
+          } catch (err) {
+            // A failed read is not "no snapshot": sweeping now would delete
+            // the session row the snapshot still owns, and allowing a new
+            // start would overwrite the pending recovery state. Propagate to
+            // the Retry screen so the user can retry instead.
             console.warn("[Providers] Failed to read live timer:", err);
-            return null;
-          });
+            throw err;
+          }
           if (snapshot) {
             keepSessionId = snapshot.sessionId;
-            await useTimerStore
-              .getState()
-              .restoreLiveTimer(snapshot)
-              .catch((err) => {
-                // Recording failed: the snapshot and its row stay for the
-                // next launch, so the sweep must not delete the row now.
-                console.error("[Providers] Failed to restore live timer:", err);
-              });
+            // Deliberately not caught: a failed finalization must reach the
+            // Retry screen while the snapshot and row stay pending, rather
+            // than letting the user start a new session that replaces them.
+            await useTimerStore.getState().restoreLiveTimer(snapshot);
           }
         }
 

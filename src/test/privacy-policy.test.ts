@@ -18,8 +18,9 @@ function hostedPrivacyPolicy(): string {
     path.resolve(process.cwd(), "docs", "privacy.md"),
     "utf8",
   );
-  // Strip the Jekyll front matter that only exists for GitHub Pages.
-  return raw.replace(/^---\n[\s\S]*?\n---\n\n/, "");
+  // Strip the Jekyll front matter that only exists for GitHub Pages. Accept
+  // CRLF too: a Windows/autocrlf checkout must not fail the identity check.
+  return raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n\r?\n/, "");
 }
 
 describe("privacy policy", () => {

@@ -39,6 +39,9 @@ function createWorkerSandbox() {
     get tick() {
       return tick;
     },
+    get nowMs() {
+      return nowMs;
+    },
     advanceSeconds(s: number) {
       nowMs += s * 1000;
       if (tick) tick();
@@ -99,6 +102,46 @@ describe("timer worker script", () => {
 
     const lastTick = worker.posted.filter((m) => m.type === "tick").at(-1);
     expect(lastTick).toEqual({ type: "tick", remaining: 307 });
+  });
+
+  it("does not count a suspended gap as focus when paused on desktop", () => {
+    const worker = createWorkerSandbox();
+    worker.send({ command: "start", seconds: 10 });
+    // No tick fires during the suspension, so the next interval callback has
+    // not handed the gap back to targetEndTime yet.
+    worker.advanceSeconds(130);
+    worker.send({ command: "pause" });
+    // Desktop pause keeps the last known remaining (10s), not 0 from the
+    // unadjusted deadline.
+    worker.send({ command: "resume" });
+    worker.advanceSeconds(1);
+    const lastTick = worker.posted.filter((m) => m.type === "tick").at(-1);
+    expect(lastTick).toEqual({ type: "tick", remaining: 9 });
+  });
+
+  it("adopts the store's authoritative deadline on set_deadline", () => {
+    const worker = createWorkerSandbox();
+    worker.send({
+      command: "start",
+      seconds: 10,
+      usesDeadlineTimer: true,
+    });
+    worker.advanceSeconds(2);
+    worker.send({
+      command: "set_deadline",
+      deadlineAt: worker.nowMs + 20_000,
+    });
+    worker.advanceSeconds(1);
+
+    const lastTick = worker.posted.filter((m) => m.type === "tick").at(-1);
+    expect(lastTick).toEqual({ type: "tick", remaining: 19 });
+
+    // A deadline already in the past reports completion immediately.
+    worker.send({ command: "set_deadline", deadlineAt: worker.nowMs - 1 });
+    expect(worker.posted.filter((m) => m.type === "done").at(-1)).toEqual({
+      type: "done",
+      remaining: 0,
+    });
   });
 
   it("counts a long background gap on Android instead of treating it as suspend", () => {

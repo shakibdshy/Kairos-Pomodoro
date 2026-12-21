@@ -85,7 +85,10 @@ export const timerWorkerCode = `
     }
 
     if (e.data.command === "pause") {
-      if (interval) remaining = computeRemaining();
+      // Only the deadline timer may recompute here. On desktop the worker's
+      // targetEndTime can still include a suspended gap the interval callback
+      // has not handed back yet, so recomputing would count sleep as focus.
+      if (interval && usesDeadlineTimer) remaining = computeRemaining();
       clearInterval(interval);
       interval = null;
     }
@@ -111,6 +114,24 @@ export const timerWorkerCode = `
       overtime = e.data.startFrom || 0;
       usesDeadlineTimer = !!e.data.usesDeadlineTimer;
       startOvertime();
+    }
+
+    if (e.data.command === "set_deadline") {
+      // The store's reconciled policy deadline is authoritative: replace the
+      // worker's own copy so resume/adjustments cannot drift from it.
+      if (typeof e.data.deadlineAt === "number") {
+        targetEndTime = e.data.deadlineAt;
+        remaining = computeRemaining();
+        if (interval) {
+          if (remaining <= 0) {
+            clearInterval(interval);
+            interval = null;
+            self.postMessage({ type: "done", remaining: 0 });
+          } else {
+            self.postMessage({ type: "tick", remaining });
+          }
+        }
+      }
     }
 
     if (e.data.command === "add_time") {

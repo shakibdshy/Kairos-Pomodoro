@@ -80,8 +80,17 @@ function formatEndTime(date: Date): string {
   return `${hours}:${minutes}${suffix}`;
 }
 
+/**
+ * Generation counter for native schedule/cancel calls. Native calls are async
+ * (permission check, channel creation, then send), so a Pause/Skip/Reset can
+ * finish cancelling before an earlier schedule resumes. The latest transition
+ * wins: only the newest generation may arm or cancel.
+ */
+let scheduleGeneration = 0;
+
 const androidScheduler: DeadlineScheduler = {
   async schedulePhaseEnd(deadlineAt, phase, durationMinutes) {
+    const generation = ++scheduleGeneration;
     try {
       const plugin = await import("@tauri-apps/plugin-notification");
 
@@ -99,6 +108,8 @@ const androidScheduler: DeadlineScheduler = {
         importance: 4, // Importance.High
         vibration: true,
       });
+
+      if (generation !== scheduleGeneration) return;
 
       const fireAt = deadlineAt + SCHEDULE_GRACE_MS;
       if (fireAt <= Date.now()) return;
@@ -121,6 +132,7 @@ const androidScheduler: DeadlineScheduler = {
   },
 
   async cancelPhaseEnd() {
+    scheduleGeneration++;
     try {
       const plugin = await import("@tauri-apps/plugin-notification");
       // Drop the pending alarm and any already-fired tray notification, so a

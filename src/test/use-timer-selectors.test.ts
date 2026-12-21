@@ -26,6 +26,7 @@ vi.mock("@/lib/db", () => ({
   finishSession: vi.fn().mockResolvedValue(undefined),
   abandonSession: vi.fn().mockResolvedValue(undefined),
   getSession: vi.fn().mockResolvedValue(null),
+  claimSessionPomoCompletion: vi.fn().mockResolvedValue(true),
   deleteSetting: vi.fn().mockResolvedValue(undefined),
   incrementTaskPomos: vi.fn().mockResolvedValue(undefined),
   getSessionsByDateRange: vi.fn().mockResolvedValue([]),

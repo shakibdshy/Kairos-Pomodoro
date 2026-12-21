@@ -219,12 +219,41 @@ export function adjustTimer(
   const focused = base.totalSeconds - base.secondsRemaining;
   const secondsRemaining = Math.max(0, base.secondsRemaining + deltaSeconds);
   const totalSeconds = focused + secondsRemaining;
-  const deadlineAt =
-    base.status === "running"
-      ? secondsRemaining > 0
-        ? now + secondsRemaining * 1000
-        : now
-      : null;
+
+  if (base.status !== "running") {
+    // Paused: there is no deadline to move.
+    return {
+      ...base,
+      secondsRemaining,
+      totalSeconds,
+      deadlineAt: null,
+      lastObservedAt: now,
+    };
+  }
+
+  // Shift the authoritative (unrounded) deadline rather than rebuilding it
+  // from ceil-rounded remaining: the worker adds the adjustment to its own
+  // deadline, and a rebuilt one can land later than the worker's, leaving the
+  // timer stuck one second short of completion.
+  const currentDeadline = base.deadlineAt ?? now + base.secondsRemaining * 1000;
+  const deadlineAt = currentDeadline + deltaSeconds * 1000;
+
+  if (deadlineAt <= now) {
+    // The adjustment crossed the deadline: this is completion at the moment
+    // of the adjustment, not a running phase with zero seconds left. Elapsed
+    // time is already in `focused`, so overtime starts now instead of at the
+    // crossed deadline (which would double-count the elapsed seconds).
+    return {
+      ...base,
+      status: "focus_complete",
+      secondsRemaining: 0,
+      totalSeconds,
+      deadlineAt: null,
+      overtimeSeconds: 0,
+      overtimeAnchorAt: now,
+      lastObservedAt: now,
+    };
+  }
 
   return {
     ...base,
