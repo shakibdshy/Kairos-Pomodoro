@@ -10,7 +10,7 @@ import { isTauri } from "@/lib/tauri";
 /** The published, Android-inclusive privacy policy (#67). The Play listing
  *  links the same URL, so the in-app copy and the review-facing document
  *  cannot drift apart silently — a test keeps docs/privacy.md in sync. */
-export const PRIVACY_POLICY_URL =
+export const privacyPolicyUrl =
   "https://shakibdshy.github.io/Kairos-Pomodoro/privacy";
 
 type ClearState =
@@ -28,10 +28,10 @@ export function SettingsPrivacySection() {
   const handleOpenPrivacyPolicy = async () => {
     try {
       const { openUrl } = await import("@tauri-apps/plugin-opener");
-      await openUrl(PRIVACY_POLICY_URL);
+      await openUrl(privacyPolicyUrl);
     } catch {
       // Browser dev mode / web build has no opener — fall back to a plain tab.
-      window.open(PRIVACY_POLICY_URL, "_blank", "noopener");
+      window.open(privacyPolicyUrl, "_blank", "noopener");
     }
   };
 
