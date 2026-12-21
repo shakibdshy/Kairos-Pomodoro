@@ -1,6 +1,8 @@
 import { AlertTriangle, Download, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { flushLiveTimerWrites } from "@/features/timer/live-timer-snapshot";
+import { useTimerStore } from "@/features/timer/use-timer-store";
 import { exportBackup } from "@/lib/backup";
 import { WIPED_ITEM_LABELS, WIPED_TABLES } from "@/lib/data-wipe";
 import { getDb } from "@/lib/db";
@@ -39,6 +41,12 @@ export function SettingsPrivacySection() {
     if (!isTauri()) return;
     setState({ status: "clearing" });
     try {
+      // Stop any live timer and drain its queued snapshot writes before the
+      // delete. Otherwise a running worker or an in-flight snapshot write
+      // could re-persist session/settings rows after the tables are cleared.
+      useTimerStore.getState().reset();
+      await flushLiveTimerWrites();
+
       const db = await getDb();
 
       // All tables are attempted even if one fails, so a single failure cannot

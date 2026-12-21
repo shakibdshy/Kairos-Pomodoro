@@ -11,6 +11,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SettingsGeneralSection } from "@/components/settings/settings-general-section";
 import { SettingsNotifications } from "@/components/settings/settings-notifications-section";
 import { SettingsPrivacySection } from "@/components/settings/settings-privacy-section";
+import { setDeadlineScheduler } from "@/features/timer/deadline-scheduler";
+import {
+  loadLiveTimerSnapshot,
+  persistLiveTimerSnapshot,
+} from "@/features/timer/live-timer-snapshot";
+import { useTimerStore } from "@/features/timer/use-timer-store";
 import { WIPED_TABLES } from "@/lib/data-wipe";
 import { addTask, getDb } from "@/lib/db";
 import { setPlatformOverride } from "@/lib/platform";
@@ -151,6 +157,85 @@ describe("Settings on Android", () => {
         expect(rows).toEqual([]);
       }
     } finally {
+      teardown();
+    }
+  });
+
+  it("stops the live timer and drains snapshots before wiping on Android", async () => {
+    const teardown = await installRealDb();
+    const cancelPhaseEnd = vi.fn().mockResolvedValue(undefined);
+    setDeadlineScheduler({
+      schedulePhaseEnd: vi.fn().mockResolvedValue(undefined),
+      cancelPhaseEnd,
+    });
+    try {
+      makeTauri();
+      setPlatformOverride("android");
+      await addTask("live task", 1);
+
+      const now = Date.now();
+      useTimerStore.setState({
+        phase: "work",
+        status: "running",
+        secondsRemaining: 600,
+        totalSeconds: 600,
+        completedPomos: 0,
+        currentSessionId: null,
+        startedAt: now,
+        overtimeSeconds: 0,
+        deadlineAt: now + 600_000,
+        overtimeAnchorAt: null,
+        lastObservedAt: now,
+      });
+      // Leave a snapshot write queued as a running timer would.
+      const pendingWrite = persistLiveTimerSnapshot({
+        version: 1,
+        sessionId: 999,
+        phase: "work",
+        status: "running",
+        totalSeconds: 600,
+        secondsRemaining: 600,
+        deadlineAt: now + 600_000,
+        startedAt: now,
+        overtimeSeconds: 0,
+        overtimeAnchorAt: null,
+        activeTaskId: null,
+        categoryId: null,
+        customIntention: null,
+        completedPomos: 0,
+        savedAt: now,
+      });
+
+      render(<SettingsPrivacySection />);
+      fireEvent.click(screen.getByRole("button", { name: "Clear All Data" }));
+      fireEvent.click(
+        screen.getByRole("button", { name: "Delete Everything" }),
+      );
+
+      await waitFor(() =>
+        expect(screen.getByText(/All data cleared successfully/i)).toBeTruthy(),
+      );
+      await pendingWrite;
+
+      expect(useTimerStore.getState().status).toBe("idle");
+      expect(useTimerStore.getState().deadlineAt).toBeNull();
+      expect(cancelPhaseEnd).toHaveBeenCalled();
+      expect(await loadLiveTimerSnapshot()).toBeNull();
+      const db = await getDb();
+      expect(await db.select("SELECT * FROM settings")).toEqual([]);
+    } finally {
+      setDeadlineScheduler(null);
+      useTimerStore.setState({
+        status: "idle",
+        currentSessionId: null,
+        startedAt: null,
+        deadlineAt: null,
+        overtimeSeconds: 0,
+        overtimeAnchorAt: null,
+        lastObservedAt: null,
+        secondsRemaining: 1500,
+        totalSeconds: 1500,
+      });
       teardown();
     }
   });
