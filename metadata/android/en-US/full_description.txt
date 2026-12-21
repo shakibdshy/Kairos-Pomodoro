@@ -1,0 +1,26 @@
+Kairos-Pomodoro is a calm, considered Pomodoro focus timer that treats your attention and your data with the same care.
+
+PLAN AND FOCUS
+• Run Focus, Short Break, and Long Break phases with a beautiful, glanceable timer ring.
+• Attach each session to a task and an intention, so every Pomodoro has a purpose.
+• Adjust time on the fly — add or remove five minutes and the deadline moves with you.
+• Pause freezes the countdown; only time you actually focus counts.
+
+WORKS WHEN YOUR PHONE ISN'T LOOKING
+• Start a session, lock the screen, switch apps, put the phone in your pocket — your session keeps counting against its real deadline, and Kairos reconciles everything correctly when you come back.
+• A local notification tells you the moment a session or break ends, even with the screen off.
+
+TRACK WHAT MATTERS
+• Session history with daily and weekly stats, streaks, productivity score, and category breakdowns.
+• Time-block your day on the calendar and log planned focus blocks.
+• Reflect with a private journal, and earn badges for consistency.
+
+PRIVATE BY DESIGN
+• Everything — tasks, sessions, categories, settings, journal — is stored locally on your device in SQLite.
+• No accounts. No sign-in. No analytics. No tracking. No ads. No internet permission at all: the app never talks to a server.
+• Delete everything at any time from Settings → Privacy & Data.
+
+BUILT FOR ONE-HANDED CALM
+• A phone-first interface with bottom navigation, edge-to-edge layouts that respect your status and gesture bars, and touch-sized controls throughout.
+
+Kairos-Pomodoro is free, has no in-app purchases, and shows the same honest app whether you open it once or all day.

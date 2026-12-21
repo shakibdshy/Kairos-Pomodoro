@@ -21,7 +21,7 @@ test.describe("Settings", () => {
   });
 
   test("General tab shows theme picker and toggles", async ({ page }) => {
-    await page.getByRole("button", { name: "General" }).click();
+    await page.getByRole("button", { name: "General" }).first().click();
     await expect(page.getByText("Appearance")).toBeVisible();
     await expect(page.getByRole("button", { name: "Light" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Dark" })).toBeVisible();
@@ -37,7 +37,7 @@ test.describe("Settings", () => {
   });
 
   test("Hotkeys tab shows keyboard shortcuts", async ({ page }) => {
-    await page.getByRole("button", { name: "Hotkeys" }).click();
+    await page.getByRole("button", { name: "Hotkeys" }).first().click();
     await expect(page.getByText("Keyboard Shortcuts")).toBeVisible();
     await expect(page.getByText("Start / Pause Timer")).toBeVisible();
     await expect(page.getByText("Reset Timer")).toBeVisible();
@@ -45,10 +45,21 @@ test.describe("Settings", () => {
   });
 
   test("Privacy & Data tab shows clear data option", async ({ page }) => {
-    await page.getByRole("button", { name: "Privacy & Data" }).click();
+    await page.getByRole("button", { name: "Privacy & Data" }).first().click();
     await expect(
       page.getByRole("button", { name: "Clear All Data" }),
     ).toBeVisible();
+  });
+
+  test("desktop Clear All Data keeps the backup-first flow", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: "Privacy & Data" }).first().click();
+    await page.getByRole("button", { name: "Clear All Data" }).click();
+    await expect(
+      page.getByRole("button", { name: /Export First, Then Clear/i }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).click();
   });
 
   test("Notifications tab shows notification controls", async ({ page }) => {

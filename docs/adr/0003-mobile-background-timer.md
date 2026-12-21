@@ -1,0 +1,7 @@
+# Mobile timer counts background time as focused time
+
+On desktop, Kairos excludes gaps longer than 120 seconds in tick cadence as **Suspended time** (machine sleep or system throttling). On Android the WebView and timer worker freeze whenever the app is backgrounded or the screen locks, so that same rule would pause every running session the moment a phone is locked. We decided that on Android a running session is anchored to a wall-clock deadline: background, lock, and Doze time count as **Focused time**, only **Pause** excludes time, completion is reconciled from the deadline, and an exact local notification is scheduled to fire at the deadline. Desktop keeps its suspended-gap semantics unchanged.
+
+**Considered options**: keep desktop semantics on Android (rejected: breaks the core Pomodoro promise whenever the screen turns off); run only in the foreground with the screen kept awake (rejected: poor timer UX, battery drain); hold a foreground service with an ongoing notification (rejected for v1: Play Console foreground-service declaration and demo video, persistent notification, more than a deadline alert needs).
+
+**Consequences**: live timer state must survive process death and be reconciled on launch/resume; a scheduled notification must be cancelled or rescheduled on Pause, time adjustment, Skip, Reset, Finish, Abandon, and phase change; auto-start breaks advances only while the app is foregrounded; `GLOSSARY.md` records the platform distinction for **Suspended time**.

@@ -9,6 +9,14 @@ edition = "2021"
 name = "kairos_app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+# macOS 27's loader rejects dylibs whose debuginfo was stripped by cargo's
+# release profile ("mis-aligned LINKEDIT string pool" — rust-lang/rust#157750,
+# fixed in Rust 1.98). Keep debuginfo in the Rust artifacts; AGP strips the
+# ELF .so files during Android packaging and desktop bundling is not
+# affected by the loader bug. Remove this once the toolchain passes 1.98.
+[profile.release]
+strip = false
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
@@ -16,13 +24,15 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
 tauri-plugin-opener = "2"
 tauri-plugin-sql = { version = "2", features = ["sqlite"] }
-tauri-plugin-autostart = "2"
-tauri-plugin-global-shortcut = "2"
 tauri-plugin-notification = "2"
-tauri-plugin-window-state = "2"
-tauri-plugin-updater = "2"
-tauri-plugin-process = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-dialog = "2.7.1"
 tauri-plugin-fs = "2.5.1"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-autostart = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-window-state = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"

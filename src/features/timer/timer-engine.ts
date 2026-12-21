@@ -1,5 +1,12 @@
 import { createTimerWorker } from "@/features/timer/use-timer-worker";
 
+export interface TimerEngineOptions {
+  usesDeadlineTimer?: boolean;
+  /** Restore seam: restart a countdown against its original deadline instead
+   *  of now + seconds, so a process-death restore stays on the same anchor. */
+  deadlineAt?: number;
+}
+
 export interface TimerEngineCallbacks {
   onTick: (remaining: number) => void;
   onDone: () => void;
@@ -14,7 +21,7 @@ export class TimerEngine {
     this.callbacks = cb;
   }
 
-  start(seconds: number) {
+  start(seconds: number, options?: TimerEngineOptions) {
     this.terminate();
 
     const worker = createTimerWorker();
@@ -24,7 +31,15 @@ export class TimerEngine {
       if (type === "done") this.callbacks?.onDone();
       if (type === "overtime_tick") this.callbacks?.onOvertimeTick(overtime);
     };
-    worker.postMessage({ command: "start", seconds });
+    const startMessage: Record<string, unknown> = {
+      command: "start",
+      seconds,
+      usesDeadlineTimer: options?.usesDeadlineTimer ?? false,
+    };
+    if (options?.deadlineAt !== undefined) {
+      startMessage.deadlineAt = options.deadlineAt;
+    }
+    worker.postMessage(startMessage);
     this.worker = worker;
   }
 
@@ -42,7 +57,13 @@ export class TimerEngine {
     }
   }
 
-  startOvertime(startFrom = 0) {
+  setDeadline(deadlineAt: number) {
+    if (this.worker) {
+      this.worker.postMessage({ command: "set_deadline", deadlineAt });
+    }
+  }
+
+  startOvertime(startFrom = 0, options?: TimerEngineOptions) {
     this.terminateWorker();
     const worker = createTimerWorker();
     worker.onmessage = (e: MessageEvent) => {
@@ -50,7 +71,11 @@ export class TimerEngine {
       if (type === "overtime_tick") this.callbacks?.onOvertimeTick(overtime);
       if (type === "done") this.callbacks?.onDone();
     };
-    worker.postMessage({ command: "start_overtime", startFrom });
+    worker.postMessage({
+      command: "start_overtime",
+      startFrom,
+      usesDeadlineTimer: options?.usesDeadlineTimer ?? false,
+    });
     this.worker = worker;
   }
 

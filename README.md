@@ -370,6 +370,15 @@ Main persisted data:
 
 No external backend or cloud service is configured in this codebase.
 
+## Privacy
+
+Everything stays on your device: no accounts, no analytics, no ads, and the
+Android app makes no network requests at all. The desktop app's only outbound
+call is the optional update check. Read the full
+[privacy policy](https://shakibdshy.github.io/Kairos-Pomodoro/privacy) —
+also linked from the in-app Privacy & Data settings — or browse it in the
+repository as [PRIVACY.md](PRIVACY.md).
+
 ## Project Structure
 
 ```text

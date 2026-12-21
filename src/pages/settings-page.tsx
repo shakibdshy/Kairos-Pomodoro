@@ -19,6 +19,8 @@ import { SettingsSidebar } from "@/components/settings/settings-sidebar";
 import { MainLayout } from "@/components/template/main-layout";
 import { useNotificationStore } from "@/features/notifications/use-notification-store";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
+import { useTimerStore } from "@/features/timer/use-timer-store";
+import { getPlatformCapabilities } from "@/lib/platform";
 
 const TABS: SidebarTab[] = [
   { id: "general", label: "General", icon: Monitor },
@@ -31,6 +33,12 @@ const TABS: SidebarTab[] = [
 
 export function SettingsPage() {
   const [activeTab, setActiveTab] = useState("general");
+  const capabilities = getPlatformCapabilities();
+  const tabs = TABS.filter(
+    (tab) =>
+      (tab.id !== "hotkeys" || capabilities.hasGlobalHotkeys) &&
+      (tab.id !== "backup" || capabilities.hasFileBackup),
+  );
 
   const settings = useSettingsStore((s) => s.settings);
   const updateSetting = useSettingsStore((s) => s.updateSetting);
@@ -41,6 +49,7 @@ export function SettingsPage() {
   const requestNotifPermission = useNotificationStore(
     (s) => s.requestPermission,
   );
+  const armCurrentDeadline = useTimerStore((s) => s.armCurrentDeadline);
 
   return (
     <MainLayout>
@@ -55,14 +64,14 @@ export function SettingsPage() {
         </header>
 
         <SettingsMobileTabs
-          tabs={TABS}
+          tabs={tabs}
           activeTab={activeTab}
           onTabChange={setActiveTab}
         />
 
         <div className="flex-1 flex gap-6 lg:gap-8 min-h-0">
           <SettingsSidebar
-            tabs={TABS}
+            tabs={tabs}
             activeTab={activeTab}
             onTabChange={setActiveTab}
           />
@@ -94,7 +103,12 @@ export function SettingsPage() {
                     checking: notifChecking,
                     error: notifError,
                   }}
-                  requestPermission={requestNotifPermission}
+                  requestPermission={async () => {
+                    await requestNotifPermission();
+                    // Permission may have just been granted from Settings: arm
+                    // the running phase's deadline that scheduling skipped.
+                    armCurrentDeadline();
+                  }}
                   soundEnabled={settings.soundEnabled}
                   onSoundToggle={(v: boolean) =>
                     updateSetting("soundEnabled", v)

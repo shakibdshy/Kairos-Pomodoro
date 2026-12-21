@@ -11,7 +11,10 @@ import Database from "@tauri-apps/plugin-sql";
  * importing the plugin directly in the data layer.
  */
 export interface DbDriver {
-  execute(sql: string, params?: unknown[]): Promise<{ lastInsertId?: number }>;
+  execute(
+    sql: string,
+    params?: unknown[],
+  ): Promise<{ lastInsertId?: number; rowsAffected?: number }>;
   select<T>(sql: string, params?: unknown[]): Promise<T>;
 }
 

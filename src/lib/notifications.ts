@@ -1,5 +1,6 @@
 import { useNotificationStore } from "@/features/notifications/use-notification-store";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
+import { getPlatformCapabilities } from "@/lib/platform";
 import { isTauri } from "@/lib/tauri";
 
 type NotificationType = "session-complete" | "break-over" | "focus-complete";
@@ -59,7 +60,12 @@ export async function sendNotification(
         await import("@tauri-apps/plugin-notification");
 
       let granted = await isPermissionGranted();
-      if (!granted) {
+      // Android only ever asks through the explicit Allow pre-prompt or the
+      // Settings action. An automatic sender (finish, skip, auto-start) must
+      // never surface the system dialog — especially after the user chose
+      // "Not now". If permission is missing, the armed deadline alarm or the
+      // in-app chime still covers the user; there is just no system alert.
+      if (!granted && !getPlatformCapabilities().usesDeadlineTimer) {
         const permission = await requestPermission();
         granted = permission === "granted";
 

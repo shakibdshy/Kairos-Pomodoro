@@ -37,8 +37,15 @@ export const SessionService = {
     durationSec: number,
     mood?: string,
     notes?: string,
+    endedAtMs?: number,
   ): Promise<void> {
-    await dbFinishSession(sessionId, durationSec, mood, notes);
+    // Keep the arity unchanged when no explicit end moment is passed, so
+    // existing callers and their mocks observe the same call shape as before.
+    if (endedAtMs === undefined) {
+      await dbFinishSession(sessionId, durationSec, mood, notes);
+    } else {
+      await dbFinishSession(sessionId, durationSec, mood, notes, endedAtMs);
+    }
     const unlocked = await safeReconcile(sessionId);
     useAchievementStore.getState().enqueue(unlocked);
   },

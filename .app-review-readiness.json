@@ -1,0 +1,23 @@
+{
+  "build": "1.0.0 (1000000)",
+  "checked_on": "2026-12-20",
+  "enforce": false,
+  "checks": {
+    "demo_account": "n/a",
+    "live_backend": "n/a",
+    "review_notes": "pass",
+    "screenshots_match_build": "pass",
+    "account_deletion_device_test": "pass",
+    "privacy_labels_match_runtime": "pass",
+    "iap_reachable_by_reviewer": "n/a"
+  },
+  "notes": {
+    "demo_account": "The app requires no login and exposes every feature on first launch; Google Play reviewers can test the full app without credentials.",
+    "live_backend": "There is no backend. The Android release build does not even declare the INTERNET permission, so no network requests are possible; all data is local SQLite.",
+    "review_notes": "Play Console declaration answers live in docs/play-console-declarations.md and the submission walk-through in docs/play-submission-runbook.md.",
+    "screenshots_match_build": "Captured from the Android build running on the API 36 emulator (portrait, 1080x2160): timer, tasks, calendar, analytics, journal, settings — the same UI bundle ships in the release AAB; desktop-only features (tray, hotkeys, updater, backup) are hidden on Android and absent from the captures.",
+    "account_deletion_device_test": "Settings → Privacy & Data → Clear All Data wipes every table after confirmation; verified on the emulator (data-wipe e2e plus manual wipe with the DB re-inspected) and it works without a backup export on Android.",
+    "privacy_labels_match_runtime": "Data Safety answers are 'no data collected, no data shared': local-only SQLite, no accounts, no analytics, no ads, zero network requests on Android (no INTERNET permission in the release manifest), the only network call anywhere is the desktop-only optional update check. The hosted policy (docs/privacy.md) is kept byte-identical to PRIVACY.md by a test.",
+    "iap_reachable_by_reviewer": "The app has no in-app purchases, no ads, and no payments of any kind."
+  }
+}

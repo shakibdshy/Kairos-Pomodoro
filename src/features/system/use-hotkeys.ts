@@ -2,6 +2,7 @@ import { listen } from "@tauri-apps/api/event";
 import { useEffect } from "react";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { useTimerStore } from "@/features/timer/use-timer-store";
+import { getPlatformCapabilities } from "@/lib/platform";
 import { invokeHotkey, invokeUnregisterHotkey, isTauri } from "@/lib/tauri";
 
 export function useHotkeys() {
@@ -54,7 +55,7 @@ export function useHotkeys() {
   }, [status, start, pause, resume, reset, finishSession]);
 
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!getPlatformCapabilities().hasGlobalHotkeys || !isTauri()) return;
 
     invokeHotkey(hotkey).catch((e) =>
       console.warn("[Hotkeys] Failed to register global hotkey:", e),

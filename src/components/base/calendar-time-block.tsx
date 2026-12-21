@@ -114,7 +114,11 @@ export function CalendarTimeBlock({
       {/* Hover actions. They are siblings of the card button and stop
           propagation so their click never reaches the card or the grid cell
           underneath. */}
-      <div className="absolute top-1 right-1 flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+      {/* Hidden actions must not be hit-testable: the coarse-pointer 44px
+          floor enlarges them, and an invisible Delete button would otherwise
+          intercept a tap meant for the card. They become interactive only
+          while the group is hovered or holds focus. */}
+      <div className="absolute top-1 right-1 flex gap-0.5 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity">
         {onStartFocus && !isLogged && (
           <button
             type="button"

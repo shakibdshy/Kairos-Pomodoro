@@ -36,7 +36,10 @@ export async function installRealDb(): Promise<() => void> {
     async execute(sql, params = []) {
       const statement = db.prepare(sql);
       const result = statement.run(...(toNamedBinding(params) as never[]));
-      return { lastInsertId: Number(result.lastInsertRowid) };
+      return {
+        lastInsertId: Number(result.lastInsertRowid),
+        rowsAffected: Number(result.changes),
+      };
     },
     async select<T>(sql: string, params: unknown[] = []): Promise<T> {
       const statement = db.prepare(sql);

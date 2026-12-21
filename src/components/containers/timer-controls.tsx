@@ -9,6 +9,7 @@ import { TaskSelector } from "@/components/task-selector";
 import { FocusCompleteActions } from "@/components/timer/focus-complete-actions";
 import { FullscreenTaskLabel } from "@/components/timer/fullscreen-task-label";
 import { IdleActions } from "@/components/timer/idle-actions";
+import { NotificationPrePrompt } from "@/components/timer/notification-pre-prompt";
 import { RunningActions } from "@/components/timer/running-actions";
 import { useTimerSelectors } from "@/components/timer/use-timer-selectors";
 import { Button } from "@/components/ui/button";
@@ -237,6 +238,10 @@ export function TimerControls() {
         focusedDurationLabel={focusedDurationLabel}
         focusWindowLabel={focusWindowLabel}
       />
+
+      {/* Android first-start notification pre-prompt, shown only while a
+          session runs and the system permission is still undecided. */}
+      <NotificationPrePrompt />
     </m.div>
   );
 }

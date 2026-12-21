@@ -41,9 +41,11 @@ export {
   abandonSession,
   addLoggedSession,
   addSession,
+  claimSessionPomoCompletion,
   closeSession,
   deleteSession,
   finishSession,
+  getSession,
   getSessions,
   getTodaySessions,
   getWeekSessions,
@@ -52,7 +54,7 @@ export {
   startSession,
   updateLoggedSession,
 } from "./sessions";
-export { getSetting, setSetting } from "./settings";
+export { deleteSetting, getSetting, setSetting } from "./settings";
 export {
   addTask,
   deleteTask,

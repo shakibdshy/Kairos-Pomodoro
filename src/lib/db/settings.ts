@@ -16,3 +16,8 @@ export async function setSetting(key: string, value: string): Promise<void> {
     [key, value],
   );
 }
+
+export async function deleteSetting(key: string): Promise<void> {
+  const database = await getDb();
+  await database.execute("DELETE FROM settings WHERE key = $1", [key]);
+}

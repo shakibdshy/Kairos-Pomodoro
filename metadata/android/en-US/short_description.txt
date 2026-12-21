@@ -1,0 +1,1 @@
+A calm, private, offline focus timer with sessions, tasks, stats and journal.

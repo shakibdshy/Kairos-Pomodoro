@@ -1,8 +1,25 @@
 import type { TimerPhase } from "@/features/timer/timer-types";
 import { playChime, sendNotification } from "@/lib/notifications";
 
-export function notifyPhaseComplete(phase: TimerPhase, durationMin: number) {
+export interface PhaseCompleteOptions {
+  /**
+   * Android arms an exact alarm per phase deadline as the one system
+   * notification (it fires even when the app is backgrounded or killed), so
+   * the in-app completion must not send a second one — pass false to keep
+   * just the chime. Desktop has no scheduled alarm and keeps the immediate
+   * notification.
+   */
+  systemNotification?: boolean;
+}
+
+export function notifyPhaseComplete(
+  phase: TimerPhase,
+  durationMin: number,
+  options: PhaseCompleteOptions = {},
+) {
   playChime();
+
+  if (options.systemNotification === false) return;
 
   const phaseLabel = phase === "work" ? "focus" : phase.replace("_", " ");
   const isWorkPhase = phase === "work";

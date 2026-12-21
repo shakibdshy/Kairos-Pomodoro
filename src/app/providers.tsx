@@ -7,8 +7,13 @@ import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { useHotkeys } from "@/features/system/use-hotkeys";
 import { useNativeUI } from "@/features/system/use-native-ui";
 import { useTaskStore } from "@/features/tasks/use-task-store";
+import {
+  type LiveTimerSnapshot,
+  loadLiveTimerSnapshot,
+} from "@/features/timer/live-timer-snapshot";
 import { useTimerStore } from "@/features/timer/use-timer-store";
 import { initDb, reconcileStaleSessions } from "@/lib/db";
+import { getPlatformCapabilities } from "@/lib/platform";
 
 interface ProvidersProps {
   children: ReactNode;
@@ -28,28 +33,19 @@ function useDbInit() {
   const checkNotificationPermission = useNotificationStore(
     (s) => s.checkPermission,
   );
+  const loadNotificationPromptChoice = useNotificationStore(
+    (s) => s.loadPromptChoice,
+  );
 
   useEffect(() => {
     initDb()
       .then(async () => {
-        // A session row left open by an unclean exit has no recoverable focused
-        // time, so drop it instead of letting it count as a started session.
-        const swept = await reconcileStaleSessions().catch((err) => {
-          console.warn("[Providers] Failed to reconcile stale sessions:", err);
-          return 0;
-        });
-        if (swept > 0) {
-          console.warn(`[Providers] Reconciled ${swept} stale session row(s).`);
-        }
-      })
-      .then(() => {
-        return Promise.all([
+        await Promise.all([
           loadSettings(),
           loadTasks(),
           checkNotificationPermission(),
+          loadNotificationPromptChoice(),
         ]);
-      })
-      .then(() => {
         const { settings } = useSettingsStore.getState();
         useTimerStore
           .getState()
@@ -58,13 +54,59 @@ function useDbInit() {
             settings.shortBreakDuration,
             settings.longBreakDuration,
           );
+
+        // Restore a live timer persisted before an Android process death.
+        // This must happen before the stale-row sweep: the snapshot is what
+        // distinguishes an intentionally running session (finish it exactly
+        // once, or resume it) from an unclean-exit row the sweep should drop.
+        let keepSessionId: number | null = null;
+        if (getPlatformCapabilities().usesDeadlineTimer) {
+          let snapshot: LiveTimerSnapshot | null = null;
+          try {
+            snapshot = await loadLiveTimerSnapshot();
+          } catch (err) {
+            // A failed read is not "no snapshot": sweeping now would delete
+            // the session row the snapshot still owns, and allowing a new
+            // start would overwrite the pending recovery state. Propagate to
+            // the Retry screen so the user can retry instead.
+            console.warn("[Providers] Failed to read live timer:", err);
+            throw err;
+          }
+          if (snapshot) {
+            keepSessionId = snapshot.sessionId;
+            // Deliberately not caught: a failed finalization must reach the
+            // Retry screen while the snapshot and row stay pending, rather
+            // than letting the user start a new session that replaces them.
+            await useTimerStore.getState().restoreLiveTimer(snapshot);
+          }
+        }
+
+        // A session row left open by an unclean exit has no recoverable focused
+        // time, so drop it instead of letting it count as a started session.
+        const swept = await reconcileStaleSessions(keepSessionId).catch(
+          (err) => {
+            console.warn(
+              "[Providers] Failed to reconcile stale sessions:",
+              err,
+            );
+            return 0;
+          },
+        );
+        if (swept > 0) {
+          console.warn(`[Providers] Reconciled ${swept} stale session row(s).`);
+        }
         setState({ loading: false, error: null });
       })
       .catch((err) => {
         console.error("[Providers] Failed to initialize database:", err);
         setState({ loading: false, error: String(err) });
       });
-  }, [loadSettings, loadTasks, checkNotificationPermission]);
+  }, [
+    loadSettings,
+    loadTasks,
+    checkNotificationPermission,
+    loadNotificationPromptChoice,
+  ]);
 
   return state;
 }
@@ -105,6 +147,8 @@ export function Providers({ children }: ProvidersProps) {
     );
   }
 
+  const capabilities = getPlatformCapabilities();
+
   return (
     // LazyMotion + strict powers every m component in the app (sidebar, layout,
     // timer controls, focus stage). Without it those components render as
@@ -112,7 +156,11 @@ export function Providers({ children }: ProvidersProps) {
     // strict keeps anyone from reaching for the heavier motion components.
     <LazyMotion features={domMax} strict>
       <ThemeProvider>
-        <UpdateProvider>{children}</UpdateProvider>
+        {capabilities.hasUpdater ? (
+          <UpdateProvider>{children}</UpdateProvider>
+        ) : (
+          children
+        )}
       </ThemeProvider>
     </LazyMotion>
   );

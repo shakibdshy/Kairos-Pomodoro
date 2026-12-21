@@ -6,7 +6,7 @@ import { isTauri } from "@/lib/tauri";
 
 /** Schema version this build writes/accepts. Must stay in sync with schema.ts targetVersion. */
 export const BACKUP_FORMAT_VERSION = 1;
-export const BACKUP_SCHEMA_VERSION = 5;
+export const BACKUP_SCHEMA_VERSION = 6;
 export const BACKUP_APP_ID = "kairos";
 
 /** Tables that get dumped on export and re-inserted on restore, in dependency order. */
@@ -72,6 +72,7 @@ const TABLE_SPEC: Record<TableName, Record<string, ColumnSpec>> = {
     intention: { kind: "text", notNull: false },
     mood: { kind: "text", notNull: false },
     notes: { kind: "text", notNull: false },
+    pomo_recorded: { kind: "integer", notNull: true, min: 0 },
   },
   presets: {
     id: { kind: "integer", notNull: true },
@@ -143,6 +144,7 @@ const COLUMN_DEFAULTS: Record<string, Record<string, unknown>> = {
     phase: "work",
     duration_sec: 0,
     completed: 0,
+    pomo_recorded: 0,
   },
   categories: {
     name: "Untitled",

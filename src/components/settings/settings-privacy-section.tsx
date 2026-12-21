@@ -1,10 +1,19 @@
-import { AlertTriangle, Download } from "lucide-react";
+import { AlertTriangle, Download, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { flushLiveTimerWrites } from "@/features/timer/live-timer-snapshot";
+import { useTimerStore } from "@/features/timer/use-timer-store";
 import { exportBackup } from "@/lib/backup";
 import { WIPED_ITEM_LABELS, WIPED_TABLES } from "@/lib/data-wipe";
 import { getDb } from "@/lib/db";
+import { getPlatformCapabilities } from "@/lib/platform";
 import { isTauri } from "@/lib/tauri";
+
+/** The published, Android-inclusive privacy policy (#67). The Play listing
+ *  links the same URL, so the in-app copy and the review-facing document
+ *  cannot drift apart silently — a test keeps docs/privacy.md in sync. */
+export const privacyPolicyUrl =
+  "https://shakibdshy.github.io/Kairos-Pomodoro/privacy";
 
 type ClearState =
   | { status: "idle" }
@@ -16,11 +25,28 @@ type ClearState =
 export function SettingsPrivacySection() {
   const [state, setState] = useState<ClearState>({ status: "idle" });
   const [confirming, setConfirming] = useState(false);
+  const capabilities = getPlatformCapabilities();
+
+  const handleOpenPrivacyPolicy = async () => {
+    try {
+      const { openUrl } = await import("@tauri-apps/plugin-opener");
+      await openUrl(privacyPolicyUrl);
+    } catch {
+      // Browser dev mode / web build has no opener — fall back to a plain tab.
+      window.open(privacyPolicyUrl, "_blank", "noopener");
+    }
+  };
 
   const wipe = async () => {
     if (!isTauri()) return;
     setState({ status: "clearing" });
     try {
+      // Stop any live timer and drain its queued snapshot writes before the
+      // delete. Otherwise a running worker or an in-flight snapshot write
+      // could re-persist session/settings rows after the tables are cleared.
+      useTimerStore.getState().reset();
+      await flushLiveTimerWrites();
+
       const db = await getDb();
 
       // All tables are attempted even if one fails, so a single failure cannot
@@ -84,10 +110,23 @@ export function SettingsPrivacySection() {
       </h3>
       <div className="bg-sahara-bg/50 border border-sahara-border/15 rounded-xl md:rounded-2xl p-4 md:p-6 space-y-4">
         <p className="text-sm text-sahara-text-secondary leading-relaxed">
-          All your data is stored locally on this device using SQLite. No data
-          is sent to any external server; the only outbound request is the
-          optional update check, which you can turn off in General → Updates.
+          {capabilities.isAndroid
+            ? "All your data is stored locally on this device using SQLite. Kairos does not collect, transmit, or share any data. There is no update check and no network requests are made on Android."
+            : "All your data is stored locally on this device using SQLite. No data is sent to any external server; the only outbound request is the optional update check, which you can turn off in General → Updates."}
         </p>
+        {capabilities.isAndroid && (
+          <Button
+            variant="outline"
+            intent="sahara"
+            size="sm"
+            shape="rounded-xl"
+            onClick={() => void handleOpenPrivacyPolicy()}
+            className="gap-2 text-[11px]"
+          >
+            <ExternalLink className="size-3" />
+            Read the Privacy Policy
+          </Button>
+        )}
         <div className="pt-4 border-t border-sahara-border/20 space-y-3">
           {state.status === "cleared" ? (
             <p className="text-xs font-semibold text-green-600 uppercase tracking-wider">
@@ -117,7 +156,9 @@ export function SettingsPrivacySection() {
                       <p className="text-xs text-sahara-text-secondary">
                         This will <strong>permanently delete</strong> everything
                         stored on this device, including your settings and
-                        history. A backup is the only way to get it back.
+                        history.
+                        {capabilities.hasFileBackup &&
+                          " A backup is the only way to get it back."}
                       </p>
                       <ul className="list-disc pl-4 text-xs text-sahara-text-secondary space-y-0.5">
                         {WIPED_ITEM_LABELS.map((label) => (
@@ -143,21 +184,24 @@ export function SettingsPrivacySection() {
                       variant="solid"
                       intent="red"
                       size="xs"
+                      autoFocus={!capabilities.hasFileBackup}
                       onClick={handleClearConfirmed}
                     >
                       Delete Everything
                     </Button>
-                    <Button
-                      variant="solid"
-                      intent="sahara"
-                      size="xs"
-                      autoFocus
-                      onClick={handleExportFirst}
-                      className="gap-1.5"
-                    >
-                      <Download className="size-3" />
-                      Export First, Then Clear
-                    </Button>
+                    {capabilities.hasFileBackup && (
+                      <Button
+                        variant="solid"
+                        intent="sahara"
+                        size="xs"
+                        autoFocus
+                        onClick={handleExportFirst}
+                        className="gap-1.5"
+                      >
+                        <Download className="size-3" />
+                        Export First, Then Clear
+                      </Button>
+                    )}
                   </div>
                 </div>
               )}

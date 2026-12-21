@@ -54,6 +54,7 @@ const EXPECTED_SCHEMA: Record<number, ExpectedColumn[]> = {
   3: [{ table: "time_blocks" }, { table: "journal_entries" }],
   4: [{ table: "time_blocks", column: "session_id" }],
   5: [{ table: "badge_awards" }],
+  6: [{ table: "sessions", column: "pomo_recorded" }],
 };
 
 export async function readSchemaVersion(db: DbDriver): Promise<number> {
@@ -288,9 +289,15 @@ export async function initDb(): Promise<void> {
       )`,
       "CREATE INDEX IF NOT EXISTS idx_badge_awards_announced ON badge_awards(announced_at)",
     ],
+    6: [
+      // Durable marker for the one-time task pomodoro increment of a
+      // completed session. A process death between finishing the row and
+      // updating the task must not lose (or repeat) the increment.
+      "ALTER TABLE sessions ADD COLUMN pomo_recorded INTEGER NOT NULL DEFAULT 0",
+    ],
   };
 
-  const targetVersion = 5;
+  const targetVersion = 6;
 
   await applyMigrations(database, {
     currentVersion,

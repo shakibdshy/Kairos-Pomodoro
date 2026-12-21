@@ -31,7 +31,7 @@ A temporary halt of the countdown. Paused time counts toward neither focused tim
 _Avoid_: break (Break is a scheduled phase, not a user-initiated halt)
 
 **Suspended time**:
-Time during which the countdown was not running because the machine was asleep or the system throttled the timer. Counts toward neither focused time nor overtime.
+Time during which the countdown was not running because the desktop machine was asleep or the system throttled the timer. Counts toward neither focused time nor overtime. On mobile, backgrounding or locking the device does not suspend a running session; only Pause stops the countdown.
 _Avoid_: sleep, idle, background time, closed-lid time
 
 **Break**:
