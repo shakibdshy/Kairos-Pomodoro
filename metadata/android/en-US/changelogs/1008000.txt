@@ -1,0 +1,5 @@
+First release on Android!
+• Focus, short break and long break sessions that keep counting correctly when you lock the screen or switch apps.
+• Deadline notifications, even when the app is backgrounded.
+• Tasks, categories, calendar time-blocking, analytics, journal and badges.
+• Everything stays on your device: no accounts, no ads, no internet connection required.

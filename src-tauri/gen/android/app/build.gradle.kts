@@ -13,9 +13,25 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// Release signing reads the upload keystore from the environment so no
+// credential ever lands in the repository. Set TAURI_ANDROID_KEYSTORE_PATH,
+// TAURI_ANDROID_KEYSTORE_PASSWORD and TAURI_ANDROID_KEY_ALIAS before
+// building; without them the release bundle stays unsigned (local builds).
+
 android {
     compileSdk = 36
     namespace = "com.kairos.pomodoro.app"
+    signingConfigs {
+        create("release") {
+            val storeFilePath = System.getenv("TAURI_ANDROID_KEYSTORE_PATH")
+            if (storeFilePath != null) {
+                storeFile = file(storeFilePath)
+                storePassword = System.getenv("TAURI_ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("TAURI_ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("TAURI_ANDROID_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
         applicationId = "com.kairos.pomodoro.app"
@@ -38,6 +54,9 @@ android {
         }
         getByName("release") {
             isMinifyEnabled = true
+            if (System.getenv("TAURI_ANDROID_KEYSTORE_PATH") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 *fileTree(".") { include("**/*.pro") }
                     .plus(getDefaultProguardFile("proguard-android-optimize.txt"))
