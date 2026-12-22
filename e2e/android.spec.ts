@@ -70,4 +70,49 @@ test.describe("Android capability mode", () => {
       )
       .toContain("https://shakibdshy.github.io/Kairos-Pomodoro/privacy");
   });
+
+  test("applies native Android system-bar insets to safe-area spacing", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.evaluate(() => {
+      const hook = (
+        window as unknown as {
+          __kairosNativeInsets?: (insets: Record<string, number>) => void;
+        }
+      ).__kairosNativeInsets;
+      hook?.({ top: 52, right: 4, bottom: 24, left: 6 });
+    });
+
+    const values = await page.evaluate(() => {
+      const root = document.documentElement;
+      const nav = document.querySelector("nav.fixed");
+      const main = document.querySelector("#root > div");
+      return {
+        top: root.style.getPropertyValue("--kairos-inset-top"),
+        right: root.style.getPropertyValue("--kairos-inset-right"),
+        bottom: root.style.getPropertyValue("--kairos-inset-bottom"),
+        left: root.style.getPropertyValue("--kairos-inset-left"),
+        navPad: nav ? getComputedStyle(nav).paddingBottom : null,
+        navLeft: nav ? getComputedStyle(nav).left : null,
+        navRight: nav ? getComputedStyle(nav).right : null,
+        mainPadding: main
+          ? [
+              getComputedStyle(main).paddingTop,
+              getComputedStyle(main).paddingRight,
+              getComputedStyle(main).paddingLeft,
+            ]
+          : null,
+      };
+    });
+
+    expect(values.top).toBe("52px");
+    expect(values.right).toBe("4px");
+    expect(values.bottom).toBe("24px");
+    expect(values.left).toBe("6px");
+    expect(values.navPad).toBe("24px");
+    expect(values.navLeft).toBe("6px");
+    expect(values.navRight).toBe("4px");
+    expect(values.mainPadding).toEqual(["52px", "4px", "6px"]);
+  });
 });

@@ -23,7 +23,7 @@ export function MainLayout({ children }: MainLayoutProps) {
     // pt safe-area: Android's edge-to-edge status bar overlays the top of the
     // window, so the whole column starts below it (zero on desktop, where the
     // env() inset does not resolve).
-    <div className="flex h-screen bg-sahara-bg text-sahara-text font-sans overflow-hidden pt-[env(safe-area-inset-top)]">
+    <div className="flex h-screen bg-sahara-bg text-sahara-text font-sans overflow-hidden pt-[var(--kairos-safe-area-top)] pl-[var(--kairos-safe-area-left)] pr-[var(--kairos-safe-area-right)]">
       <Sidebar
         isCollapsed={isCollapsed}
         isFullscreenFocus={isFullscreenFocus}
@@ -38,7 +38,7 @@ export function MainLayout({ children }: MainLayoutProps) {
 
         <div
           className={cn(
-            "flex-1 scroll-smooth pb-20 md:pb-0",
+            "flex-1 scroll-smooth kairos-scroll-bottom",
             isFullscreenFocus ? "overflow-hidden" : "overflow-y-auto",
           )}
         >
@@ -51,7 +51,7 @@ export function MainLayout({ children }: MainLayoutProps) {
               initial={{ opacity: 0, scale: 0.8, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.8, y: 20 }}
-              className="absolute bottom-8 right-8 z-50"
+              className="absolute kairos-focus-exit right-8 z-50"
             >
               <Button
                 variant="outline"

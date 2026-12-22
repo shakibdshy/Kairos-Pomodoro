@@ -193,6 +193,26 @@
 
 :root {
   color-scheme: light dark;
+  /* Safe-area insets: trust env() where the WebView exposes it (display cutout,
+     and systemBars on WebView M144+), and fall back to the native Android
+     shell's WindowInsets values pushed to --kairos-inset-* (WebView 133 only
+     maps display-cutout insets). max() keeps both sources correct. */
+  --kairos-safe-area-top: max(
+    env(safe-area-inset-top, 0px),
+    var(--kairos-inset-top, 0px)
+  );
+  --kairos-safe-area-right: max(
+    env(safe-area-inset-right, 0px),
+    var(--kairos-inset-right, 0px)
+  );
+  --kairos-safe-area-bottom: max(
+    env(safe-area-inset-bottom, 0px),
+    var(--kairos-inset-bottom, 0px)
+  );
+  --kairos-safe-area-left: max(
+    env(safe-area-inset-left, 0px),
+    var(--kairos-inset-left, 0px)
+  );
 }
 
 body {
@@ -316,6 +336,31 @@ input[type="range"]::-webkit-slider-thumb {
   .kairos-modal-panel-in {
     animation-duration: 1ms;
   }
+}
+
+/* Mobile scroll container clears the bottom nav plus the system gesture bar.
+   On desktop the safe area is 0 and the breakpoint zeroes the padding, matching
+   the previous `pb-20 md:pb-0` behavior. */
+.kairos-scroll-bottom {
+  padding-bottom: calc(5rem + var(--kairos-safe-area-bottom));
+}
+
+@media (min-width: 48rem) {
+  .kairos-scroll-bottom {
+    padding-bottom: 0;
+  }
+}
+
+.kairos-focus-exit {
+  bottom: calc(2rem + var(--kairos-safe-area-bottom));
+}
+
+/* Android WebView 133's GPU compositor can leave seam/white-bar artifacts
+   from rounded-full controls inside the translated Focus Mode stage (observed
+   on the API 36 emulator). Promoting just those controls to their own layer
+   keeps the moving stage repaint clean without changing layout or style. */
+[data-focus-mode-stage] .rounded-full {
+  will-change: transform;
 }
 
 /* Android touch floor: the desktop chrome is hover-driven and compact, but on
