@@ -58,6 +58,13 @@ CI=true bunx tauri android build --aab --target aarch64
   `bundletool dump manifest --bundle <aab>` → package, versionCode,
   versionName, `USE_EXACT_ALARM` permission, **no INTERNET permission** in
   the release manifest.
+- Launcher icons are checked-in Android resources under
+  `src-tauri/gen/android/app/src/main/res/mipmap-*` (adaptive icon XML in
+  `mipmap-anydpi-v26/`). `tauri android build` does **not** regenerate them
+  from `src-tauri/icons/`. After changing the brand icon, run
+  `bunx tauri icon src-tauri/icons/icon.png -o <tmp>` and copy the generated
+  `android/mipmap-*` folders and `values/ic_launcher_background.xml` into the
+  res folder (keep `mipmap-anydpi-v26/ic_launcher_round.xml`).
 - Play Console → **Internal testing** → create an internal testing track
   (email-list testers are fine for the smoke test) → upload the AAB →
   note the **versionCode** Play shows under App bundle explorer.
