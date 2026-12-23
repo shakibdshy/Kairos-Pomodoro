@@ -245,7 +245,7 @@ export function TasksList() {
               <div
                 className={cn(
                   viewMode === "grid"
-                    ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4"
+                    ? "kairos-task-grid grid grid-cols-2 lg:grid-cols-3 gap-2 md:gap-4"
                     : "space-y-3 md:space-y-3",
                 )}
               >
@@ -308,7 +308,7 @@ export function TasksList() {
                 <div
                   className={cn(
                     viewMode === "grid"
-                      ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4"
+                      ? "kairos-task-grid grid grid-cols-2 lg:grid-cols-3 gap-2 md:gap-4"
                       : "space-y-3 md:space-y-3",
                   )}
                 >

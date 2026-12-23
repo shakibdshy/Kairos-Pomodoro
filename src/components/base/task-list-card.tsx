@@ -49,7 +49,7 @@ export function TaskListCard({
           "border-sahara-primary shadow-lg shadow-sahara-primary/5",
       )}
     >
-      <div className="flex items-center justify-between gap-0 sm:gap-1 mb-2 md:mb-3">
+      <div className="kairos-task-header flex items-center justify-between gap-0 sm:gap-1 mb-2 md:mb-3">
         <span
           className={cn(
             "min-w-0 truncate px-2 py-1 rounded-md text-xs font-bold uppercase tracking-tight",

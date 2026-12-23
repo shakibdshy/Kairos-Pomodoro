@@ -643,4 +643,44 @@ test.describe("320px mobile layout", () => {
     expect(metrics.cards[1].left).toBeGreaterThan(metrics.cards[0].left);
     expect(metrics.docWidth).toBeLessThanOrEqual(metrics.viewportWidth);
   });
+
+  test("grid view switches task cards to a two-column layout", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 711 });
+    await page.goto("/#/tasks");
+    await expect(page.getByText("Your Tasks")).toBeVisible();
+    await dismissAchievementDialog(page);
+
+    const gridButton = page.getByRole("button", { name: "Grid view" });
+    await gridButton.click();
+    await expect(gridButton).toHaveAttribute("aria-pressed", "true");
+
+    const metrics = await page.evaluate(() => {
+      const grid = document.querySelector(".kairos-task-grid");
+      if (!grid) return null;
+      const cards = [...grid.children].map((card) => {
+        const r = card.getBoundingClientRect();
+        return { left: r.left, top: r.top, right: r.right };
+      });
+      return {
+        display: getComputedStyle(grid).display,
+        columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+        cards,
+        viewportWidth: innerWidth,
+        docWidth: document.documentElement.scrollWidth,
+      };
+    });
+    expect(metrics).not.toBeNull();
+    if (!metrics) return;
+    expect(metrics.display).toBe("grid");
+    expect(metrics.columns).toBe(2);
+    expect(metrics.cards.length).toBeGreaterThanOrEqual(2);
+    expect(metrics.cards[0].top).toBeCloseTo(metrics.cards[1].top, 0);
+    expect(metrics.cards[1].left).toBeGreaterThan(metrics.cards[0].left);
+    expect(metrics.docWidth).toBeLessThanOrEqual(metrics.viewportWidth);
+
+    await page.getByRole("button", { name: "List view" }).click();
+    await expect(page.locator(".kairos-task-grid")).toHaveCount(0);
+  });
 });
