@@ -45,7 +45,7 @@ export function CalendarWeekNav({
       </Button>
 
       <div className="min-w-0 flex-1 text-center sm:min-w-40">
-        <p className="whitespace-nowrap text-[11px] sm:text-xs md:text-sm font-bold text-sahara-text tabular-nums">
+        <p className="whitespace-normal text-[11px] leading-tight sm:whitespace-nowrap sm:text-xs md:text-sm font-bold text-sahara-text tabular-nums">
           {formatRange(weekStart, weekEnd)}
         </p>
       </div>

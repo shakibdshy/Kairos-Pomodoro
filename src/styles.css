@@ -427,6 +427,15 @@ input[type="range"]::-webkit-slider-thumb {
 .kairos-toast {
   top: calc(1.5rem + var(--kairos-safe-area-top));
   right: calc(1.5rem + var(--kairos-safe-area-right));
+  width: min(
+    calc(
+      100vw -
+      2rem -
+      var(--kairos-safe-area-left) -
+      var(--kairos-safe-area-right)
+    ),
+    23rem
+  );
 }
 
 /* The mini player lives outside MainLayout, so it uses the horizontal cutout
