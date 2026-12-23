@@ -21,7 +21,7 @@ export function StatCard({ label, value, icon }: StatCardProps) {
         <Icon className="size-4 md:w-5 md:h-5 text-sahara-primary" />
       </div>
       <div>
-        <p className="text-sm md:text-sm font-bold text-sahara-text-muted uppercase tracking-wider">
+        <p className="text-xs font-bold text-sahara-text-muted uppercase tracking-wider">
           {label}
         </p>
         <p className="text-base md:text-lg font-bold text-sahara-text tabular-nums mt-1">

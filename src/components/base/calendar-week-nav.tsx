@@ -30,7 +30,7 @@ export function CalendarWeekNav({
   };
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-1 sm:flex-none sm:gap-2 md:gap-3">
+    <div className="flex w-full min-w-0 items-center gap-1 sm:w-auto sm:flex-none sm:gap-2 md:gap-3">
       <Button
         variant="outline"
         size="icon"
@@ -45,7 +45,7 @@ export function CalendarWeekNav({
       </Button>
 
       <div className="min-w-0 flex-1 text-center sm:min-w-40">
-        <p className="whitespace-normal text-sm leading-tight sm:whitespace-nowrap sm:text-sm md:text-sm font-bold text-sahara-text tabular-nums">
+        <p className="whitespace-normal text-xs leading-tight sm:whitespace-nowrap font-bold text-sahara-text tabular-nums">
           {formatRange(weekStart, weekEnd)}
         </p>
       </div>

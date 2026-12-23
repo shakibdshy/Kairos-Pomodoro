@@ -137,7 +137,7 @@ export function TasksList() {
     <div className="flex flex-col h-full">
       {/* Header */}
       <div className="mb-6 md:mb-10">
-        <p className="text-sm font-bold text-sahara-text-muted uppercase tracking-widest mb-1">
+        <p className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest mb-1">
           Task Management
         </p>
         <h1 className="font-serif text-2xl md:text-4xl text-sahara-text">

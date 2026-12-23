@@ -77,7 +77,7 @@ export function OnboardingPage() {
             <h1 className="font-serif text-2xl md:text-4xl tracking-tight mb-1 md:mb-2">
               Kairos-Pomodoro
             </h1>
-            <p className="text-sm md:text-sm tracking-widest md:tracking-widest font-bold uppercase opacity-70">
+            <p className="text-xs tracking-widest md:tracking-widest font-bold uppercase opacity-70">
               The Art of Focus
             </p>
           </div>

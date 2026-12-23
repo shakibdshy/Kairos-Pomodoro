@@ -394,7 +394,7 @@ export function CalendarDashboard() {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4">
         <Loader2 className="size-8 text-sahara-primary animate-spin" />
-        <p className="text-sm font-semibold text-sahara-text-muted uppercase tracking-wider">
+        <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
           Loading calendar…
         </p>
       </div>
@@ -406,14 +406,14 @@ export function CalendarDashboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
-          <p className="text-sm md:text-sm font-bold text-sahara-text-muted uppercase tracking-wider md:tracking-widest mb-1">
+          <p className="text-xs font-bold text-sahara-text-muted uppercase tracking-wider md:tracking-widest mb-1">
             Time Distribution
           </p>
           <h1 className="font-serif text-xl md:text-3xl text-sahara-text">
             Your Weekly Timeline
           </h1>
         </div>
-        <div className="flex w-full items-center gap-2 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
           <Button
             variant="solid"
             intent="sahara"

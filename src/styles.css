@@ -289,6 +289,22 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Phones use the compact end of the four-size scale so dense 320px layouts
+   stay readable without overflowing; tablet/desktop widens the same tokens. */
+@media (max-width: 47.99rem) {
+  :root {
+    --text-sm: 14px;
+    --text-base: 14px;
+    --text-lg: 20px;
+    --text-xl: 20px;
+    --text-2xl: 20px;
+    --text-3xl: 28px;
+    --text-4xl: 28px;
+    --text-5xl: 28px;
+    --text-6xl: 28px;
+  }
+}
+
 /* Both faces are variable and ship inside the bundle (public/fonts), so the
    weight ranges below are real and nothing is fetched from a font host. The app
    is designed as Manrope body + EB Garamond serif headings; before this, neither
@@ -386,7 +402,7 @@ body {
   background: var(--c-primary);
   color: var(--c-on-primary);
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--text-sm);
   text-decoration: none;
 }
 
@@ -680,11 +696,17 @@ input[type="range"]::-webkit-slider-thumb {
   }
 }
 
-/* On tall phones keep the primary START FOCUS control inside the bottom third
-   of the viewport without disturbing short-phone layouts. */
+/* On tall phones the larger ring uses the available vertical space and keeps
+   the primary START FOCUS control inside the bottom third without adding a
+   blank gap at the top of the page. */
 @media (max-width: 47.99rem) and (min-height: 760px) {
-  .kairos-timer-page {
-    padding-top: 6rem;
+  .kairos-timer-ring-mobile {
+    width: clamp(260px, 42dvh, 348px);
+    height: clamp(260px, 42dvh, 348px);
+  }
+
+  .kairos-timer-actions {
+    margin-top: var(--space-5);
   }
 }
 

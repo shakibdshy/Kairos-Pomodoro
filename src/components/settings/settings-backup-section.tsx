@@ -239,21 +239,21 @@ export function SettingsBackupSection() {
 function StatusLine({ status }: { status: Status }) {
   if (status.kind === "idle" || status.kind === "working") {
     return status.kind === "working" ? (
-      <p className="text-sm text-sahara-text-muted uppercase tracking-wider">
+      <p className="text-xs text-sahara-text-muted uppercase tracking-wider">
         {status.label}
       </p>
     ) : null;
   }
   if (status.kind === "success") {
     return (
-      <p className="flex items-start gap-2 text-sm text-sahara-success uppercase tracking-wider">
+      <p className="flex items-start gap-2 text-xs text-sahara-success uppercase tracking-wider">
         <CheckCircle2 className="size-4 mt-1 shrink-0" />
         <span className="normal-case tracking-normal">{status.label}</span>
       </p>
     );
   }
   return (
-    <p className="flex items-start gap-2 text-sm text-sahara-danger uppercase tracking-wider">
+    <p className="flex items-start gap-2 text-xs text-sahara-danger uppercase tracking-wider">
       <AlertTriangle className="size-4 mt-1 shrink-0" />
       <span className="normal-case tracking-normal">{status.label}</span>
     </p>

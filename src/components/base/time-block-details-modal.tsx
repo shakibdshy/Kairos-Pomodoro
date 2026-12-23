@@ -60,7 +60,7 @@ export function TimeBlockDetailsModal({
             style={{ backgroundColor: color }}
           />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold uppercase tracking-widest text-sahara-text-muted">
+            <p className="text-xs font-bold uppercase tracking-widest text-sahara-text-muted">
               Focus time
             </p>
             <h2 className="mt-1 truncate font-serif text-2xl text-sahara-text">
@@ -76,7 +76,7 @@ export function TimeBlockDetailsModal({
           <div className="flex items-center gap-3">
             <CalendarDays className="size-4 text-sahara-text-muted" />
             <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-sahara-text-muted">
+              <p className="text-xs font-bold uppercase tracking-widest text-sahara-text-muted">
                 Date
               </p>
               <p className="text-sm text-sahara-text">{start.date}</p>
@@ -86,7 +86,7 @@ export function TimeBlockDetailsModal({
           <div className="flex items-center gap-3">
             <Clock3 className="size-4 text-sahara-text-muted" />
             <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-sahara-text-muted">
+              <p className="text-xs font-bold uppercase tracking-widest text-sahara-text-muted">
                 Duration
               </p>
               <p className="text-sm text-sahara-text">
@@ -99,7 +99,7 @@ export function TimeBlockDetailsModal({
             <div className="flex items-center gap-3">
               <Tag className="size-4 text-sahara-text-muted" />
               <div>
-                <p className="text-sm font-bold uppercase tracking-widest text-sahara-text-muted">
+                <p className="text-xs font-bold uppercase tracking-widest text-sahara-text-muted">
                   Task
                 </p>
                 <p className="text-sm text-sahara-text">{block.task_name}</p>
@@ -114,7 +114,7 @@ export function TimeBlockDetailsModal({
                 style={{ backgroundColor: color }}
               />
               <div>
-                <p className="text-sm font-bold uppercase tracking-widest text-sahara-text-muted">
+                <p className="text-xs font-bold uppercase tracking-widest text-sahara-text-muted">
                   Category
                 </p>
                 <p className="text-sm text-sahara-text">

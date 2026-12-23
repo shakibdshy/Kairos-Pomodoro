@@ -460,7 +460,7 @@ function CalendarMobileView({
         {sessions.length === 0 && !hasBlocks && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="text-center opacity-30">
-              <p className="text-sm font-semibold text-sahara-text-muted uppercase tracking-wider">
+              <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
                 No sessions this day
               </p>
               <p className="text-sm text-sahara-text-muted mt-1">
@@ -665,7 +665,7 @@ function CalendarDesktopView({
         {sessions.length === 0 && !hasBlocks && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="text-center opacity-30">
-              <p className="text-sm font-semibold text-sahara-text-muted uppercase tracking-wider">
+              <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
                 No sessions this week
               </p>
               <p className="text-sm text-sahara-text-muted mt-1">

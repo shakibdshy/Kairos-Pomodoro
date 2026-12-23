@@ -86,7 +86,7 @@ export function FinishSessionModal({
       <div className="px-5 sm:px-8 pt-7 sm:pt-8 pb-6 space-y-6 sm:space-y-7">
         {/* Header */}
         <div className="text-center space-y-2">
-          <p className="text-sm sm:text-sm font-bold text-sahara-text-muted uppercase tracking-widest">
+          <p className="text-xs sm:text-xs font-bold text-sahara-text-muted uppercase tracking-widest">
             Let&apos;s pause and reflect.
           </p>
           <h2 className="font-serif text-xl sm:text-2xl text-sahara-text font-semibold leading-snug">

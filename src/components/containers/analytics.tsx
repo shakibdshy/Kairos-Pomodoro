@@ -106,7 +106,7 @@ export function AnalyticsDashboard({
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-4">
         <Loader2 className="size-8 text-sahara-primary animate-spin" />
-        <p className="text-sm font-semibold text-sahara-text-muted uppercase tracking-wider">
+        <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
           Loading analytics…
         </p>
       </div>
@@ -134,7 +134,7 @@ export function AnalyticsDashboard({
                 {streaks.current}
               </p>
             </div>
-            <p className="text-sm font-bold text-sahara-text-muted uppercase tracking-widest mt-3">
+            <p className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest mt-3">
               Current streak
             </p>
             <p className="text-sm text-sahara-text-muted mt-1 text-center">
@@ -148,7 +148,7 @@ export function AnalyticsDashboard({
                 {streaks.best}
               </p>
             </div>
-            <p className="text-sm font-bold text-sahara-text-muted uppercase tracking-widest mt-3">
+            <p className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest mt-3">
               Best streak
             </p>
             <p className="text-sm text-sahara-text-muted mt-1 text-center">

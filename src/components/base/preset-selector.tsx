@@ -158,7 +158,7 @@ export function PresetSelector() {
             <h3 className="font-serif text-xl text-sahara-text">
               Timer Presets
             </h3>
-            <p className="text-sm text-sahara-text-muted uppercase tracking-widest font-bold">
+            <p className="text-xs text-sahara-text-muted uppercase tracking-widest font-bold">
               Quick Switch Configs
             </p>
           </div>
@@ -474,7 +474,7 @@ function DurationControl({
 
   return (
     <div className="bg-sahara-surface/50 border border-sahara-border/10 rounded-xl p-3">
-      <p className="text-sm font-bold text-sahara-text-muted uppercase mb-1">
+      <p className="text-xs font-bold text-sahara-text-muted uppercase mb-1">
         {label}
         <span className="ml-1 normal-case tracking-normal">
           max {MAX_DURATION_MINUTES[kind]}m

@@ -64,7 +64,7 @@ export function CalendarWeekStats({ summary }: CalendarWeekStatsProps) {
             >
               <Icon className={cn("size-4", stat.color)} />
             </div>
-            <p className="text-sm font-semibold text-sahara-text-muted uppercase tracking-wider">
+            <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
               {stat.label}
             </p>
             <p

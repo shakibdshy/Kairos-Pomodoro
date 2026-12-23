@@ -129,7 +129,7 @@ export function SettingsPrivacySection() {
         )}
         <div className="pt-4 border-t border-sahara-border/20 space-y-3">
           {state.status === "cleared" ? (
-            <p className="text-sm font-semibold text-sahara-success uppercase tracking-wider">
+            <p className="text-xs font-semibold text-sahara-success uppercase tracking-wider">
               All data cleared successfully. Restart the app to start fresh.
             </p>
           ) : (
@@ -207,7 +207,7 @@ export function SettingsPrivacySection() {
               )}
 
               {state.status === "exporting" && (
-                <p className="text-sm text-sahara-text-muted uppercase tracking-wider">
+                <p className="text-xs text-sahara-text-muted uppercase tracking-wider">
                   Preparing backup…
                 </p>
               )}

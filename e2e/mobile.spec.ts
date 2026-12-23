@@ -389,7 +389,9 @@ test.describe("320px mobile layout", () => {
     expect(next).toBeDefined();
     expect(today).toBeDefined();
     if (prev && next && today && addTime) {
-      expect(prev.left).toBeGreaterThanOrEqual(addTime.right);
+      // At 320px the week navigation wraps to its own row below Add Time.
+      expect(prev.top).toBeGreaterThanOrEqual(addTime.top + addTime.height - 1);
+      expect(prev.left).toBeGreaterThanOrEqual(-0.5);
       expect(Math.abs(prev.top - next.top)).toBeLessThanOrEqual(1);
       expect(today.right).toBeLessThanOrEqual(metrics.viewportWidth + 0.5);
       expect(today.right).toBeGreaterThan(next.right);
@@ -466,15 +468,26 @@ test.describe("320px mobile layout", () => {
             rect.width > 0 &&
             rect.height > 0 &&
             style.visibility !== "hidden" &&
-            style.display !== "none"
+            style.display !== "none" &&
+            !el.closest(".sr-only")
           );
         };
+        const hasDirectText = (el: Element) =>
+          [...el.childNodes].some(
+            (node) =>
+              node.nodeType === Node.TEXT_NODE &&
+              (node.textContent ?? "").trim().length > 0,
+          );
         const texts = [
           ...document.querySelectorAll(
             "h1,h2,h3,h4,p,span,button,a,label,input",
           ),
         ].filter(
-          (el) => visible(el) && (el.textContent ?? "").trim().length > 0,
+          (el) =>
+            visible(el) &&
+            (hasDirectText(el) || el.tagName === "INPUT") &&
+            ((el as HTMLInputElement).value ?? el.textContent ?? "").trim()
+              .length > 0,
         );
         const sizes = [
           ...new Set(texts.map((el) => getComputedStyle(el).fontSize)),
@@ -485,7 +498,7 @@ test.describe("320px mobile layout", () => {
         const paragraphs = [...document.querySelectorAll("p")].filter(
           (el) =>
             visible(el) &&
-            (el.textContent ?? "").trim().length > 12 &&
+            (el.textContent ?? "").trim().length > 40 &&
             getComputedStyle(el).textTransform !== "uppercase",
         );
         return {

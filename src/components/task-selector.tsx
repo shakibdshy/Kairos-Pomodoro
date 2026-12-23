@@ -41,7 +41,7 @@ export function TaskSelector({ disabled = false }: TaskSelectorProps) {
         onClick={() => !disabled && setIsOpen(true)}
         disabled={disabled}
         className={cn(
-          "text-left gap-2 w-full min-w-0 max-w-50 sm:w-auto md:max-w-63 max-sm:px-3",
+          "text-left gap-2 max-sm:gap-1 w-full min-w-0 max-w-50 sm:w-auto md:max-w-63 max-sm:px-2",
           !activeTask &&
             "border border-sahara-border/20 bg-sahara-surface/30 hover:border-sahara-primary/30 hover:bg-sahara-surface/50",
           activeTask && "hover:shadow-md",

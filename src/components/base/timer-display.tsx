@@ -364,7 +364,7 @@ export function TimerDisplay({
               : formatSeconds(secondsRemaining)}
           </Text>
         )}
-        <p className="text-sm tracking-widest font-bold text-sahara-text-muted mt-1 md:mt-2 uppercase">
+        <p className="text-xs tracking-widest font-bold text-sahara-text-muted mt-1 md:mt-2 uppercase">
           {isComplete
             ? "Overtime"
             : phase === "work"

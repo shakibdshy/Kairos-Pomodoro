@@ -26,7 +26,7 @@ export function AnalyticsPage() {
       <div className="px-4 sm:px-6 md:px-12 py-6 md:py-12 max-w-6xl mx-auto">
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8 md:mb-12">
           <div>
-            <p className="text-sm font-bold text-sahara-text-muted uppercase tracking-widest mb-1">
+            <p className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest mb-1">
               Performance Overview
             </p>
             <h1 className="font-serif text-2xl md:text-4xl text-sahara-text">

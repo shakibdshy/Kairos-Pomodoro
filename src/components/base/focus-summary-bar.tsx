@@ -47,7 +47,7 @@ function StatBox({
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-black text-sahara-text-muted uppercase tracking-widest mb-1">
+        <p className="text-xs font-black text-sahara-text-muted uppercase tracking-widest mb-1">
           {label}
         </p>
         <div className="flex flex-col">

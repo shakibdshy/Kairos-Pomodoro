@@ -43,7 +43,7 @@ export function MainLayout({ children }: MainLayoutProps) {
 
       <m.div className="flex-1 flex flex-col relative overflow-hidden min-w-0">
         <div
-          className="h-8 flex items-center justify-between pl-4 md:pl-8 pr-4 shrink-0"
+          className="hidden md:flex h-8 items-center justify-between pl-4 md:pl-8 pr-4 shrink-0"
           data-tauri-drag-region
         />
 

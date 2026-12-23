@@ -99,7 +99,7 @@ export function Sidebar({
               <h1 className="font-serif text-2xl tracking-tight text-sahara-primary">
                 Kairos-Pomodoro
               </h1>
-              <p className="text-sm tracking-widest font-bold text-sahara-text-muted mt-1 uppercase whitespace-nowrap">
+              <p className="text-xs tracking-widest font-bold text-sahara-text-muted mt-1 uppercase whitespace-nowrap">
                 Stay Present
               </p>
             </>

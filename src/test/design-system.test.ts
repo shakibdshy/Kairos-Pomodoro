@@ -95,18 +95,29 @@ describe("accessible color themes", () => {
   }
 
   it("defines a four-size typography scale and two weights", () => {
+    const themeBlock = stylesheet.match(/@theme\s*\{[\s\S]*?\n\}/)?.[0] ?? "";
     const sizes = new Set<string>();
     const weights = new Set<string>();
-    for (const match of stylesheet.matchAll(/--text-[a-z0-9]+:\s*(\d+px);/g)) {
+    for (const match of themeBlock.matchAll(/--text-[a-z0-9]+:\s*(\d+px);/g)) {
       sizes.add(match[1]);
     }
-    for (const match of stylesheet.matchAll(
+    for (const match of themeBlock.matchAll(
       /--font-weight-[a-z]+:\s*(\d+);/g,
     )) {
       weights.add(match[1]);
     }
     expect([...sizes].sort()).toEqual(["11px", "16px", "24px", "32px"]);
     expect([...weights].sort()).toEqual(["500", "700"]);
+    const mobileBlock =
+      stylesheet.match(
+        /@media \(max-width: 47\.99rem\) \{\s*:root \{([\s\S]*?)\n {2}\}/,
+      )?.[1] ?? "";
+    const mobileSizes = new Set<string>();
+    for (const match of mobileBlock.matchAll(/--text-[a-z0-9]+:\s*(\d+px);/g)) {
+      mobileSizes.add(match[1]);
+    }
+    expect([...mobileSizes].sort()).toEqual(["14px", "20px", "28px"]);
+    expect(themeBlock).toMatch(/--text-xs: 11px;/);
   });
 
   it("builds contrast-safe Material You dynamic tokens", () => {
@@ -148,6 +159,9 @@ describe("accessible color themes", () => {
       expect(
         contrastRatio(tokens.primary, tokens.primaryLight),
       ).toBeGreaterThanOrEqual(4.5);
+      // Ring track and borders must stay subtle (not collapse toward text).
+      expect(contrastRatio(tokens.ringTrack, tokens.bg)).toBeLessThan(2);
+      expect(contrastRatio(tokens.border, tokens.bg)).toBeLessThan(3);
     }
   });
 

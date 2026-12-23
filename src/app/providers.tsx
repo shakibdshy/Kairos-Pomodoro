@@ -123,7 +123,7 @@ export function Providers({ children }: ProvidersProps) {
       <div className="flex items-center justify-center h-screen bg-sahara-bg">
         <div className="flex flex-col items-center gap-4">
           <div className="size-8 border-2 border-sahara-primary border-t-transparent rounded-full animate-spin" />
-          <p className="text-sahara-text-muted text-sm tracking-widest uppercase font-bold">
+          <p className="text-sahara-text-muted text-xs tracking-widest uppercase font-bold">
             Loading…
           </p>
         </div>

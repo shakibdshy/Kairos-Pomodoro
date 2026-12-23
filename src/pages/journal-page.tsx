@@ -187,7 +187,7 @@ export function JournalPage() {
       <div className="px-4 sm:px-6 md:px-12 py-6 md:py-12 max-w-4xl mx-auto h-full overflow-y-auto">
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8 md:mb-12">
           <div>
-            <p className="text-sm font-bold text-sahara-text-muted uppercase tracking-widest mb-1">
+            <p className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest mb-1">
               Reflection
             </p>
             <h1 className="font-serif text-2xl md:text-4xl text-sahara-text">
@@ -265,7 +265,7 @@ export function JournalPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4">
             <Loader2 className="size-8 text-sahara-primary animate-spin" />
-            <p className="text-sm font-semibold text-sahara-text-muted uppercase tracking-wider">
+            <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
               Loading journal…
             </p>
           </div>

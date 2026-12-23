@@ -84,7 +84,7 @@ export function SessionStatsCards({ sessions }: SessionStatsCardsProps) {
             <p className="text-lg md:text-xl lg:text-lg font-black tabular-nums text-sahara-text tracking-tight">
               {stat.value}
             </p>
-            <p className="text-sm md:text-sm lg:text-sm font-bold text-sahara-text-muted uppercase tracking-widest mt-1">
+            <p className="text-xs lg:text-xs font-bold text-sahara-text-muted uppercase tracking-widest mt-1">
               {stat.label}
             </p>
           </div>

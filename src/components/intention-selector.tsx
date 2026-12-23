@@ -61,7 +61,7 @@ export function IntentionSelector({
         }}
         disabled={disabled}
         className={cn(
-          "text-left gap-2 w-full min-w-0 max-w-50 sm:w-auto max-sm:px-3",
+          "text-left gap-2 w-full min-w-0 max-w-50 sm:w-auto max-sm:px-2",
           !selectedCategory &&
             "border border-sahara-border/20 bg-sahara-surface/30 hover:border-sahara-primary/30 hover:bg-sahara-surface/50",
           selectedCategory && "hover:shadow-md",

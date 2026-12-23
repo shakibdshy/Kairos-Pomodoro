@@ -116,7 +116,7 @@ export function CompletedTasks({ startDate, endDate }: CompletedTasksProps) {
                   <p className="text-sm font-bold text-sahara-text-secondary tabular-nums">
                     {formatTotalTime(task.total_seconds)}
                   </p>
-                  <p className="text-sm font-bold text-sahara-text-muted uppercase tracking-wider">
+                  <p className="text-xs font-bold text-sahara-text-muted uppercase tracking-wider">
                     {task.session_count}
                     {task.session_count === 1 ? " session" : " sessions"}
                   </p>

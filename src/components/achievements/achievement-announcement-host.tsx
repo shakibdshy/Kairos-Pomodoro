@@ -149,7 +149,7 @@ export function AchievementAnnouncementHost() {
               })()}
             </div>
 
-            <p className="relative text-sm font-black uppercase tracking-widest text-sahara-primary">
+            <p className="relative text-xs font-black uppercase tracking-widest text-sahara-primary">
               Achievement unlocked
             </p>
             <h2

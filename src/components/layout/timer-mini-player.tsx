@@ -119,7 +119,7 @@ export function TimerMiniPlayer() {
               {formatDuration(displayTime)}
             </p>
             {status === "focus_complete" && (
-              <p className="text-sm font-black uppercase text-sahara-primary/60 tracking-tighter -mt-1">
+              <p className="text-xs font-black uppercase text-sahara-primary/60 tracking-tighter -mt-1">
                 Overtime
               </p>
             )}

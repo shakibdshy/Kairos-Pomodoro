@@ -200,7 +200,7 @@ export function TimerControls() {
       </div>
 
       {/* Action Buttons */}
-      <div className="flex w-full max-w-lg flex-wrap items-center justify-center gap-2 md:max-w-none md:gap-4">
+      <div className="kairos-timer-actions flex w-full max-w-lg flex-wrap items-center justify-center gap-2 md:max-w-none md:gap-4">
         {isFocusComplete ? (
           <FocusCompleteActions
             isWorkPhase={isWorkPhase}
