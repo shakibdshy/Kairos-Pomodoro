@@ -49,10 +49,10 @@ export function TaskListCard({
           "border-sahara-primary shadow-lg shadow-sahara-primary/5",
       )}
     >
-      <div className="flex items-start justify-between gap-2 mb-2 md:mb-3">
+      <div className="flex items-start justify-between gap-1.5 sm:gap-2 mb-2 md:mb-3">
         <span
           className={cn(
-            "min-w-0 truncate px-2 py-0.5 rounded-md text-[9px] md:text-[10px] font-bold uppercase tracking-wider max-w-[45%]",
+            "min-w-0 truncate px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] md:text-[10px] font-bold uppercase tracking-wider max-w-[45%]",
             isActive
               ? "bg-sahara-primary-light text-sahara-primary"
               : "bg-sahara-card text-sahara-text-muted",
@@ -60,9 +60,9 @@ export function TaskListCard({
         >
           {task.project || "General"}
         </span>
-        {/* Mobile has no hover, so the row actions stay visible and use 36px
-            touch targets there; desktop keeps the compact hover reveal. */}
-        <div className="flex items-center gap-1 opacity-100 transition-opacity shrink-0 md:opacity-0 md:group-hover:opacity-100">
+        {/* Mobile has no hover, so the row actions stay visible and use
+            touch-friendly targets there; desktop keeps the compact hover reveal. */}
+        <div className="flex items-center gap-0.5 sm:gap-1 opacity-100 transition-opacity shrink-0 md:opacity-0 md:group-hover:opacity-100">
           {!isDone && (
             <>
               {onFocus && (

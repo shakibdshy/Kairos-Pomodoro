@@ -30,19 +30,19 @@ export function CalendarWeekNav({
   };
 
   return (
-    <div className="flex items-center gap-2 md:gap-3">
+    <div className="flex w-full items-center gap-2 sm:w-auto md:gap-3">
       <Button
         variant="outline"
         size="icon"
         intent="default"
         shape="rounded-full"
         onClick={onPrev}
-        className="border-sahara-border/30"
+        className="shrink-0 border-sahara-border/30"
       >
         <ChevronLeft className="size-4" />
       </Button>
 
-      <div className="text-center min-w-30 sm:min-w-40">
+      <div className="min-w-0 flex-1 text-center sm:min-w-40 sm:flex-none">
         <p className="text-xs md:text-sm font-bold text-sahara-text tabular-nums">
           {formatRange(weekStart, weekEnd)}
         </p>
@@ -54,7 +54,7 @@ export function CalendarWeekNav({
         intent="default"
         shape="rounded-full"
         onClick={onNext}
-        className="border-sahara-border/30"
+        className="shrink-0 border-sahara-border/30"
       >
         <ChevronRight className="size-4" />
       </Button>
@@ -64,7 +64,7 @@ export function CalendarWeekNav({
         size="sm"
         intent="default"
         onClick={onToday}
-        className="ml-1 text-[10px] md:text-xs font-bold tracking-wider uppercase text-sahara-primary hover:text-sahara-primary/80"
+        className="ml-1 shrink-0 text-[10px] md:text-xs font-bold tracking-wider uppercase text-sahara-primary hover:text-sahara-primary/80"
       >
         Today
       </Button>

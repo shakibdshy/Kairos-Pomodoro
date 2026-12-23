@@ -80,6 +80,9 @@ CI=true bunx tauri android build --aab --target aarch64
       --ks="$HOME/kairos-release-keys/kairos-upload.keystore" --ks-key-alias=kairos-upload`
       then `install-apks --apks=app.apks`.
 - [ ] Smoke checklist (release build, all must pass):
+  - [ ] Emulator visual QA: launch the emulator with `-gpu host` (software
+        SwiftShader rendering can show white WebView tile artifacts on the
+        API 36 image that are not app defects).
   - [ ] Onboarding reaches the Timer screen on a phone layout.
   - [ ] Timer start/pause/finish records a session with correct focused time.
   - [ ] **Background + lock:** running session keeps counting (wall-clock

@@ -141,6 +141,8 @@ test.describe("320px mobile layout", () => {
     const metrics = await edit.evaluate((el) => {
       const box = el.getBoundingClientRect();
       const row = el.parentElement;
+      const card = el.closest('[role="button"]');
+      const tag = card?.querySelector("span");
       return {
         opacity: row ? getComputedStyle(row).opacity : "0",
         width: box.width,
@@ -148,6 +150,13 @@ test.describe("320px mobile layout", () => {
         right: box.right,
         docWidth: document.documentElement.scrollWidth,
         viewportWidth: innerWidth,
+        tag: tag
+          ? {
+              text: tag.textContent?.trim() ?? "",
+              scrollWidth: tag.scrollWidth,
+              clientWidth: tag.clientWidth,
+            }
+          : null,
       };
     });
     expect(metrics.opacity).toBe("1");
@@ -155,5 +164,115 @@ test.describe("320px mobile layout", () => {
     expect(metrics.height).toBeGreaterThanOrEqual(36);
     expect(metrics.right).toBeLessThanOrEqual(metrics.viewportWidth + 0.5);
     expect(metrics.docWidth).toBeLessThanOrEqual(metrics.viewportWidth);
+    expect(metrics.tag).not.toBeNull();
+    if (metrics.tag) {
+      expect(metrics.tag.scrollWidth).toBeLessThanOrEqual(
+        metrics.tag.clientWidth + 1,
+      );
+    }
+  });
+
+  test("task card category tag stays readable with coarse touch targets", async ({
+    browser,
+  }) => {
+    const baseURL = test.info().project.use.baseURL as string;
+    const context = await browser.newContext({
+      viewport: MOBILE,
+      hasTouch: true,
+      baseURL,
+    });
+    const page = await context.newPage();
+    try {
+      await page.goto("/#/tasks");
+      await expect(page.getByText("Your Tasks")).toBeVisible();
+      await dismissAchievementDialog(page);
+
+      const metrics = await page
+        .getByTitle("Edit task")
+        .first()
+        .evaluate((el) => {
+          const card = el.closest('[role="button"]');
+          const tag = card?.querySelector("span");
+          const buttons = card
+            ? [...card.querySelectorAll("button")].map((b) =>
+                b.getBoundingClientRect(),
+              )
+            : [];
+          const tagBox = tag?.getBoundingClientRect();
+          return {
+            coarse: matchMedia("(pointer: coarse)").matches,
+            tagText: tag?.textContent?.trim() ?? "",
+            tagScrollWidth: tag?.scrollWidth ?? 0,
+            tagClientWidth: tag?.clientWidth ?? 0,
+            minTarget: Math.min(
+              ...buttons.map((b) => Math.min(b.width, b.height)),
+            ),
+            docWidth: document.documentElement.scrollWidth,
+            viewportWidth: innerWidth,
+            tagRight: tagBox?.right ?? 0,
+            actionsLeft: buttons.length
+              ? Math.min(...buttons.map((b) => b.left))
+              : 0,
+          };
+        });
+      expect(metrics.coarse).toBe(true);
+      expect(metrics.minTarget).toBeGreaterThanOrEqual(44);
+      expect(metrics.docWidth).toBeLessThanOrEqual(metrics.viewportWidth);
+      expect(metrics.tagRight).toBeLessThanOrEqual(metrics.actionsLeft);
+      expect(metrics.tagScrollWidth).toBeLessThanOrEqual(
+        metrics.tagClientWidth + 1,
+      );
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("calendar header controls fit within 320px", async ({ page }) => {
+    await page.setViewportSize(MOBILE);
+    await page.goto("/#/calendar");
+    await expect(page.getByText("Your Weekly Timeline")).toBeVisible();
+    await dismissAchievementDialog(page);
+
+    const metrics = await page.evaluate(() => {
+      const heading = [...document.querySelectorAll("h1")].find((h) =>
+        (h.textContent ?? "").includes("Weekly Timeline"),
+      );
+      const header = heading?.parentElement?.parentElement;
+      if (!header) return null;
+      const buttons = [...header.querySelectorAll("button")].map((b) => {
+        const r = b.getBoundingClientRect();
+        return {
+          label: (b.textContent ?? "").trim(),
+          left: r.left,
+          right: r.right,
+          width: r.width,
+          height: r.height,
+        };
+      });
+      return {
+        viewportWidth: innerWidth,
+        docWidth: document.documentElement.scrollWidth,
+        contentScrollWidth: heading?.closest(".max-w-7xl")?.scrollWidth ?? 0,
+        contentClientWidth: heading?.closest(".max-w-7xl")?.clientWidth ?? 0,
+        buttons,
+      };
+    });
+
+    expect(metrics).not.toBeNull();
+    if (!metrics) return;
+    expect(metrics.docWidth).toBeLessThanOrEqual(metrics.viewportWidth);
+    expect(metrics.contentScrollWidth).toBeLessThanOrEqual(
+      metrics.contentClientWidth + 1,
+    );
+    expect(metrics.buttons.length).toBeGreaterThanOrEqual(4);
+    for (const button of metrics.buttons) {
+      expect(button.left).toBeGreaterThanOrEqual(-0.5);
+      expect(button.right).toBeLessThanOrEqual(metrics.viewportWidth + 0.5);
+      expect(button.width).toBeGreaterThanOrEqual(32);
+      expect(button.height).toBeGreaterThanOrEqual(32);
+    }
+    const addTime = metrics.buttons.find((b) => /add time/i.test(b.label));
+    expect(addTime).toBeDefined();
+    expect(addTime?.height).toBeLessThan(48);
   });
 });
