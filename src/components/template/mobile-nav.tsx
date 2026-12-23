@@ -3,7 +3,6 @@ import {
   BookOpen,
   Calendar,
   CheckSquare,
-  HelpCircle,
   Settings,
   Timer,
 } from "lucide-react";
@@ -16,6 +15,7 @@ const NAV_ITEMS = [
   { path: "/calendar", label: "Calendar", icon: Calendar },
   { path: "/analytics", label: "Analytics", icon: BarChart2 },
   { path: "/journal", label: "Journal", icon: BookOpen },
+  { path: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 export function MobileNav() {
@@ -23,8 +23,10 @@ export function MobileNav() {
   const navigate = useNavigate();
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-[var(--kairos-safe-area-left)] right-[var(--kairos-safe-area-right)] z-50 bg-sahara-surface/95 backdrop-blur-lg border-t border-sahara-border/30 px-2 pb-[var(--kairos-safe-area-bottom)]">
-      <div className="flex items-center justify-around max-w-lg mx-auto">
+    <nav className="md:hidden fixed bottom-0 left-[var(--kairos-safe-area-left)] right-[var(--kairos-safe-area-right)] z-50 bg-sahara-surface/95 backdrop-blur-lg border-t border-sahara-border/30 pb-[var(--kairos-safe-area-bottom)]">
+      {/* Six equal columns so every tab stays on-screen at 320px without the
+          labels colliding or Help/Settings overflowing off the right edge. */}
+      <div className="grid grid-cols-6">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === item.path;
@@ -33,25 +35,29 @@ export function MobileNav() {
               type="button"
               key={item.path}
               onClick={() => navigate(item.path)}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
-                "relative flex flex-col items-center gap-0.5 py-2 px-3 min-w-14 transition-colors duration-200 cursor-pointer",
+                "relative flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2 transition-colors duration-200 cursor-pointer",
                 isActive
                   ? "text-sahara-primary"
                   : "text-sahara-text-muted hover:text-sahara-text-secondary",
               )}
             >
               {isActive && (
-                <div className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full bg-sahara-primary" />
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-5 rounded-full bg-sahara-primary"
+                />
               )}
               <Icon
                 className={cn(
-                  "size-5 transition-colors",
+                  "size-[18px] shrink-0 transition-colors",
                   isActive && "stroke-[2.5px]",
                 )}
               />
               <span
                 className={cn(
-                  "text-[9px] font-bold tracking-wider uppercase",
+                  "w-full truncate text-center text-[9px] leading-none font-bold tracking-tight uppercase",
                   isActive && "font-extrabold",
                 )}
               >
@@ -60,30 +66,6 @@ export function MobileNav() {
             </button>
           );
         })}
-
-        <div className="flex items-center gap-1 pl-2 border-l border-sahara-border/20">
-          <button
-            type="button"
-            onClick={() => navigate("/onboarding")}
-            className="flex items-center justify-center p-2 text-sahara-text-muted hover:text-sahara-text-secondary transition-colors cursor-pointer"
-            title="Help"
-          >
-            <HelpCircle className="size-4.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate("/settings")}
-            className={cn(
-              "flex items-center justify-center p-2 transition-colors cursor-pointer",
-              location.pathname === "/settings"
-                ? "text-sahara-primary"
-                : "text-sahara-text-muted hover:text-sahara-text-secondary",
-            )}
-            title="Settings"
-          >
-            <Settings className="size-4.5" />
-          </button>
-        </div>
       </div>
     </nav>
   );

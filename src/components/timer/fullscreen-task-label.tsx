@@ -10,8 +10,10 @@ export function FullscreenTaskLabel() {
   if (!activeTask && !selectedCategory) return null;
 
   return (
-    <div className="flex items-center gap-2.5 text-sm md:text-base text-sahara-text-secondary">
-      {activeTask && <span className="font-medium">{activeTask.name}</span>}
+    <div className="flex max-w-full max-sm:max-w-[calc(100vw-8rem)] items-center gap-2.5 text-sm md:text-base text-sahara-text-secondary">
+      {activeTask && (
+        <span className="truncate font-medium">{activeTask.name}</span>
+      )}
       {activeTask && selectedCategory && (
         <span className="text-sahara-border">--</span>
       )}

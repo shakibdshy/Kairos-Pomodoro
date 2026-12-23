@@ -41,7 +41,7 @@ export function TaskSelector({ disabled = false }: TaskSelectorProps) {
         onClick={() => !disabled && setIsOpen(true)}
         disabled={disabled}
         className={cn(
-          "text-left gap-1.5 max-w-50 md:max-w-62.5",
+          "text-left gap-1.5 w-full min-w-0 max-w-50 sm:w-auto md:max-w-62.5 max-sm:px-3",
           !activeTask &&
             "border border-sahara-border/20 bg-sahara-surface/30 hover:border-sahara-primary/30 hover:bg-sahara-surface/50",
           activeTask && "hover:shadow-md",
@@ -50,7 +50,7 @@ export function TaskSelector({ disabled = false }: TaskSelectorProps) {
         {activeTask ? (
           <>
             <CheckCircle2 className="size-3.5 text-sahara-primary shrink-0" />
-            <span className="text-xs font-bold text-sahara-text tracking-wide truncate">
+            <span className="min-w-0 text-xs font-bold text-sahara-text tracking-wide truncate">
               {activeTask.name}
             </span>
             <ChevronDown className="size-3 text-sahara-text-muted shrink-0" />
@@ -58,7 +58,7 @@ export function TaskSelector({ disabled = false }: TaskSelectorProps) {
         ) : (
           <>
             <ListTodo className="size-3.5 text-sahara-text-muted shrink-0" />
-            <span className="text-[11px] font-medium text-sahara-text-muted tracking-wide truncate">
+            <span className="min-w-0 text-[11px] font-medium text-sahara-text-muted tracking-wide truncate">
               Select Task
             </span>
             <ChevronDown className="size-3 text-sahara-text-muted shrink-0" />

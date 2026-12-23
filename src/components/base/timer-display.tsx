@@ -238,11 +238,13 @@ export function TimerDisplay({
         />
       </svg>
 
-      {/* Mobile SVG */}
+      {/* Mobile SVG (viewBox keeps the ring crisp when the height-aware size
+          shrinks it on short viewports). */}
       <svg
         width={SIZE_MOBILE}
         height={SIZE_MOBILE}
-        className="-rotate-90 md:hidden"
+        viewBox={`0 0 ${SIZE_MOBILE} ${SIZE_MOBILE}`}
+        className="-rotate-90 md:hidden kairos-timer-ring-mobile"
         aria-hidden="true"
         focusable="false"
       >
@@ -341,7 +343,7 @@ export function TimerDisplay({
                 // ("180:00", 6 chars) — 7ch is the measured width of six
                 // tabular digits plus padding at both font sizes — but capped
                 // to the ring so it can never overflow and overlap the page.
-                "w-[6.5ch] max-w-full rounded-2xl border border-transparent bg-transparent px-3 md:px-4 text-center font-serif leading-none tracking-tight text-sahara-primary outline-none transition-all [font-variant-numeric:tabular-nums]",
+                "w-[6.5ch] max-w-full kairos-timer-value rounded-2xl border border-transparent bg-transparent px-3 md:px-4 text-center font-serif leading-none tracking-tight text-sahara-primary outline-none transition-all [font-variant-numeric:tabular-nums]",
                 "text-[76px] md:text-[120px]",
                 "hover:border-sahara-primary/20 hover:bg-sahara-primary/5",
                 "focus:border-sahara-primary/30 focus:bg-sahara-primary/8 focus:shadow-[0_0_0_1px_rgba(194,101,42,0.12)]",
@@ -352,8 +354,10 @@ export function TimerDisplay({
           <Text
             variant="timer"
             className={cn(
-              isComplete ? "text-amber-600" : "text-sahara-primary",
-              "md:text-[120px] text-[76px]",
+              isComplete
+                ? "text-amber-600 kairos-timer-value-complete"
+                : "text-sahara-primary",
+              "kairos-timer-value md:text-[120px] text-[76px]",
             )}
           >
             {isComplete

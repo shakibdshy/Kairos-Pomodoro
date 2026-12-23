@@ -1,12 +1,14 @@
 import {
   Bell,
   DatabaseBackup,
+  HelpCircle,
   Keyboard,
   Monitor,
   Shield,
   Zap,
 } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { SettingsBackupSection } from "@/components/settings/settings-backup-section";
 import { SettingsFocusSection } from "@/components/settings/settings-focus-section";
 import { SettingsGeneralSection } from "@/components/settings/settings-general-section";
@@ -17,6 +19,7 @@ import { SettingsPrivacySection } from "@/components/settings/settings-privacy-s
 import type { SidebarTab } from "@/components/settings/settings-sidebar";
 import { SettingsSidebar } from "@/components/settings/settings-sidebar";
 import { MainLayout } from "@/components/template/main-layout";
+import { Button } from "@/components/ui/button";
 import { useNotificationStore } from "@/features/notifications/use-notification-store";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { useTimerStore } from "@/features/timer/use-timer-store";
@@ -33,6 +36,7 @@ const TABS: SidebarTab[] = [
 
 export function SettingsPage() {
   const [activeTab, setActiveTab] = useState("general");
+  const navigate = useNavigate();
   const capabilities = getPlatformCapabilities();
   const tabs = TABS.filter(
     (tab) =>
@@ -54,13 +58,29 @@ export function SettingsPage() {
   return (
     <MainLayout>
       <div className="px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 py-8 md:py-12 max-w-6xl xl:max-w-7xl mx-auto h-full flex flex-col">
-        <header className="mb-8 md:mb-12">
-          <p className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-[0.2em] mb-1">
-            Configuration
-          </p>
-          <h1 className="font-serif text-2xl md:text-4xl text-sahara-text">
-            App Settings
-          </h1>
+        <header className="mb-8 md:mb-12 flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-[0.2em] mb-1">
+              Configuration
+            </p>
+            <h1 className="font-serif text-2xl md:text-4xl text-sahara-text">
+              App Settings
+            </h1>
+          </div>
+          {/* Help lives in the mobile bottom nav as a Settings tab, so the
+              onboarding/help entry sits here on phones. */}
+          <Button
+            variant="outline"
+            size="sm"
+            intent="default"
+            shape="rounded-full"
+            onClick={() => navigate("/onboarding")}
+            title="Help"
+            className="md:hidden gap-1.5 shrink-0 px-3 text-[11px]"
+          >
+            <HelpCircle className="size-4" />
+            Help
+          </Button>
         </header>
 
         <SettingsMobileTabs

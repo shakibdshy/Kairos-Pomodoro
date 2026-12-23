@@ -156,7 +156,7 @@ export function TasksList() {
             onChange={(e) =>
               dispatch({ type: "SET_SEARCH", query: e.target.value })
             }
-            className="w-full bg-sahara-card border border-sahara-border/20 rounded-full pl-9 pr-4 py-2.5 text-sm text-sahara-text placeholder:text-sahara-text-muted/50 outline-none focus:border-sahara-primary/40 transition-colors"
+            className="w-full min-h-11 bg-sahara-card border border-sahara-border/20 rounded-full pl-9 pr-4 py-2.5 text-sm text-sahara-text placeholder:text-sahara-text-muted/50 outline-none focus:border-sahara-primary/40 transition-colors"
           />
         </div>
 
@@ -167,7 +167,7 @@ export function TasksList() {
             size="icon"
             shape="rounded-full"
             onClick={() => dispatch({ type: "SET_VIEW_MODE", mode: "list" })}
-            className="border-sahara-border/30"
+            className="border-sahara-border/30 max-sm:size-11 max-sm:p-0"
           >
             <ListTodo className="size-4" />
           </Button>
@@ -177,7 +177,7 @@ export function TasksList() {
             size="icon"
             shape="rounded-full"
             onClick={() => dispatch({ type: "SET_VIEW_MODE", mode: "grid" })}
-            className="border-sahara-border/30"
+            className="border-sahara-border/30 max-sm:size-11 max-sm:p-0"
           >
             <LayoutGrid className="size-4" />
           </Button>
@@ -188,7 +188,7 @@ export function TasksList() {
             size="sm"
             shape="rounded-full"
             onClick={() => dispatch({ type: "OPEN_ADD_MODAL" })}
-            className="gap-1.5 ml-1 md:ml-2 px-4 shadow-lg shadow-sahara-primary/20 hover:shadow-xl hover:shadow-sahara-primary/30 text-[10px] sm:text-xs font-bold tracking-widest uppercase transition-all"
+            className="gap-1.5 ml-1 md:ml-2 px-4 min-h-11 shadow-lg shadow-sahara-primary/20 hover:shadow-xl hover:shadow-sahara-primary/30 text-[10px] sm:text-xs font-bold tracking-widest uppercase transition-all"
           >
             <Plus className="size-3.5 md:size-4" />
             <span className="hidden sm:inline">Add Task</span>

@@ -61,7 +61,7 @@ export function CategoryInsights({
               active={scope === value}
               onClick={() => setScope(value)}
               className={cn(
-                "px-3 py-1.5 text-[9px] tracking-[0.14em]",
+                "px-3 py-1.5 text-[9px] tracking-[0.14em] max-sm:min-h-10",
                 scope === value &&
                   "bg-sahara-primary-light text-sahara-primary",
               )}

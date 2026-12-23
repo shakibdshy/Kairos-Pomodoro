@@ -54,7 +54,7 @@ export function ModalOverlay({
       />
       <div
         className={cn(
-          "relative w-full bg-sahara-surface rounded-3xl shadow-2xl overflow-hidden kairos-modal-panel-in",
+          "relative w-full bg-sahara-surface rounded-3xl shadow-2xl overflow-y-auto max-h-[calc(100dvh-2rem)] kairos-modal-panel-in",
           maxWidth,
         )}
       >

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { TimerStatus } from "@/features/timer/timer-types";
 import { useTimerStore } from "@/features/timer/use-timer-store";
 import { useUIStore } from "@/features/ui/use-ui-store";
+import { cn } from "@/lib/cn";
 
 interface RunningActionsProps {
   status: TimerStatus;
@@ -23,7 +24,11 @@ export function RunningActions({
   const reset = useTimerStore((s) => s.reset);
 
   return (
-    <>
+    // On phones the actions form a 12-column grid so the primary control and
+    // icon buttons share row one and Finish/Abandon always share row two —
+    // including in Focus Mode where the fullscreen toggle is hidden.
+    // `md:contents` restores the desktop single-row flex layout.
+    <div className="grid w-full grid-cols-12 items-center gap-2 md:contents">
       {status === "running" ? (
         <Button
           variant="solid"
@@ -31,7 +36,10 @@ export function RunningActions({
           size="md"
           shape="rounded-full"
           onClick={pause}
-          className="gap-1.5 md:gap-2 text-[10px] md:text-xs"
+          className={cn(
+            "gap-1.5 md:gap-2 text-[10px] md:text-xs max-sm:order-1 max-sm:min-h-11",
+            isFullscreenFocus ? "max-sm:col-span-10" : "max-sm:col-span-8",
+          )}
         >
           <Pause className="size-3.5 md:w-4 md:h-4 fill-current" />
           PAUSE
@@ -43,7 +51,10 @@ export function RunningActions({
           size="md"
           shape="rounded-full"
           onClick={resume}
-          className="gap-1.5 md:gap-2 text-[10px] md:text-xs"
+          className={cn(
+            "gap-1.5 md:gap-2 text-[10px] md:text-xs max-sm:order-1 max-sm:min-h-11",
+            isFullscreenFocus ? "max-sm:col-span-10" : "max-sm:col-span-8",
+          )}
         >
           <Play className="size-3.5 md:w-4 md:h-4 fill-current ml-0.5" />
           RESUME
@@ -58,7 +69,7 @@ export function RunningActions({
         size="sm"
         shape="rounded-full"
         onClick={onFinish}
-        className="gap-1 md:gap-1.5 text-[10px]"
+        className="gap-1 md:gap-1.5 text-[10px] max-sm:order-4 max-sm:col-span-6 max-sm:min-h-11 max-sm:px-3"
       >
         <CheckCircle2 className="size-3.5 md:w-4 md:h-4" />
         Finish
@@ -70,7 +81,7 @@ export function RunningActions({
         size="sm"
         shape="rounded-full"
         onClick={onAbandon}
-        className="gap-1 md:gap-1.5 text-[10px]"
+        className="gap-1 md:gap-1.5 text-[10px] max-sm:order-5 max-sm:col-span-6 max-sm:min-h-11 max-sm:px-3"
       >
         <XCircle className="size-3.5 md:w-4 md:h-4" />
         Abandon
@@ -85,20 +96,22 @@ export function RunningActions({
         shape="rounded-full"
         aria-label="Reset"
         onClick={reset}
-        className="border-sahara-border/30 text-sahara-text-secondary p-2 md:p-3"
+        className="border-sahara-border/30 text-sahara-text-secondary p-2 md:p-3 max-sm:order-2 max-sm:col-span-2 max-sm:min-h-11 max-sm:min-w-11 max-sm:p-0"
       >
         <RotateCcw className="size-3.5 md:w-4 md:h-4" />
       </Button>
 
       <Separator />
 
-      <FullscreenButton
-        isFullscreenFocus={isFullscreenFocus}
-        onClick={() =>
-          useUIStore.getState().setFullscreenFocus(!isFullscreenFocus)
-        }
-      />
-    </>
+      {!isFullscreenFocus && (
+        <FullscreenButton
+          isFullscreenFocus={isFullscreenFocus}
+          onClick={() =>
+            useUIStore.getState().setFullscreenFocus(!isFullscreenFocus)
+          }
+        />
+      )}
+    </div>
   );
 }
 

@@ -58,8 +58,8 @@ export function OnboardingPage() {
   };
 
   return (
-    <div className="h-screen bg-sahara-bg flex items-center justify-center p-4 md:p-8 overflow-hidden">
-      <div className="max-w-3xl md:max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 bg-sahara-surface rounded-3xl md:rounded-[40px] shadow-2xl shadow-sahara-primary/10 overflow-hidden border border-sahara-border/20 min-h-auto md:min-h-150">
+    <div className="h-dvh overflow-y-auto bg-sahara-bg flex justify-center p-4 md:p-8">
+      <div className="max-w-3xl md:max-w-4xl w-full my-auto grid grid-cols-1 md:grid-cols-2 bg-sahara-surface rounded-3xl md:rounded-[40px] shadow-2xl shadow-sahara-primary/10 overflow-hidden border border-sahara-border/20 min-h-auto md:min-h-150">
         {/* Left Side: Brand — full-width on mobile, half on desktop */}
         <div className="bg-sahara-primary p-6 sm:p-10 md:p-16 flex flex-col justify-between text-white relative order-last md:order-first">
           <div className="absolute inset-0 opacity-10 pointer-events-none hidden md:block">
@@ -107,7 +107,7 @@ export function OnboardingPage() {
               variant="link"
               intent="default"
               size="xs"
-              className="text-[9px] md:text-[10px] tracking-widest uppercase"
+              className="text-[9px] md:text-[10px] tracking-widest uppercase max-sm:min-h-11 max-sm:px-3"
               onClick={() => completeOnboarding()}
             >
               Skip to App
@@ -142,7 +142,7 @@ export function OnboardingPage() {
               onClick={() => setStep((s) => Math.max(0, s - 1))}
               disabled={step === 0}
               className={cn(
-                "gap-1.5 md:gap-2 text-[10px] md:text-xs tracking-widest",
+                "gap-1.5 md:gap-2 text-[10px] md:text-xs tracking-widest max-sm:min-h-11",
                 step === 0 && "text-sahara-border",
               )}
             >
@@ -157,7 +157,7 @@ export function OnboardingPage() {
                 size="lg"
                 shape="rounded-full"
                 onClick={() => completeOnboarding()}
-                className="hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-sahara-primary/20 text-[10px] sm:text-xs tracking-widest font-bold uppercase px-5 md:px-7 py-2.5 md:py-3 transition-all"
+                className="hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-sahara-primary/20 text-[10px] sm:text-xs tracking-widest font-bold uppercase px-5 md:px-7 py-2.5 md:py-3 max-sm:min-h-11 transition-all"
               >
                 GET STARTED
               </Button>
@@ -170,7 +170,7 @@ export function OnboardingPage() {
                 onClick={() =>
                   setStep((s) => Math.min(steps.length - 1, s + 1))
                 }
-                className="gap-1.5 md:gap-2 shadow-lg shadow-sahara-primary/20 hover:shadow-xl hover:shadow-sahara-primary/30 group text-[10px] sm:text-xs tracking-widest font-bold uppercase px-5 md:px-7 py-2.5 md:py-3 transition-all"
+                className="gap-1.5 md:gap-2 shadow-lg shadow-sahara-primary/20 hover:shadow-xl hover:shadow-sahara-primary/30 group text-[10px] sm:text-xs tracking-widest font-bold uppercase px-5 md:px-7 py-2.5 md:py-3 max-sm:min-h-11 transition-all"
               >
                 CONTINUE
                 <ChevronRight className="w-3.5 h-3.5 md:w-4 md:h-4 transition-transform group-hover:translate-x-1" />

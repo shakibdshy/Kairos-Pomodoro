@@ -345,14 +345,46 @@ input[type="range"]::-webkit-slider-thumb {
   padding-bottom: calc(5rem + var(--kairos-safe-area-bottom));
 }
 
+/* When the floating mini player is visible, leave room for it above the
+   bottom nav so the last card can still scroll clear of both. */
+.kairos-scroll-with-mini-player {
+  padding-bottom: calc(10.5rem + var(--kairos-safe-area-bottom));
+}
+
 @media (min-width: 48rem) {
   .kairos-scroll-bottom {
     padding-bottom: 0;
   }
 }
 
+.kairos-timer-ring-mobile {
+  width: clamp(190px, 38dvh, 260px);
+  height: clamp(190px, 38dvh, 260px);
+}
+
+@media (max-width: 47.99rem) {
+  .kairos-timer-value {
+    font-size: clamp(56px, 12dvh, 76px);
+  }
+
+  /* The overtime value adds a "+" (six glyphs), so it needs a little more
+     room to stay inside the ring on narrow phones. */
+  .kairos-timer-value-complete {
+    font-size: clamp(48px, 10.5dvh, 68px);
+  }
+}
+
 .kairos-focus-exit {
   bottom: calc(2rem + var(--kairos-safe-area-bottom));
+}
+
+/* On phones the Focus Mode exit button sits in the free top-right corner so
+   it can never overlap the timer actions on short viewports. */
+@media (max-width: 47.99rem) {
+  .kairos-focus-exit {
+    top: 1rem;
+    bottom: auto;
+  }
 }
 
 /* Android WebView 133's GPU compositor can leave seam/white-bar artifacts

@@ -66,7 +66,7 @@ export function TimerControls() {
   };
 
   return (
-    <m.div className="flex w-fit max-w-full flex-col items-center gap-5 md:gap-8">
+    <m.div className="flex w-full md:w-fit max-w-full flex-col items-center gap-2.5 sm:gap-5 md:gap-8">
       {/* Stable chrome slot: keep the timer's natural position fixed while the mode changes. */}
       <div className="grid w-full items-center">
         <m.div
@@ -92,12 +92,12 @@ export function TimerControls() {
           transition={{ duration: 0.2, ease: "easeOut" }}
           aria-hidden={isFullscreenFocus}
           inert={isFullscreenFocus}
-          className={`[grid-area:1/1] flex w-full flex-col items-center gap-4 md:gap-5 ${
-            isFullscreenFocus ? "pointer-events-none" : ""
+          className={`[grid-area:1/1] flex w-full flex-col items-center gap-2.5 md:gap-5 ${
+            isFullscreenFocus ? "pointer-events-none max-sm:hidden" : ""
           }`}
         >
           {/* Top Controls */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {/* A fieldset is the native grouping element. Tailwind's preflight
                 zeroes its default margin/padding/border, so it renders exactly
                 like the previous div. */}
@@ -113,7 +113,7 @@ export function TimerControls() {
                 active={isFocus}
                 onClick={() => setPhase("work")}
                 disabled={status !== "idle"}
-                className="px-3 sm:px-4 md:px-6 py-2 text-[10px] sm:text-xs font-bold tracking-wider"
+                className="px-3 sm:px-4 md:px-6 py-2 max-sm:min-h-10 text-[10px] sm:text-xs font-bold tracking-wider"
               >
                 Focus
               </Button>
@@ -125,7 +125,7 @@ export function TimerControls() {
                 active={isBreak}
                 onClick={() => setPhase(detectedBreakPhase)}
                 disabled={status !== "idle"}
-                className="px-3 sm:px-4 md:px-6 py-2 text-[10px] sm:text-xs font-bold tracking-wider"
+                className="px-3 sm:px-4 md:px-6 py-2 max-sm:min-h-10 text-[10px] sm:text-xs font-bold tracking-wider"
               >
                 Break
               </Button>
@@ -134,8 +134,9 @@ export function TimerControls() {
             <PresetSelector />
           </div>
 
-          {/* Task & Intention Selectors */}
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          {/* Task & Intention Selectors: equal columns on phones so the two
+              pills stay aligned instead of wrapping to different widths. */}
+          <div className="grid w-full max-w-sm grid-cols-2 gap-2 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
             <TaskSelector disabled={status !== "idle"} />
             <IntentionSelector
               selectedCategory={selectedCategory}
@@ -170,7 +171,7 @@ export function TimerControls() {
           shape="rounded-full"
           aria-label="Remove five minutes"
           onClick={() => adjustDuration(-5)}
-          className="border-sahara-border/30 text-sahara-text-secondary hover:border-sahara-primary/40 hover:text-sahara-primary shrink-0"
+          className="border-sahara-border/30 text-sahara-text-secondary hover:border-sahara-primary/40 hover:text-sahara-primary shrink-0 max-sm:h-10 max-sm:w-10 max-sm:p-0"
         >
           <Minus className="size-3 md:w-3.5 md:h-3.5" />
         </Button>
@@ -192,14 +193,14 @@ export function TimerControls() {
           shape="rounded-full"
           aria-label="Add five minutes"
           onClick={() => adjustDuration(5)}
-          className="border-sahara-border/30 text-sahara-text-secondary hover:border-sahara-primary/40 hover:text-sahara-primary shrink-0"
+          className="border-sahara-border/30 text-sahara-text-secondary hover:border-sahara-primary/40 hover:text-sahara-primary shrink-0 max-sm:h-10 max-sm:w-10 max-sm:p-0"
         >
           <Plus className="size-3 md:w-3.5 md:h-3.5" />
         </Button>
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center gap-2 md:gap-4 flex-wrap justify-center max-w-lg md:max-w-none">
+      <div className="flex w-full max-w-lg flex-wrap items-center justify-center gap-2 md:max-w-none md:gap-4">
         {isFocusComplete ? (
           <FocusCompleteActions
             isWorkPhase={isWorkPhase}

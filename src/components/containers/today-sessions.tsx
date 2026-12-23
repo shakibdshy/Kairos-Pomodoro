@@ -37,7 +37,7 @@ export function TodaySessions() {
       <button
         type="button"
         onClick={() => setIsCollapsed(!isCollapsed)}
-        className="w-full flex items-center justify-between mb-4 md:mb-6 group"
+        className="w-full min-h-11 flex items-center justify-between mb-4 md:mb-6 group"
       >
         <div className="flex items-center gap-2 md:gap-3">
           <Text variant="h3" className="font-serif text-xl md:text-2xl">
