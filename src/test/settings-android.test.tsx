@@ -362,4 +362,27 @@ describe("Privacy policy link on Android", () => {
     if (toggle) fireEvent.click(toggle);
     expect(onDynamicColorChange).toHaveBeenCalledWith(false);
   });
+
+  it("switching to a fixed color preset disables wallpaper colors", () => {
+    const onThemePresetChange = vi.fn();
+    const onDynamicColorChange = vi.fn();
+    render(
+      <SettingsGeneralSection
+        currentTheme="system"
+        onThemeChange={vi.fn()}
+        themePreset="sahara"
+        onThemePresetChange={onThemePresetChange}
+        dynamicColor
+        dynamicColorAvailable
+        onDynamicColorChange={onDynamicColorChange}
+        timerStyle="solid"
+        onTimerStyleChange={vi.fn()}
+        settings={{ autoStartBreaks: false, autoUpdateCheck: true }}
+        onToggle={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /forest/i }));
+    expect(onDynamicColorChange).toHaveBeenCalledWith(false);
+    expect(onThemePresetChange).toHaveBeenCalledWith("forest");
+  });
 });

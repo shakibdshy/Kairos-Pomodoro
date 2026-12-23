@@ -179,7 +179,9 @@ export function SettingsGeneralSection({
           Color Theme
         </h3>
         <p className="text-sm text-sahara-text-muted mb-6 md:mb-8">
-          Choose the accent palette for the app.
+          {dynamicColor
+            ? "Wallpaper colors are active. Choose a theme below to switch to a fixed palette."
+            : "Choose the accent palette for the app."}
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4">
           {PRESET_OPTIONS.map((preset) => {
@@ -189,10 +191,14 @@ export function SettingsGeneralSection({
               <button
                 key={preset.id}
                 type="button"
-                onClick={() => onThemePresetChange(preset.id)}
+                aria-pressed={!dynamicColor && themePreset === preset.id}
+                onClick={() => {
+                  if (dynamicColor) onDynamicColorChange?.(false);
+                  onThemePresetChange(preset.id);
+                }}
                 className={cn(
                   "flex flex-col items-center gap-3 p-4 md:p-5 rounded-2xl border-2 transition-all",
-                  themePreset === preset.id
+                  !dynamicColor && themePreset === preset.id
                     ? "border-sahara-primary shadow-sm shadow-sahara-primary/10"
                     : "border-sahara-border/20 hover:border-sahara-primary/30",
                 )}

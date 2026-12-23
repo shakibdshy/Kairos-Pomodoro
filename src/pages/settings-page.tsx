@@ -124,7 +124,9 @@ export function SettingsPage() {
                   currentTheme={settings.theme}
                   onThemeChange={(t) => updateSetting("theme", t)}
                   themePreset={settings.themePreset}
-                  onThemePresetChange={(p) => updateSetting("themePreset", p)}
+                  onThemePresetChange={(preset) =>
+                    updateSetting("themePreset", preset)
+                  }
                   dynamicColor={settings.dynamicColor}
                   dynamicColorAvailable={dynamicColorAvailable}
                   onDynamicColorChange={(value) =>
