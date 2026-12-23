@@ -21,7 +21,7 @@ export function MobileNav() {
   const navigate = useNavigate();
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-[var(--kairos-safe-area-left)] right-[var(--kairos-safe-area-right)] z-50 bg-sahara-surface/95 backdrop-blur-lg border-t border-sahara-border/30 pb-[var(--kairos-safe-area-bottom)]">
+    <nav className="kairos-mobile-nav md:hidden fixed bottom-0 left-[var(--kairos-safe-area-left)] right-[var(--kairos-safe-area-right)] z-50 bg-sahara-surface/95 backdrop-blur-lg border-t border-sahara-border/30 pb-[var(--kairos-safe-area-bottom)]">
       {/* Five destinations (Material 3 max): Journal lives in the mobile
           Settings header. Tabs size to their content so the visual gaps
           between labels stay identical at 320px. */}

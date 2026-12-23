@@ -776,3 +776,19 @@ input[type="range"]::-webkit-slider-thumb {
     min-height: 56px;
   }
 }
+
+/* Landscape phones are wider than the md breakpoint but too short for the
+   desktop sidebar: keep the compact bottom navigation and hide the sidebar. */
+@media (max-height: 560px) and (max-width: 1023px) and (pointer: coarse) {
+  .kairos-sidebar {
+    display: none;
+  }
+
+  .kairos-mobile-nav {
+    display: block;
+  }
+
+  .kairos-scroll-bottom {
+    padding-bottom: calc(6rem + var(--kairos-safe-area-bottom));
+  }
+}

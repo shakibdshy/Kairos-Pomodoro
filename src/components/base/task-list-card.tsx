@@ -52,7 +52,7 @@ export function TaskListCard({
       <div className="flex items-start justify-between gap-1 mb-2 md:mb-3">
         <span
           className={cn(
-            "min-w-0 shrink-0 truncate px-1 sm:px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider",
+            "min-w-0 truncate px-1 sm:px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider",
             isActive
               ? "bg-sahara-primary-light text-sahara-primary"
               : "bg-sahara-card text-sahara-text-muted",

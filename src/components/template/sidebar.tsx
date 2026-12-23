@@ -60,7 +60,7 @@ export function Sidebar({
         // z-40 puts the panel (and the collapse handle nested in it) above
         // in-page content layers (cards z-10/20, calendar z-30) but below
         // floating chrome and modals (z-50+).
-        "hidden md:flex shrink-0 border-r border-sahara-border/30 flex-col py-8 bg-sahara-bg/50 relative z-40",
+        "kairos-sidebar hidden md:flex shrink-0 border-r border-sahara-border/30 flex-col py-8 bg-sahara-bg/50 relative z-40",
       )}
     >
       <Button
@@ -83,7 +83,7 @@ export function Sidebar({
         )}
       </Button>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
         <div
           className={cn(
             "mb-12 transition-all duration-300",
