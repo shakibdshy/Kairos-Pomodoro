@@ -413,7 +413,7 @@ export function CalendarDashboard() {
             Your Weekly Timeline
           </h1>
         </div>
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
           <Button
             variant="solid"
             intent="sahara"

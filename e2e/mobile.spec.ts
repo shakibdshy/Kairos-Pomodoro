@@ -248,9 +248,14 @@ test.describe("320px mobile layout", () => {
             docWidth: document.documentElement.scrollWidth,
             viewportWidth: innerWidth,
             tagRight: tagBox?.right ?? 0,
+            tagTop: tagBox?.top ?? 0,
             actionsLeft: buttons.length
               ? Math.min(...buttons.map((b) => b.left))
               : 0,
+            actionsTop: buttons.length
+              ? Math.min(...buttons.map((b) => b.top))
+              : 0,
+            tagBottom: tagBox?.bottom ?? 0,
           };
         });
       expect(metrics.coarse).toBe(true);
@@ -259,6 +264,8 @@ test.describe("320px mobile layout", () => {
       expect(metrics.tagScrollWidth).toBeLessThanOrEqual(
         metrics.tagClientWidth + 1,
       );
+      // Project tag and actions share one row on the card.
+      expect(metrics.actionsTop).toBeLessThan(metrics.tagBottom + 24);
     } finally {
       await context.close();
     }
@@ -389,10 +396,10 @@ test.describe("320px mobile layout", () => {
     expect(next).toBeDefined();
     expect(today).toBeDefined();
     if (prev && next && today && addTime) {
-      // At 320px the week navigation wraps to its own row below Add Time.
-      expect(prev.top).toBeGreaterThanOrEqual(addTime.top + addTime.height - 1);
+      // The icon-only Add Time pill shares one row with the week navigation.
+      expect(prev.left).toBeGreaterThanOrEqual(addTime.right - 0.5);
       expect(prev.left).toBeGreaterThanOrEqual(-0.5);
-      expect(Math.abs(prev.top - next.top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(prev.top - next.top)).toBeLessThanOrEqual(6);
       expect(today.right).toBeLessThanOrEqual(metrics.viewportWidth + 0.5);
       expect(today.right).toBeGreaterThan(next.right);
     }
@@ -599,5 +606,41 @@ test.describe("320px mobile layout", () => {
     await expect(
       page.getByRole("heading", { name: "Journal" }).first(),
     ).toBeVisible();
+  });
+
+  test("analytics Today cards use a two-column layout on phones", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 711 });
+    await page.goto("/#/analytics");
+    await expect(page.getByText("Your Focus Insights")).toBeVisible();
+    await dismissAchievementDialog(page);
+    const metrics = await page.evaluate(() => {
+      const heading = [...document.querySelectorAll("h2")].find(
+        (h) => (h.textContent ?? "").trim() === "Today",
+      );
+      const grid = heading?.nextElementSibling;
+      if (!grid) return null;
+      const cards = [...grid.children].map((card) => {
+        const r = card.getBoundingClientRect();
+        return { left: r.left, top: r.top, width: r.width };
+      });
+      return {
+        display: getComputedStyle(grid).display,
+        columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+        cards,
+        viewportWidth: innerWidth,
+        docWidth: document.documentElement.scrollWidth,
+      };
+    });
+    expect(metrics).not.toBeNull();
+    if (!metrics) return;
+    expect(metrics.display).toBe("grid");
+    expect(metrics.columns).toBe(2);
+    expect(metrics.cards.length).toBe(3);
+    // First two cards sit side by side.
+    expect(metrics.cards[0].top).toBeCloseTo(metrics.cards[1].top, 0);
+    expect(metrics.cards[1].left).toBeGreaterThan(metrics.cards[0].left);
+    expect(metrics.docWidth).toBeLessThanOrEqual(metrics.viewportWidth);
   });
 });

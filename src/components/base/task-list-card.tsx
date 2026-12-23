@@ -40,7 +40,7 @@ export function TaskListCard({
         }
       }}
       className={cn(
-        "group relative bg-sahara-surface border border-sahara-border/15 rounded-xl md:rounded-2xl p-4 md:p-5 transition-all cursor-pointer",
+        "group relative bg-sahara-surface border border-sahara-border/15 rounded-xl md:rounded-2xl p-3 md:p-5 max-sm:px-2 transition-all cursor-pointer",
         isDone
           ? "opacity-60 hover:opacity-80 border-sahara-border/10"
           : "hover:border-sahara-primary/25 hover:shadow-sm",
@@ -49,10 +49,10 @@ export function TaskListCard({
           "border-sahara-primary shadow-lg shadow-sahara-primary/5",
       )}
     >
-      <div className="flex flex-col gap-2 mb-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between md:mb-3">
+      <div className="flex items-start justify-between gap-1 mb-2 md:mb-3">
         <span
           className={cn(
-            "min-w-0 self-start truncate px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider",
+            "min-w-0 shrink-0 truncate px-1 sm:px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider",
             isActive
               ? "bg-sahara-primary-light text-sahara-primary"
               : "bg-sahara-card text-sahara-text-muted",
@@ -62,7 +62,7 @@ export function TaskListCard({
         </span>
         {/* Touch screens keep the row actions visible; only fine-pointer
             desktops reveal them on hover/focus. */}
-        <div className="kairos-task-actions flex w-full items-center justify-end gap-1 transition-opacity shrink-0 sm:w-auto sm:justify-end">
+        <div className="kairos-task-actions flex items-center justify-end gap-0 sm:gap-1 transition-opacity shrink-0">
           {!isDone && (
             <>
               {onFocus && (
