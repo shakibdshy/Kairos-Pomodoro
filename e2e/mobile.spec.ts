@@ -242,7 +242,8 @@ test.describe("320px mobile layout", () => {
       const buttons = [...header.querySelectorAll("button")].map((b) => {
         const r = b.getBoundingClientRect();
         return {
-          label: (b.textContent ?? "").trim(),
+          label: (b.getAttribute("aria-label") ?? b.textContent ?? "").trim(),
+          top: r.top,
           left: r.left,
           right: r.right,
           width: r.width,
@@ -273,6 +274,67 @@ test.describe("320px mobile layout", () => {
     }
     const addTime = metrics.buttons.find((b) => /add time/i.test(b.label));
     expect(addTime).toBeDefined();
-    expect(addTime?.height).toBeLessThan(48);
+    expect(addTime?.height).toBeLessThanOrEqual(44.5);
+    expect(addTime?.width).toBeLessThanOrEqual(44.5);
+    // The week navigation stays on one compact row alongside the icon button.
+    const prev = metrics.buttons.find((b) => b.label === "Previous week");
+    const next = metrics.buttons.find((b) => b.label === "Next week");
+    const today = metrics.buttons.find((b) => /^today$/i.test(b.label));
+    expect(prev).toBeDefined();
+    expect(next).toBeDefined();
+    expect(today).toBeDefined();
+    if (prev && next && today && addTime) {
+      expect(prev.left).toBeGreaterThanOrEqual(addTime.right);
+      expect(Math.abs(prev.top - next.top)).toBeLessThanOrEqual(1);
+      expect(today.right).toBeLessThanOrEqual(metrics.viewportWidth + 0.5);
+      expect(today.right).toBeGreaterThan(next.right);
+    }
+  });
+
+  test("tasks controls fit within 320px", async ({ page }) => {
+    await page.setViewportSize(MOBILE);
+    await page.goto("/#/tasks");
+    await expect(page.getByText("Your Tasks")).toBeVisible();
+    await dismissAchievementDialog(page);
+
+    const metrics = await page.evaluate(() => {
+      const search = document.querySelector(
+        'input[placeholder="Search tasks..."]',
+      );
+      const row = search?.closest("div.flex.flex-col");
+      const buttons = [...(row?.querySelectorAll("button") ?? [])].map((b) => {
+        const r = b.getBoundingClientRect();
+        return {
+          label: (b.getAttribute("aria-label") ?? b.textContent ?? "").trim(),
+          top: r.top,
+          left: r.left,
+          right: r.right,
+          width: r.width,
+          height: r.height,
+        };
+      });
+      return {
+        viewportWidth: innerWidth,
+        docWidth: document.documentElement.scrollWidth,
+        buttons,
+      };
+    });
+
+    expect(metrics.docWidth).toBeLessThanOrEqual(metrics.viewportWidth);
+    const list = metrics.buttons.find((b) => b.label === "List view");
+    const grid = metrics.buttons.find((b) => b.label === "Grid view");
+    const add = metrics.buttons.find((b) => /add task/i.test(b.label));
+    expect(list).toBeDefined();
+    expect(grid).toBeDefined();
+    expect(add).toBeDefined();
+    for (const button of metrics.buttons) {
+      expect(button.left).toBeGreaterThanOrEqual(-0.5);
+      expect(button.right).toBeLessThanOrEqual(metrics.viewportWidth + 0.5);
+      expect(button.height).toBeGreaterThanOrEqual(44);
+      expect(button.width).toBeGreaterThanOrEqual(44);
+    }
+    if (list && add) {
+      expect(Math.abs(list.top - add.top)).toBeLessThanOrEqual(1);
+    }
   });
 });
