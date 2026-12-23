@@ -94,7 +94,7 @@ export function CategoryManager({
   };
 
   return (
-    <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-100 flex items-center justify-center kairos-safe-frame">
       <button
         type="button"
         className="absolute inset-0 bg-black/20 backdrop-blur-sm"
@@ -107,7 +107,7 @@ export function CategoryManager({
           }
         }}
       />
-      <div className="relative w-full max-w-lg bg-sahara-surface rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-lg bg-sahara-surface rounded-3xl shadow-2xl overflow-y-auto overflow-x-hidden kairos-modal-panel animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-sahara-border/20">
           <h2 className="font-serif text-xl text-sahara-text">

@@ -22,8 +22,9 @@ export function FocusCompleteActions({
   const endWithoutBreak = useTimerStore((s) => s.endWithoutBreak);
 
   return (
-    // Mobile grid layout; md:contents restores the desktop flex row.
-    <div className="grid w-full grid-cols-12 items-center gap-2 md:contents">
+    // Mobile grid layout; sm:contents restores the parent flex row once the
+    // `max-sm` grid placement rules stop applying at 640px.
+    <div className="grid w-full grid-cols-12 items-center gap-2 sm:contents">
       <Button
         variant="solid"
         intent="emerald"

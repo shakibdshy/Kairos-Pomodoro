@@ -27,23 +27,33 @@ test.describe("320px mobile layout", () => {
       const nav = document.querySelector("nav.fixed");
       if (!nav) return null;
       const navBox = nav.getBoundingClientRect();
-      const tabs = [...nav.querySelectorAll("button")].map((tab) => {
+      const rawTabs = [...nav.querySelectorAll("button")].map((tab) => {
         const box = tab.getBoundingClientRect();
         const label = tab.querySelector("span:last-child");
         const labelBox = label?.getBoundingClientRect();
         const before = getComputedStyle(tab, "::before");
-        const hitWidth =
-          box.width -
-          (Number.parseFloat(before.left) || 0) -
-          (Number.parseFloat(before.right) || 0);
+        const hitLeft = box.left + (Number.parseFloat(before.left) || 0);
+        const hitRight = box.right - (Number.parseFloat(before.right) || 0);
         return {
           left: box.left,
           right: box.right,
           labelLeft: labelBox?.left ?? 0,
           labelRight: labelBox?.right ?? 0,
-          hitWidth,
+          hitLeft,
+          hitRight,
           labelFits: label ? label.scrollWidth <= label.clientWidth + 1 : true,
         };
+      });
+      // Later siblings paint over earlier ones, so an overlapping hit slop is
+      // taken by the tab on the right. Measure the real non-overlapping area.
+      const tabs = rawTabs.map((tab, index) => {
+        const next = rawTabs[index + 1];
+        const left = Math.max(0, tab.hitLeft);
+        const right = Math.min(
+          index === rawTabs.length - 1 ? innerWidth : next.hitLeft,
+          tab.hitRight,
+        );
+        return { ...tab, hitWidth: Math.max(0, right - left) };
       });
       const start = [...document.querySelectorAll("#root button")].find((b) =>
         (b.textContent ?? "").includes("START FOCUS"),
@@ -65,7 +75,7 @@ test.describe("320px mobile layout", () => {
       expect(tab.left).toBeGreaterThanOrEqual(-0.5);
       expect(tab.right).toBeLessThanOrEqual(idle.viewportWidth + 0.5);
       expect(tab.labelFits).toBe(true);
-      expect(tab.hitWidth).toBeGreaterThanOrEqual(43.5);
+      expect(tab.hitWidth).toBeGreaterThanOrEqual(44);
     }
     const labelGaps = idle.tabs
       .slice(1)
@@ -242,6 +252,74 @@ test.describe("320px mobile layout", () => {
     } finally {
       await context.close();
     }
+  });
+
+  test("tablet-width touch cards keep row actions visible", async ({
+    browser,
+  }) => {
+    const baseURL = test.info().project.use.baseURL as string;
+    const context = await browser.newContext({
+      viewport: { width: 900, height: 900 },
+      hasTouch: true,
+      baseURL,
+    });
+    const page = await context.newPage();
+    try {
+      await page.goto("/#/tasks");
+      await expect(page.getByText("Your Tasks")).toBeVisible();
+      await dismissAchievementDialog(page);
+
+      const opacity = await page
+        .getByTitle("Edit task")
+        .first()
+        .evaluate((el) => {
+          const row = el.parentElement;
+          return row ? getComputedStyle(row).opacity : "0";
+        });
+      expect(opacity).toBe("1");
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("mini player clears the nav and fits at 320px", async ({ page }) => {
+    await openTimerAt320(page);
+    await page.getByRole("button", { name: "START FOCUS" }).click();
+    await expect(page.getByRole("button", { name: "PAUSE" })).toBeVisible();
+    await dismissAchievementDialog(page);
+    await page.getByTitle("Exit Focus Mode").click();
+    await page.goto("/#/tasks");
+    await expect(page.getByText("Your Tasks")).toBeVisible();
+    await dismissAchievementDialog(page);
+
+    const metrics = await page.evaluate(() => {
+      const player = document.querySelector(".kairos-mini-player");
+      const nav = document.querySelector("nav.fixed");
+      if (!player || !nav) return null;
+      const playerBox = player.getBoundingClientRect();
+      const navBox = nav.getBoundingClientRect();
+      const skip = [...player.querySelectorAll("button")].find(
+        (b) => b.getAttribute("title") === "Skip Phase",
+      );
+      return {
+        left: playerBox.left,
+        right: playerBox.right,
+        bottom: playerBox.bottom,
+        navTop: navBox.top,
+        viewportWidth: innerWidth,
+        skipVisible: skip
+          ? getComputedStyle(skip).display !== "none" &&
+            skip.getBoundingClientRect().width > 0
+          : false,
+      };
+    });
+
+    expect(metrics).not.toBeNull();
+    if (!metrics) return;
+    expect(metrics.left).toBeGreaterThanOrEqual(-0.5);
+    expect(metrics.right).toBeLessThanOrEqual(metrics.viewportWidth + 0.5);
+    expect(metrics.bottom).toBeLessThanOrEqual(metrics.navTop + 0.5);
+    expect(metrics.skipVisible).toBe(true);
   });
 
   test("calendar header controls fit within 320px", async ({ page }) => {

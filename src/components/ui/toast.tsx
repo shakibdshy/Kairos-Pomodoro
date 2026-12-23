@@ -13,7 +13,7 @@ export function Toast({ title, message, onClose, className }: ToastProps) {
   return createPortal(
     <div
       className={cn(
-        "fixed top-6 right-6 z-[300] flex w-[min(calc(100vw-2rem),23rem)] items-start gap-3 rounded-2xl border border-red-400/30 bg-sahara-surface/95 p-4 shadow-2xl shadow-black/30 backdrop-blur-xl animate-in slide-in-from-top-2 fade-in duration-200",
+        "fixed kairos-toast z-[300] flex w-[min(calc(100vw-2rem),23rem)] items-start gap-3 rounded-2xl border border-red-400/30 bg-sahara-surface/95 p-4 shadow-2xl shadow-black/30 backdrop-blur-xl animate-in slide-in-from-top-2 fade-in duration-200",
         className,
       )}
       role="alert"

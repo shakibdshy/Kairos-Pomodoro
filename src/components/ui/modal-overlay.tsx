@@ -39,7 +39,7 @@ export function ModalOverlay({
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-100 flex items-center justify-center kairos-safe-frame">
       {/* Click-to-dismiss backdrop. A real (unfocusable) button so the click
           target has button semantics without adding a tab stop. */}
       <button
@@ -54,7 +54,7 @@ export function ModalOverlay({
       />
       <div
         className={cn(
-          "relative w-full bg-sahara-surface rounded-3xl shadow-2xl overflow-y-auto max-h-[calc(100dvh-2rem)] kairos-modal-panel-in",
+          "relative w-full bg-sahara-surface rounded-3xl shadow-2xl overflow-y-auto kairos-modal-panel kairos-modal-panel-in",
           maxWidth,
         )}
       >

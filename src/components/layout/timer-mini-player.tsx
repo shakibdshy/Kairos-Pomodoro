@@ -60,7 +60,7 @@ export function TimerMiniPlayer() {
   const accentColor = selectedCategory?.color || "var(--color-sahara-primary)";
 
   return (
-    <div className="fixed bottom-[calc(5rem+var(--kairos-safe-area-bottom))] md:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[94%] sm:w-[92%] max-w-2xl animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="kairos-mini-player animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="bg-sahara-surface/80 backdrop-blur-2xl border border-sahara-border/20 rounded-2xl p-2.5 sm:p-3 md:p-4 shadow-2xl shadow-black/20 flex items-center gap-2 sm:gap-4 md:gap-6">
         {/* Progress & Exit */}
         <button
@@ -156,7 +156,7 @@ export function TimerMiniPlayer() {
               <button
                 type="button"
                 onClick={skip}
-                className="hidden sm:flex size-10 md:w-11 md:h-11 rounded-full bg-sahara-surface border border-sahara-border/10 items-center justify-center text-sahara-text-muted hover:text-sahara-text hover:bg-sahara-card transition-colors"
+                className="flex size-10 md:w-11 md:h-11 rounded-full bg-sahara-surface border border-sahara-border/10 items-center justify-center text-sahara-text-muted hover:text-sahara-text hover:bg-sahara-card transition-colors"
                 title="Skip Phase"
               >
                 <SkipForward

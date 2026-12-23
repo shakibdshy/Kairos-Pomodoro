@@ -27,8 +27,9 @@ export function RunningActions({
     // On phones the actions form a 12-column grid so the primary control and
     // icon buttons share row one and Finish/Abandon always share row two —
     // including in Focus Mode where the fullscreen toggle is hidden.
-    // `md:contents` restores the desktop single-row flex layout.
-    <div className="grid w-full grid-cols-12 items-center gap-2 md:contents">
+    // `sm:contents` restores the parent's flex-wrap row as soon as the
+    // `max-sm` grid placement rules stop applying at 640px.
+    <div className="grid w-full grid-cols-12 items-center gap-2 sm:contents">
       {status === "running" ? (
         <Button
           variant="solid"

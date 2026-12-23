@@ -169,7 +169,7 @@ export function AddTaskModal({
   return (
     <div
       key={editTask?.id ?? "new"}
-      className="fixed inset-0 z-100 flex items-center justify-center overflow-y-auto p-4"
+      className="fixed inset-0 z-100 flex items-center justify-center overflow-y-auto kairos-safe-frame"
     >
       <button
         type="button"
@@ -178,7 +178,7 @@ export function AddTaskModal({
         onClick={onClose}
         onKeyDown={handleOverlayKeyDown}
       />
-      <div className="relative bg-sahara-surface rounded-2xl border border-sahara-border/20 shadow-xl w-full max-w-md p-6 sm:p-8 max-h-[calc(100dvh-2rem)] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative bg-sahara-surface rounded-2xl border border-sahara-border/20 shadow-xl w-full max-w-md p-6 sm:p-8 kairos-modal-panel overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
         <Button
           variant="ghost"
           size="icon-lg"

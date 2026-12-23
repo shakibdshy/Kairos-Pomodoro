@@ -58,7 +58,7 @@ export function OnboardingPage() {
   };
 
   return (
-    <div className="h-dvh overflow-y-auto bg-sahara-bg flex justify-center p-4 md:p-8">
+    <div className="h-dvh overflow-y-auto bg-sahara-bg flex justify-center kairos-safe-frame kairos-safe-frame-lg">
       <div className="max-w-3xl md:max-w-4xl w-full my-auto grid grid-cols-1 md:grid-cols-2 bg-sahara-surface rounded-3xl md:rounded-[40px] shadow-2xl shadow-sahara-primary/10 overflow-hidden border border-sahara-border/20 min-h-auto md:min-h-150">
         {/* Left Side: Brand — full-width on mobile, half on desktop */}
         <div className="bg-sahara-primary p-6 sm:p-10 md:p-16 flex flex-col justify-between text-white relative order-last md:order-first">

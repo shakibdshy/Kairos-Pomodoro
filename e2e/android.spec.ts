@@ -1,4 +1,4 @@
-import { expect, test } from "./helpers";
+import { dismissAchievementDialog, expect, test } from "./helpers";
 
 test.describe("Android capability mode", () => {
   test.beforeEach(async ({ page }) => {
@@ -114,5 +114,56 @@ test.describe("Android capability mode", () => {
     expect(values.navLeft).toBe("6px");
     expect(values.navRight).toBe("4px");
     expect(values.mainPadding).toEqual(["52px", "4px", "6px"]);
+  });
+
+  test("applies native insets to onboarding and modal overlays", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.evaluate(() => {
+      const hook = (
+        window as unknown as {
+          __kairosNativeInsets?: (insets: Record<string, number>) => void;
+        }
+      ).__kairosNativeInsets;
+      hook?.({ top: 52, right: 4, bottom: 24, left: 6 });
+    });
+
+    const paddingOf = (selector: string) =>
+      page.evaluate((sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const style = getComputedStyle(el);
+        return {
+          top: style.paddingTop,
+          right: style.paddingRight,
+          bottom: style.paddingBottom,
+          left: style.paddingLeft,
+        };
+      }, selector);
+
+    await page.goto("/#/onboarding");
+    expect(await paddingOf("#root > div")).toEqual({
+      top: "68px",
+      right: "20px",
+      bottom: "40px",
+      left: "22px",
+    });
+
+    await page.goto("/#/tasks");
+    await expect(page.getByText("Your Tasks")).toBeVisible();
+    await dismissAchievementDialog(page);
+    await page.getByRole("button", { name: "Add Task" }).click();
+
+    expect(await paddingOf(".kairos-safe-frame")).toEqual({
+      top: "68px",
+      right: "20px",
+      bottom: "40px",
+      left: "22px",
+    });
+    const maxHeight = await page
+      .locator(".kairos-modal-panel")
+      .evaluate((el) => getComputedStyle(el).maxHeight);
+    expect(maxHeight).toBe("807px");
   });
 });
