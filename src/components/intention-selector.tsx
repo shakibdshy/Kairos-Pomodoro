@@ -61,7 +61,7 @@ export function IntentionSelector({
         }}
         disabled={disabled}
         className={cn(
-          "text-left gap-1.5",
+          "text-left gap-1.5 w-full min-w-0 max-w-50 sm:w-auto max-sm:px-3",
           !selectedCategory &&
             "border border-sahara-border/20 bg-sahara-surface/30 hover:border-sahara-primary/30 hover:bg-sahara-surface/50",
           selectedCategory && "hover:shadow-md",
@@ -75,17 +75,17 @@ export function IntentionSelector({
                 style={{ backgroundColor: selectedCategory.color }}
               />
             )}
-            <span className="text-xs font-bold text-sahara-text tracking-wide truncate max-w-[160px]">
+            <span className="min-w-0 text-xs font-bold text-sahara-text tracking-wide truncate max-w-[160px]">
               {displayLabel}
             </span>
-            <ChevronDown className="size-3 text-sahara-text-muted" />
+            <ChevronDown className="size-3 text-sahara-text-muted shrink-0" />
           </>
         ) : (
           <>
-            <span className="text-[11px] font-medium text-sahara-text-muted tracking-wide">
+            <span className="min-w-0 text-[11px] font-medium text-sahara-text-muted tracking-wide truncate">
               Set Intention
             </span>
-            <ChevronDown className="size-3 text-sahara-text-muted" />
+            <ChevronDown className="size-3 text-sahara-text-muted shrink-0" />
           </>
         )}
       </Button>

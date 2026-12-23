@@ -193,6 +193,26 @@
 
 :root {
   color-scheme: light dark;
+  /* Safe-area insets: trust env() where the WebView exposes it (display cutout,
+     and systemBars on WebView M144+), and fall back to the native Android
+     shell's WindowInsets values pushed to --kairos-inset-* (WebView 133 only
+     maps display-cutout insets). max() keeps both sources correct. */
+  --kairos-safe-area-top: max(
+    env(safe-area-inset-top, 0px),
+    var(--kairos-inset-top, 0px)
+  );
+  --kairos-safe-area-right: max(
+    env(safe-area-inset-right, 0px),
+    var(--kairos-inset-right, 0px)
+  );
+  --kairos-safe-area-bottom: max(
+    env(safe-area-inset-bottom, 0px),
+    var(--kairos-inset-bottom, 0px)
+  );
+  --kairos-safe-area-left: max(
+    env(safe-area-inset-left, 0px),
+    var(--kairos-inset-left, 0px)
+  );
 }
 
 body {
@@ -318,6 +338,170 @@ input[type="range"]::-webkit-slider-thumb {
   }
 }
 
+/* Mobile scroll container clears the bottom nav plus the system gesture bar.
+   On desktop the safe area is 0 and the 48rem breakpoint drops the mobile nav
+   clearance, leaving only the system-bar inset (tablets/landscape phones). */
+.kairos-scroll-bottom {
+  padding-bottom: calc(5rem + var(--kairos-safe-area-bottom));
+}
+
+/* When the floating mini player is visible, leave room for it above the
+   bottom nav so the last card can still scroll clear of both. */
+.kairos-scroll-with-mini-player {
+  padding-bottom: calc(10.5rem + var(--kairos-safe-area-bottom));
+}
+
+/* On wider viewports drop the mobile nav clearance but keep the bottom
+   safe-area inset for Android tablets/landscape phones. The variable is 0 on
+   desktop, preserving the previous desktop padding. */
+@media (min-width: 48rem) {
+  .kairos-scroll-bottom {
+    padding-bottom: var(--kairos-safe-area-bottom);
+  }
+}
+
+/* Touch tablets/landscape phones still show the floating mini player, so keep
+   the clearance there even though the bottom nav is hidden. Fine-pointer
+   desktop keeps its previous zero-extra-padding behavior. */
+@media (min-width: 48rem) and (pointer: coarse) {
+  .kairos-scroll-with-mini-player {
+    padding-bottom: calc(10.5rem + var(--kairos-safe-area-bottom));
+  }
+}
+
+.kairos-timer-ring-mobile {
+  width: clamp(190px, 38dvh, 260px);
+  height: clamp(190px, 38dvh, 260px);
+}
+
+@media (max-width: 47.99rem) {
+  .kairos-timer-value {
+    font-size: clamp(56px, 12dvh, 76px);
+  }
+
+  /* The overtime value adds a "+" (six glyphs), so it needs a little more
+     room to stay inside the ring on narrow phones. */
+  .kairos-timer-value-complete {
+    font-size: clamp(48px, 10.5dvh, 68px);
+  }
+}
+
+/* Fixed overlays and top-level pages that render outside MainLayout (modal
+   portals, onboarding) must add the system-bar insets themselves. The base
+   gutter is 1rem; `.kairos-safe-frame-lg` widens it to 2rem on desktop while
+   keeping the insets applied. */
+.kairos-safe-frame {
+  padding-top: calc(
+    var(--kairos-frame-pad, 1rem) +
+    var(--kairos-safe-area-top)
+  );
+  padding-right: calc(
+    var(--kairos-frame-pad, 1rem) +
+    var(--kairos-safe-area-right)
+  );
+  padding-bottom: calc(
+    var(--kairos-frame-pad, 1rem) +
+    var(--kairos-safe-area-bottom)
+  );
+  padding-left: calc(
+    var(--kairos-frame-pad, 1rem) +
+    var(--kairos-safe-area-left)
+  );
+}
+
+@media (min-width: 48rem) {
+  .kairos-safe-frame-lg {
+    --kairos-frame-pad: 2rem;
+  }
+}
+
+.kairos-modal-panel {
+  max-height: calc(
+    100dvh -
+    2rem -
+    var(--kairos-safe-area-top) -
+    var(--kairos-safe-area-bottom)
+  );
+}
+
+.kairos-toast {
+  top: calc(1.5rem + var(--kairos-safe-area-top));
+  right: calc(1.5rem + var(--kairos-safe-area-right));
+  width: min(
+    calc(
+      100vw -
+      2rem -
+      var(--kairos-safe-area-left) -
+      var(--kairos-safe-area-right)
+    ),
+    23rem
+  );
+}
+
+/* The mini player lives outside MainLayout, so it uses the horizontal cutout
+   insets in landscape itself and keeps the gesture-bar clearance at md+. */
+.kairos-mini-player {
+  position: fixed;
+  z-index: 50;
+  left: calc(var(--kairos-safe-area-left) + 3%);
+  right: calc(var(--kairos-safe-area-right) + 3%);
+  bottom: calc(5rem + var(--kairos-safe-area-bottom));
+  width: auto;
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 40rem) {
+  .kairos-mini-player {
+    left: calc(var(--kairos-safe-area-left) + 4%);
+    right: calc(var(--kairos-safe-area-right) + 4%);
+  }
+}
+
+@media (min-width: 48rem) {
+  .kairos-mini-player {
+    bottom: calc(1.5rem + var(--kairos-safe-area-bottom));
+  }
+}
+
+/* Task row actions are always visible on touch screens; only fine-pointer
+   desktops hide them until hover/focus. */
+.kairos-task-actions {
+  opacity: 1;
+}
+
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  .kairos-task-actions {
+    opacity: 0;
+  }
+
+  .group:hover .kairos-task-actions,
+  .group:focus-within .kairos-task-actions {
+    opacity: 1;
+  }
+}
+
+.kairos-focus-exit {
+  bottom: calc(2rem + var(--kairos-safe-area-bottom));
+}
+
+/* On phones the Focus Mode exit button sits in the free top-right corner so
+   it can never overlap the timer actions on short viewports. */
+@media (max-width: 47.99rem) {
+  .kairos-focus-exit {
+    top: 1rem;
+    bottom: auto;
+  }
+}
+
+/* Android WebView 133's GPU compositor can leave seam/white-bar artifacts
+   from rounded-full controls inside the translated Focus Mode stage (observed
+   on the API 36 emulator). Promoting just those controls to their own layer
+   keeps the moving stage repaint clean without changing layout or style. */
+[data-focus-mode-stage] .rounded-full {
+  will-change: transform;
+}
+
 /* Android touch floor: the desktop chrome is hover-driven and compact, but on
    a touchscreen every tappable element needs a ~44px target (Material's 48dp
    guidance; 44px matches the app's densest rows). A pointer-coarse media
@@ -340,5 +524,72 @@ input[type="range"]::-webkit-slider-thumb {
     content: "";
     position: absolute;
     inset: -12px -4px;
+  }
+}
+
+/* Mobile bottom nav: tabs are content-sized and spaced with equal visual gaps
+   between labels. An invisible pseudo-element widens each tab's hit area into
+   the surrounding gaps so every tab still offers a >=44px touch target without
+   stretching the button box. */
+.kairos-mobile-nav-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 10px;
+}
+
+.kairos-mobile-nav-tab {
+  position: relative;
+  width: auto;
+  min-width: 0;
+  padding-inline: 0;
+}
+
+.kairos-mobile-nav-tab::before {
+  content: "";
+  position: absolute;
+  inset: 0 -9px;
+}
+
+/* At 320–359px the six content-sized labels leave under 18px between some
+   neighbours, so symmetric ±9px slop would overlap and the later tab would
+   steal its neighbour's hit area. Partition each gap explicitly instead: every
+   tab keeps >=44px of non-overlapping hit area while the labels stay at
+   exactly equal visual gaps. */
+@media (max-width: 359px) {
+  .kairos-mobile-nav-tab:nth-child(1)::before {
+    left: -10px;
+    right: -9px;
+  }
+
+  .kairos-mobile-nav-tab:nth-child(2)::before {
+    left: -5.2px;
+    right: -12px;
+  }
+
+  .kairos-mobile-nav-tab:nth-child(3)::before {
+    left: -2px;
+    right: 0;
+  }
+
+  .kairos-mobile-nav-tab:nth-child(4)::before {
+    left: -14px;
+    right: 0;
+  }
+
+  .kairos-mobile-nav-tab:nth-child(5)::before {
+    left: -14px;
+    right: 0;
+  }
+
+  .kairos-mobile-nav-tab:nth-child(6)::before {
+    left: -14px;
+    right: -10px;
+  }
+}
+
+@media (pointer: coarse) {
+  button:not([role="switch"]).kairos-mobile-nav-tab {
+    min-width: 0;
   }
 }

@@ -413,17 +413,19 @@ export function CalendarDashboard() {
             Your Weekly Timeline
           </h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
           <Button
             variant="solid"
             intent="sahara"
             size="sm"
             shape="rounded-full"
             onClick={() => openCreate(new Date(), 9)}
-            className="gap-1.5 text-[10px] sm:text-xs font-bold tracking-widest uppercase"
+            aria-label="Add Time"
+            title="Add Time"
+            className="shrink-0 gap-1.5 max-sm:size-11 max-sm:p-0 text-[10px] sm:text-xs font-bold tracking-widest uppercase"
           >
-            <Plus className="size-3.5" />
-            Add Time
+            <Plus className="size-3.5 md:size-4" />
+            <span className="hidden sm:inline">Add Time</span>
           </Button>
           <CalendarWeekNav
             weekStart={monday}

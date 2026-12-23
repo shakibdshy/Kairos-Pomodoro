@@ -156,31 +156,47 @@ export function TasksList() {
             onChange={(e) =>
               dispatch({ type: "SET_SEARCH", query: e.target.value })
             }
-            className="w-full bg-sahara-card border border-sahara-border/20 rounded-full pl-9 pr-4 py-2.5 text-sm text-sahara-text placeholder:text-sahara-text-muted/50 outline-none focus:border-sahara-primary/40 transition-colors"
+            className="w-full min-h-11 bg-sahara-card border border-sahara-border/20 rounded-full pl-9 pr-4 py-2.5 text-sm text-sahara-text placeholder:text-sahara-text-muted/50 outline-none focus:border-sahara-primary/40 transition-colors"
           />
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto ml-auto">
-          <Button
-            variant={viewMode === "list" ? "solid" : "outline"}
-            intent={viewMode === "list" ? "sahara" : "default"}
-            size="icon"
-            shape="rounded-full"
-            onClick={() => dispatch({ type: "SET_VIEW_MODE", mode: "list" })}
-            className="border-sahara-border/30"
-          >
-            <ListTodo className="size-4" />
-          </Button>
-          <Button
-            variant={viewMode === "grid" ? "solid" : "outline"}
-            intent={viewMode === "grid" ? "sahara" : "default"}
-            size="icon"
-            shape="rounded-full"
-            onClick={() => dispatch({ type: "SET_VIEW_MODE", mode: "grid" })}
-            className="border-sahara-border/30"
-          >
-            <LayoutGrid className="size-4" />
-          </Button>
+        <div className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:justify-end">
+          <div className="flex items-center rounded-full border border-sahara-border/20 bg-sahara-card/70 p-0.5">
+            <Button
+              variant="ghost"
+              intent="default"
+              size="icon"
+              shape="rounded-full"
+              aria-label="List view"
+              aria-pressed={viewMode === "list"}
+              title="List view"
+              onClick={() => dispatch({ type: "SET_VIEW_MODE", mode: "list" })}
+              className={cn(
+                "max-sm:size-11 max-sm:p-0",
+                viewMode === "list" &&
+                  "bg-sahara-primary-light text-sahara-primary hover:bg-sahara-primary-light hover:text-sahara-primary shadow-sm",
+              )}
+            >
+              <ListTodo className="size-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              intent="default"
+              size="icon"
+              shape="rounded-full"
+              aria-label="Grid view"
+              aria-pressed={viewMode === "grid"}
+              title="Grid view"
+              onClick={() => dispatch({ type: "SET_VIEW_MODE", mode: "grid" })}
+              className={cn(
+                "max-sm:size-11 max-sm:p-0",
+                viewMode === "grid" &&
+                  "bg-sahara-primary-light text-sahara-primary hover:bg-sahara-primary-light hover:text-sahara-primary shadow-sm",
+              )}
+            >
+              <LayoutGrid className="size-4" />
+            </Button>
+          </div>
           <Filter className="size-4 text-sahara-text-muted hidden sm:block ml-1" />
           <Button
             variant="solid"
@@ -188,10 +204,10 @@ export function TasksList() {
             size="sm"
             shape="rounded-full"
             onClick={() => dispatch({ type: "OPEN_ADD_MODAL" })}
-            className="gap-1.5 ml-1 md:ml-2 px-4 shadow-lg shadow-sahara-primary/20 hover:shadow-xl hover:shadow-sahara-primary/30 text-[10px] sm:text-xs font-bold tracking-widest uppercase transition-all"
+            className="shrink-0 gap-1.5 px-4 min-h-11 whitespace-nowrap shadow-lg shadow-sahara-primary/20 hover:shadow-xl hover:shadow-sahara-primary/30 text-[10px] sm:text-xs font-bold tracking-widest uppercase transition-all"
           >
             <Plus className="size-3.5 md:size-4" />
-            <span className="hidden sm:inline">Add Task</span>
+            <span>Add Task</span>
           </Button>
         </div>
       </div>

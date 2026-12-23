@@ -95,7 +95,7 @@ export function AchievementAnnouncementHost() {
           key={current.id}
           ref={dialogRef}
           data-achievement-id={current.id}
-          className="fixed inset-0 z-110 flex items-center justify-center p-5"
+          className="fixed inset-0 z-110 flex items-center justify-center kairos-safe-frame"
           role="dialog"
           tabIndex={-1}
           aria-modal="true"
@@ -116,7 +116,7 @@ export function AchievementAnnouncementHost() {
           />
 
           <m.div
-            className="relative w-full max-w-sm overflow-hidden rounded-4xl border border-sahara-primary/35 bg-sahara-surface px-7 py-8 text-center shadow-[0_24px_100px_rgba(0,0,0,0.35)]"
+            className="relative w-full max-w-sm overflow-y-auto overflow-x-hidden kairos-modal-panel rounded-4xl border border-sahara-primary/35 bg-sahara-surface px-7 py-8 text-center shadow-[0_24px_100px_rgba(0,0,0,0.35)]"
             initial={
               reducedMotion ? undefined : { opacity: 0, scale: 0.82, y: 18 }
             }

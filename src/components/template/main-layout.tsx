@@ -1,7 +1,9 @@
 import { AnimatePresence, m } from "framer-motion";
 import { Minimize2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useTimerStore } from "@/features/timer/use-timer-store";
 import { useUIStore } from "@/features/ui/use-ui-store";
 import { cn } from "@/lib/cn";
 import { MobileNav } from "./mobile-nav";
@@ -14,6 +16,13 @@ interface MainLayoutProps {
 export function MainLayout({ children }: MainLayoutProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const isFullscreenFocus = useUIStore((s) => s.isFullscreenFocus);
+  const status = useTimerStore((s) => s.status);
+  const location = useLocation();
+  const hasMiniPlayer =
+    !isFullscreenFocus &&
+    status !== "idle" &&
+    location.pathname !== "/" &&
+    location.pathname !== "/timer";
 
   // Focus Mode is app-level only (as in v1.7.0): it hides the in-app chrome
   // and centres the countdown inside the existing window. It must never call
@@ -23,7 +32,7 @@ export function MainLayout({ children }: MainLayoutProps) {
     // pt safe-area: Android's edge-to-edge status bar overlays the top of the
     // window, so the whole column starts below it (zero on desktop, where the
     // env() inset does not resolve).
-    <div className="flex h-screen bg-sahara-bg text-sahara-text font-sans overflow-hidden pt-[env(safe-area-inset-top)]">
+    <div className="flex h-screen bg-sahara-bg text-sahara-text font-sans overflow-hidden pt-[var(--kairos-safe-area-top)] pl-[var(--kairos-safe-area-left)] pr-[var(--kairos-safe-area-right)]">
       <Sidebar
         isCollapsed={isCollapsed}
         isFullscreenFocus={isFullscreenFocus}
@@ -38,7 +47,8 @@ export function MainLayout({ children }: MainLayoutProps) {
 
         <div
           className={cn(
-            "flex-1 scroll-smooth pb-20 md:pb-0",
+            "flex-1 scroll-smooth kairos-scroll-bottom",
+            hasMiniPlayer && "kairos-scroll-with-mini-player",
             isFullscreenFocus ? "overflow-hidden" : "overflow-y-auto",
           )}
         >
@@ -51,7 +61,7 @@ export function MainLayout({ children }: MainLayoutProps) {
               initial={{ opacity: 0, scale: 0.8, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.8, y: 20 }}
-              className="absolute bottom-8 right-8 z-50"
+              className="absolute kairos-focus-exit right-4 sm:right-8 z-50"
             >
               <Button
                 variant="outline"
@@ -59,7 +69,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                 intent="default"
                 shape="rounded-full"
                 onClick={() => useUIStore.getState().setFullscreenFocus(false)}
-                className="bg-sahara-surface/80 backdrop-blur-md shadow-xl border-sahara-border/40 hover:text-sahara-primary hover:border-sahara-primary/40 group"
+                className="bg-sahara-surface/80 backdrop-blur-md shadow-xl border-sahara-border/40 hover:text-sahara-primary hover:border-sahara-primary/40 group max-sm:h-11 max-sm:w-11"
                 title="Exit Focus Mode"
               >
                 <Minimize2 className="size-5 transition-transform group-hover:scale-110" />

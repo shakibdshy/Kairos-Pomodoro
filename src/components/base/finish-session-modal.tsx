@@ -63,7 +63,7 @@ export function FinishSessionModal({
         intent="default"
         shape="rounded-lg"
         onClick={onClose}
-        className="absolute top-4 right-4 z-10 text-sahara-text-muted hover:text-sahara-text hover:bg-sahara-bg"
+        className="absolute top-3 right-3 z-10 text-sahara-text-muted hover:text-sahara-text hover:bg-sahara-bg max-sm:size-11 max-sm:p-0"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -83,19 +83,19 @@ export function FinishSessionModal({
         </svg>
       </Button>
 
-      <div className="px-8 pt-8 pb-6 space-y-7">
+      <div className="px-5 sm:px-8 pt-7 sm:pt-8 pb-6 space-y-6 sm:space-y-7">
         {/* Header */}
         <div className="text-center space-y-1.5">
-          <p className="text-[11px] font-bold text-sahara-text-muted uppercase tracking-[0.2em]">
+          <p className="text-[10px] sm:text-[11px] font-bold text-sahara-text-muted uppercase tracking-[0.2em]">
             Let&apos;s pause and reflect.
           </p>
-          <h2 className="font-serif text-2xl text-sahara-text font-semibold leading-snug">
+          <h2 className="font-serif text-xl sm:text-2xl text-sahara-text font-semibold leading-snug">
             What have you learned in this Session?
           </h2>
         </div>
 
         {/* Mood Picker */}
-        <div className="flex justify-center gap-4 pt-1">
+        <div className="grid w-full grid-cols-3 gap-2 sm:gap-4 pt-1">
           {MOOD_OPTIONS.map((opt) => (
             <Button
               key={opt.id}
@@ -106,16 +106,16 @@ export function FinishSessionModal({
               active={mood === opt.id}
               onClick={() => setMood(opt.id)}
               className={cn(
-                "flex-col gap-2 px-5 py-4",
+                "w-full min-w-0 flex-col gap-1.5 px-1.5 py-3 sm:gap-2 sm:px-5 sm:py-4",
                 mood === opt.id
-                  ? "scale-105"
+                  ? "sm:scale-105"
                   : "border-transparent hover:bg-sahara-card/50",
               )}
             >
-              <span className="text-3xl">{opt.emoji}</span>
+              <span className="text-2xl sm:text-3xl">{opt.emoji}</span>
               <span
                 className={cn(
-                  "text-xs font-bold tracking-wider uppercase flex items-center gap-1",
+                  "flex items-center justify-center gap-0.5 whitespace-nowrap text-[9px] sm:text-xs font-bold sm:tracking-wider uppercase sm:gap-1",
                   mood === opt.id
                     ? "text-sahara-text"
                     : "text-sahara-text-muted",

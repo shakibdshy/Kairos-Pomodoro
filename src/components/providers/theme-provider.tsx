@@ -4,6 +4,7 @@ import type {
   ThemePreset,
 } from "@/features/settings/settings-types";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
+import { syncNativeTheme } from "@/lib/native-shell";
 
 interface ThemeProviderProps {
   children: ReactNode;
@@ -29,6 +30,11 @@ function applyTheme(mode: ThemeMode, preset: ThemePreset): void {
   // Color palette. Sahara is the :root default; setting the attribute to
   // "sahara" explicitly is harmless and keeps the data-model uniform.
   root.dataset.theme = preset;
+
+  // Android's enableEdgeToEdge() picks system-bar icon contrast from the OS
+  // night mode, not from the app's theme. Tell the native shell what is
+  // actually rendered so dark apps keep light icons even on a light OS.
+  syncNativeTheme(resolved === "dark");
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {

@@ -49,10 +49,10 @@ export function TaskListCard({
           "border-sahara-primary shadow-lg shadow-sahara-primary/5",
       )}
     >
-      <div className="flex items-start justify-between gap-2 mb-2 md:mb-3">
+      <div className="flex items-start justify-between gap-1.5 sm:gap-2 mb-2 md:mb-3">
         <span
           className={cn(
-            "px-2 py-0.5 rounded-md text-[9px] md:text-[10px] font-bold uppercase tracking-wider",
+            "min-w-0 truncate px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] md:text-[10px] font-bold uppercase tracking-wider",
             isActive
               ? "bg-sahara-primary-light text-sahara-primary"
               : "bg-sahara-card text-sahara-text-muted",
@@ -60,7 +60,9 @@ export function TaskListCard({
         >
           {task.project || "General"}
         </span>
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+        {/* Touch screens keep the row actions visible; only fine-pointer
+            desktops reveal them on hover/focus. */}
+        <div className="kairos-task-actions flex items-center gap-0.5 sm:gap-1 transition-opacity shrink-0">
           {!isDone && (
             <>
               {onFocus && (
@@ -70,7 +72,7 @@ export function TaskListCard({
                     e.stopPropagation();
                     onFocus();
                   }}
-                  className="p-1 rounded-lg hover:bg-sahara-primary/10 transition-colors cursor-pointer group/play"
+                  className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-primary/10 transition-colors cursor-pointer group/play md:size-auto md:p-1"
                   title="Start Focus"
                 >
                   <Play className="size-3.5 text-sahara-primary fill-sahara-primary group-hover/play:scale-110 transition-transform" />
@@ -82,7 +84,7 @@ export function TaskListCard({
                   e.stopPropagation();
                   onCompletePomo();
                 }}
-                className="p-1 rounded-lg hover:bg-sahara-card transition-colors cursor-pointer"
+                className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-card transition-colors cursor-pointer md:size-auto md:p-1"
                 title="Complete pomodoro"
               >
                 <CheckCircle2 className="size-3.5 text-green-500" />
@@ -95,7 +97,7 @@ export function TaskListCard({
               e.stopPropagation();
               onEdit();
             }}
-            className="p-1 rounded-lg hover:bg-sahara-card transition-colors cursor-pointer"
+            className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-card transition-colors cursor-pointer md:size-auto md:p-1"
             title="Edit task"
           >
             <Edit3 className="size-3.5 text-sahara-text-muted hover:text-sahara-text" />
@@ -106,7 +108,7 @@ export function TaskListCard({
               e.stopPropagation();
               onDelete();
             }}
-            className="p-1 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
+            className="flex size-9 items-center justify-center rounded-lg hover:bg-red-50 transition-colors cursor-pointer md:size-auto md:p-1"
             title="Delete task"
           >
             <Trash2 className="size-3.5 text-red-400" />

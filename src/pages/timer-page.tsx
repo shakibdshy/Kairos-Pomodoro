@@ -19,7 +19,7 @@ export function TimerPage() {
         ref={pageRef}
         data-focus-mode-boundary
         className={cn(
-          "flex flex-col items-center gap-6 md:gap-8 px-4 sm:px-6 md:px-12 py-4 md:py-6 max-w-4xl mx-auto min-h-full w-full transition-[padding,gap] duration-500 ease-out",
+          "flex flex-col items-center gap-3 sm:gap-6 md:gap-8 px-4 sm:px-6 md:px-12 py-2.5 sm:py-4 md:py-6 max-w-4xl mx-auto min-h-full w-full transition-[padding,gap] duration-500 ease-out",
           isFullscreenFocus && "h-full overflow-hidden",
         )}
       >
@@ -38,7 +38,7 @@ export function TimerPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
               transition={{ duration: 0.24, ease: "easeOut" }}
-              className="w-full border-t border-sahara-border/30 pt-6 md:pt-8"
+              className="w-full border-t border-sahara-border/30 pt-4 sm:pt-6 md:pt-8"
             >
               <Text
                 variant="h3"

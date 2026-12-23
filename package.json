@@ -59,5 +59,9 @@
     "typescript": "~5.8.3",
     "vite": "^7.0.4",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "es-toolkit": "^1.53.1",
+    "parse5": "^8.1.1"
   }
 }

@@ -5,6 +5,7 @@ import { UpdateProvider } from "@/components/providers/update-provider";
 import { useNotificationStore } from "@/features/notifications/use-notification-store";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { useHotkeys } from "@/features/system/use-hotkeys";
+import { useNativeSystemBars } from "@/features/system/use-native-system-bars";
 import { useNativeUI } from "@/features/system/use-native-ui";
 import { useTaskStore } from "@/features/tasks/use-task-store";
 import {
@@ -113,6 +114,7 @@ function useDbInit() {
 
 export function Providers({ children }: ProvidersProps) {
   const { loading, error } = useDbInit();
+  useNativeSystemBars();
   useNativeUI();
   useHotkeys();
 

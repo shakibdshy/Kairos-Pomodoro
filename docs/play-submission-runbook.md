@@ -38,6 +38,19 @@ links are listed here as they are produced.
 
 ## 2. Build and upload the signed AAB to Internal testing
 
+- **Launcher icons (do this before building):** checked-in Android resources
+  live under `src-tauri/gen/android/app/src/main/res/mipmap-*` (adaptive icon
+  XML in `mipmap-anydpi-v26/`). `tauri android build` does **not** regenerate
+  them from `src-tauri/icons/`. After changing the brand icon, generate into
+  a temporary directory outside `src-tauri` (Tauri writes into the existing
+  res folder when the output is inside the project), copy the generated
+  `android/mipmap-*` folders and `values/ic_launcher_background.xml` into the
+  res folder (keep `mipmap-anydpi-v26/ic_launcher_round.xml`), and clean up
+  before running the build command:
+  `tmp_icons="$(mktemp -d)" && bunx tauri icon src-tauri/icons/icon.png -o "$tmp_icons"`
+  then copy from `"$tmp_icons/android/"` and `rm -rf "$tmp_icons"`. If you
+  regenerate icons after a build, rebuild the AAB before uploading it.
+
 ```bash
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
@@ -73,6 +86,9 @@ CI=true bunx tauri android build --aab --target aarch64
       --ks="$HOME/kairos-release-keys/kairos-upload.keystore" --ks-key-alias=kairos-upload`
       then `install-apks --apks=app.apks`.
 - [ ] Smoke checklist (release build, all must pass):
+  - [ ] Emulator visual QA: launch the emulator with `-gpu host` (software
+        SwiftShader rendering can show white WebView tile artifacts on the
+        API 36 image that are not app defects).
   - [ ] Onboarding reaches the Timer screen on a phone layout.
   - [ ] Timer start/pause/finish records a session with correct focused time.
   - [ ] **Background + lock:** running session keeps counting (wall-clock

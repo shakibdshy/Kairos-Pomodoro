@@ -15,7 +15,7 @@ export async function waitForApp(page: Page) {
  * fails to remove it, that must fail setup loudly — proceeding would hand every
  * test a page whose clicks silently go nowhere.
  */
-async function dismissAchievementDialog(page: Page) {
+export async function dismissAchievementDialog(page: Page) {
   const backdrop = page.locator("[data-achievement-backdrop]");
   const attached = await backdrop
     .waitFor({ state: "attached", timeout: 3_000 })
