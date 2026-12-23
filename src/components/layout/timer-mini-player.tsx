@@ -61,7 +61,7 @@ export function TimerMiniPlayer() {
 
   return (
     <div className="kairos-mini-player animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-sahara-surface/80 backdrop-blur-2xl border border-sahara-border/20 rounded-2xl p-2.5 sm:p-3 md:p-4 shadow-2xl shadow-black/20 flex items-center gap-2 sm:gap-4 md:gap-6">
+      <div className="bg-sahara-surface/80 backdrop-blur-2xl border border-sahara-border/20 rounded-2xl p-3 sm:p-3 md:p-4 shadow-2xl shadow-sahara-text/20 flex items-center gap-2 sm:gap-4 md:gap-6">
         {/* Progress & Exit */}
         <button
           type="button"
@@ -74,7 +74,7 @@ export function TimerMiniPlayer() {
               background: `conic-gradient(${accentColor} ${progress}%, transparent 0)`,
             }}
           />
-          <div className="absolute inset-1 bg-sahara-surface rounded-[10px] flex items-center justify-center transition-transform group-hover:scale-95">
+          <div className="absolute inset-1 bg-sahara-surface rounded-lg flex items-center justify-center transition-transform group-hover:scale-95">
             <Maximize2 className="size-5 text-sahara-text-secondary group-hover:text-sahara-primary transition-colors" />
           </div>
         </button>
@@ -83,7 +83,7 @@ export function TimerMiniPlayer() {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span
-              className="text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-sahara-primary/10 text-sahara-primary"
+              className="text-xs font-black uppercase tracking-widest px-2 py-1 rounded bg-sahara-primary/10 text-sahara-primary"
               style={{
                 color: accentColor,
                 backgroundColor: `color-mix(in srgb, ${accentColor} 15%, transparent)`,
@@ -94,7 +94,7 @@ export function TimerMiniPlayer() {
             {selectedCategory && (
               <div className="flex items-center gap-1 min-w-0">
                 <Hash className="size-3 text-sahara-text-muted" />
-                <span className="text-[10px] font-bold text-sahara-text-muted truncate">
+                <span className="text-xs font-bold text-sahara-text-muted truncate">
                   {selectedCategory.name}
                 </span>
               </div>
@@ -119,7 +119,7 @@ export function TimerMiniPlayer() {
               {formatDuration(displayTime)}
             </p>
             {status === "focus_complete" && (
-              <p className="text-[9px] font-black uppercase text-sahara-primary/60 tracking-tighter -mt-1">
+              <p className="text-sm font-black uppercase text-sahara-primary/60 tracking-tighter -mt-1">
                 Overtime
               </p>
             )}
@@ -138,9 +138,9 @@ export function TimerMiniPlayer() {
               <button
                 type="button"
                 onClick={resume}
-                className="size-10 md:w-11 md:h-11 rounded-full bg-sahara-primary flex items-center justify-center text-white hover:brightness-110 transition-all shadow-lg shadow-sahara-primary/20 scale-105"
+                className="size-10 md:w-11 md:h-11 rounded-full bg-sahara-primary flex items-center justify-center text-sahara-on-primary hover:brightness-110 transition-all shadow-lg shadow-sahara-primary/20 scale-105"
               >
-                <Play className="size-5 ml-0.5" fill="currentColor" />
+                <Play className="size-5 ml-1" fill="currentColor" />
               </button>
             )}
 
@@ -148,7 +148,7 @@ export function TimerMiniPlayer() {
               <button
                 type="button"
                 onClick={() => runDetached("Finish session", finishSession)}
-                className="size-10 md:w-11 md:h-11 rounded-full bg-emerald-500 flex items-center justify-center text-white hover:brightness-110 transition-all shadow-lg shadow-emerald-500/20"
+                className="size-10 md:w-11 md:h-11 rounded-full bg-sahara-success flex items-center justify-center text-sahara-on-success hover:brightness-110 transition-all shadow-lg shadow-sahara-success/25"
               >
                 <Square className="size-4 md:w-5 md:h-5" fill="currentColor" />
               </button>

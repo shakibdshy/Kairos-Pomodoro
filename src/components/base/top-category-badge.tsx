@@ -27,7 +27,7 @@ export function TopCategoryBadge({ sessions }: TopCategoryBadgeProps) {
   return (
     <div
       className={cn(
-        "flex items-center gap-3 mb-6 px-5 py-3.5 rounded-2xl bg-linear-to-r from-sahara-primary/10 via-sahara-primary/5 to-transparent border border-sahara-primary/15 shadow-sm shadow-sahara-primary/5",
+        "flex items-center gap-3 mb-6 px-5 py-4 rounded-2xl bg-linear-to-r from-sahara-primary/10 via-sahara-primary/5 to-transparent border border-sahara-primary/15 shadow-sm shadow-sahara-primary/5",
       )}
     >
       <div className="size-8 rounded-full bg-sahara-primary/20 flex items-center justify-center shrink-0">
@@ -38,10 +38,10 @@ export function TopCategoryBadge({ sessions }: TopCategoryBadgeProps) {
           Top Focus:
         </span>
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-lg bg-sahara-primary text-white text-[11px] md:text-xs font-black tracking-tight shadow-md shadow-sahara-primary/20">
+          <span className="px-3 py-1 rounded-lg bg-sahara-primary text-sahara-on-primary text-xs md:text-xs font-black tracking-tight shadow-md shadow-sahara-primary/20">
             {topCategory[0]}
           </span>
-          <span className="text-[11px] md:text-xs font-bold text-sahara-text-muted tabular-nums">
+          <span className="text-xs md:text-xs font-bold text-sahara-text-muted tabular-nums">
             {topCategory[1]} Sessions Recorded Today
           </span>
         </div>

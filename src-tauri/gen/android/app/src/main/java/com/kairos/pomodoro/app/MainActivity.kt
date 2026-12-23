@@ -1,6 +1,7 @@
 package com.kairos.pomodoro.app
 
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.webkit.JavascriptInterface
@@ -9,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import java.util.Locale
 import org.json.JSONObject
 
 class MainActivity : TauriActivity() {
@@ -107,7 +109,43 @@ class MainActivity : TauriActivity() {
 
     @JavascriptInterface
     fun getInsets(): String = systemBarInsetsJson
+
+    @JavascriptInterface
+    fun getDynamicColors(): String {
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+        return """{"available":false}"""
+      }
+      return try {
+        val palette = linkedMapOf(
+          "accent100" to "system_accent1_100",
+          "accent200" to "system_accent1_200",
+          "accent300" to "system_accent1_300",
+          "accent700" to "system_accent1_700",
+          "neutral50" to "system_neutral1_50",
+          "neutral100" to "system_neutral1_100",
+          "neutral200" to "system_neutral1_200",
+          "neutral300" to "system_neutral1_300",
+          "neutral700" to "system_neutral1_700",
+          "neutral800" to "system_neutral1_800",
+          "neutral900" to "system_neutral1_900",
+        )
+        val json = JSONObject().put("available", true)
+        for ((key, resourceName) in palette) {
+          val id = resources.getIdentifier(resourceName, "color", "android")
+          if (id == 0) {
+            return """{"available":false}"""
+          }
+          json.put(key, toHex(resources.getColor(id, null)))
+        }
+        json.toString()
+      } catch (_: Exception) {
+        """{"available":false}"""
+      }
+    }
   }
+
+  private fun toHex(color: Int): String =
+    String.format(Locale.US, "#%06X", 0xFFFFFF and color)
 
   private fun applySystemBarAppearance(isDark: Boolean) {
     val controller = WindowCompat.getInsetsController(window, window.decorView)

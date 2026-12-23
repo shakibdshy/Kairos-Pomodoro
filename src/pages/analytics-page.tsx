@@ -26,7 +26,7 @@ export function AnalyticsPage() {
       <div className="px-4 sm:px-6 md:px-12 py-6 md:py-12 max-w-6xl mx-auto">
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8 md:mb-12">
           <div>
-            <p className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-[0.2em] mb-1">
+            <p className="text-sm font-bold text-sahara-text-muted uppercase tracking-widest mb-1">
               Performance Overview
             </p>
             <h1 className="font-serif text-2xl md:text-4xl text-sahara-text">
@@ -41,13 +41,13 @@ export function AnalyticsPage() {
               shape="rounded-full"
               onClick={handleExportPdf}
               disabled={exporting}
-              className="gap-1.5 px-4 shadow-lg shadow-sahara-primary/20 hover:shadow-xl hover:shadow-sahara-primary/30 text-[10px] sm:text-xs font-bold tracking-widest uppercase transition-all"
+              className="gap-2 px-4 shadow-lg shadow-sahara-primary/20 hover:shadow-xl hover:shadow-sahara-primary/30 text-xs sm:text-xs font-bold tracking-widest uppercase transition-all"
               title="Export analytics as PDF"
             >
               {exporting ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <Loader2 className="size-4 animate-spin" />
               ) : (
-                <Download className="size-3.5" />
+                <Download className="size-4" />
               )}
               {exporting ? "EXPORTING…" : "EXPORT PDF"}
             </Button>

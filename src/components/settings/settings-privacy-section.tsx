@@ -121,7 +121,7 @@ export function SettingsPrivacySection() {
             size="sm"
             shape="rounded-xl"
             onClick={() => void handleOpenPrivacyPolicy()}
-            className="gap-2 text-[11px]"
+            className="gap-2 text-xs"
           >
             <ExternalLink className="size-3" />
             Read the Privacy Policy
@@ -129,7 +129,7 @@ export function SettingsPrivacySection() {
         )}
         <div className="pt-4 border-t border-sahara-border/20 space-y-3">
           {state.status === "cleared" ? (
-            <p className="text-xs font-semibold text-green-600 uppercase tracking-wider">
+            <p className="text-sm font-semibold text-sahara-success uppercase tracking-wider">
               All data cleared successfully. Restart the app to start fresh.
             </p>
           ) : (
@@ -142,25 +142,25 @@ export function SettingsPrivacySection() {
                   shape="rounded-xl"
                   disabled={busy}
                   onClick={() => setConfirming(true)}
-                  className="gap-2 text-[11px]"
+                  className="gap-2 text-xs"
                 >
                   {state.status === "clearing" ? "Clearing…" : "Clear All Data"}
                 </Button>
               )}
 
               {confirming && (
-                <div className="space-y-3 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
+                <div className="space-y-3 bg-sahara-warning/10 border border-sahara-warning/30 rounded-lg p-3">
                   <div className="flex items-start gap-3">
-                    <AlertTriangle className="size-4 text-amber-600 shrink-0 mt-0.5" />
+                    <AlertTriangle className="size-4 text-sahara-warning shrink-0 mt-1" />
                     <div className="flex-1 space-y-2">
-                      <p className="text-xs text-sahara-text-secondary">
+                      <p className="text-sm text-sahara-text-secondary">
                         This will <strong>permanently delete</strong> everything
                         stored on this device, including your settings and
                         history.
                         {capabilities.hasFileBackup &&
                           " A backup is the only way to get it back."}
                       </p>
-                      <ul className="list-disc pl-4 text-xs text-sahara-text-secondary space-y-0.5">
+                      <ul className="list-disc pl-4 text-xs text-sahara-text-secondary space-y-1">
                         {WIPED_ITEM_LABELS.map((label) => (
                           <li key={label}>{label}</li>
                         ))}
@@ -196,7 +196,7 @@ export function SettingsPrivacySection() {
                         size="xs"
                         autoFocus
                         onClick={handleExportFirst}
-                        className="gap-1.5"
+                        className="gap-2"
                       >
                         <Download className="size-3" />
                         Export First, Then Clear
@@ -207,7 +207,7 @@ export function SettingsPrivacySection() {
               )}
 
               {state.status === "exporting" && (
-                <p className="text-xs text-sahara-text-muted uppercase tracking-wider">
+                <p className="text-sm text-sahara-text-muted uppercase tracking-wider">
                   Preparing backup…
                 </p>
               )}
@@ -215,7 +215,7 @@ export function SettingsPrivacySection() {
               {state.status === "error" && (
                 <div
                   role="alert"
-                  className="text-xs font-semibold text-red-600 tracking-wide space-y-1"
+                  className="text-xs font-semibold text-sahara-danger tracking-wide space-y-1"
                 >
                   {state.failed.length > 0 ? (
                     <p className="uppercase">

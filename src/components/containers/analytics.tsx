@@ -106,7 +106,7 @@ export function AnalyticsDashboard({
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-4">
         <Loader2 className="size-8 text-sahara-primary animate-spin" />
-        <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
+        <p className="text-sm font-semibold text-sahara-text-muted uppercase tracking-wider">
           Loading analytics…
         </p>
       </div>
@@ -123,35 +123,35 @@ export function AnalyticsDashboard({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 lg:gap-4">
           <div className="bg-sahara-card/50 border border-sahara-border/20 rounded-xl p-5 md:p-6 flex flex-col items-center justify-center">
             <ScoreRing score={score} />
-            <p className="text-xs text-sahara-text-muted mt-3 text-center">
+            <p className="text-sm text-sahara-text-muted mt-3 text-center">
               Productivity score
             </p>
           </div>
           <div className="bg-sahara-card/50 border border-sahara-border/20 rounded-xl p-5 md:p-6 flex flex-col items-center justify-center">
             <div className="size-24 rounded-full bg-sahara-primary-light/50 flex flex-col items-center justify-center">
-              <Flame className="size-4 text-sahara-primary mb-0.5" />
+              <Flame className="size-4 text-sahara-primary mb-1" />
               <p className="font-serif text-3xl md:text-4xl font-bold text-sahara-primary tabular-nums leading-none">
                 {streaks.current}
               </p>
             </div>
-            <p className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest mt-3">
+            <p className="text-sm font-bold text-sahara-text-muted uppercase tracking-widest mt-3">
               Current streak
             </p>
-            <p className="text-xs text-sahara-text-muted mt-0.5 text-center">
+            <p className="text-sm text-sahara-text-muted mt-1 text-center">
               day{streaks.current === 1 ? "" : "s"} in a row
             </p>
           </div>
           <div className="bg-sahara-card/50 border border-sahara-border/20 rounded-xl p-5 md:p-6 flex flex-col items-center justify-center">
             <div className="size-24 rounded-full bg-sahara-primary-light/50 flex flex-col items-center justify-center">
-              <Trophy className="size-4 text-sahara-primary mb-0.5" />
+              <Trophy className="size-4 text-sahara-primary mb-1" />
               <p className="font-serif text-3xl md:text-4xl font-bold text-sahara-primary tabular-nums leading-none">
                 {streaks.best}
               </p>
             </div>
-            <p className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest mt-3">
+            <p className="text-sm font-bold text-sahara-text-muted uppercase tracking-widest mt-3">
               Best streak
             </p>
-            <p className="text-xs text-sahara-text-muted mt-0.5 text-center">
+            <p className="text-sm text-sahara-text-muted mt-1 text-center">
               all-time longest run
             </p>
           </div>
@@ -228,7 +228,7 @@ export function AnalyticsDashboard({
         <h2 className="font-serif text-lg font-semibold tracking-wide md:text-2xl text-sahara-text mb-4 md:mb-6">
           {range.label}
         </h2>
-        <div className="bg-sahara-card/50 border border-sahara-border/20 rounded-xl p-3.5 md:p-5">
+        <div className="bg-sahara-card/50 border border-sahara-border/20 rounded-xl p-4 md:p-5">
           <WeeklyChart
             data={weekData}
             startDate={range.startDate}

@@ -371,7 +371,7 @@ function CalendarMobileView({
                   className="pr-2 text-right border-b border-sahara-border/10"
                   style={{ height: rowH }}
                 >
-                  <span className="text-[10px] font-medium text-sahara-text-muted tabular-nums leading-none inline-block mt-2">
+                  <span className="text-xs font-medium text-sahara-text-muted tabular-nums leading-none inline-block mt-2">
                     {formatHour(hour)}
                   </span>
                 </div>
@@ -450,7 +450,7 @@ function CalendarMobileView({
                 className="absolute left-0 right-0 z-30 pointer-events-none flex items-center"
                 style={{ top: currentTimePos }}
               >
-                <div className="size-1.5 rounded-full bg-sahara-primary -ml-1 shadow-sm" />
+                <div className="size-2 rounded-full bg-sahara-primary -ml-1 shadow-sm" />
                 <div className="flex-1 border-t border-sahara-primary/50" />
               </div>
             )}
@@ -460,10 +460,10 @@ function CalendarMobileView({
         {sessions.length === 0 && !hasBlocks && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="text-center opacity-30">
-              <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
+              <p className="text-sm font-semibold text-sahara-text-muted uppercase tracking-wider">
                 No sessions this day
               </p>
-              <p className="text-[11px] text-sahara-text-muted mt-1">
+              <p className="text-sm text-sahara-text-muted mt-1">
                 Completed sessions will appear here
               </p>
             </div>
@@ -530,7 +530,7 @@ function CalendarDesktopView({
             >
               <span
                 className={cn(
-                  "text-[10px] font-medium tracking-[0.15em] block mb-0.5",
+                  "text-xs font-medium tracking-wider block mb-1",
                   today ? "text-sahara-primary" : "text-sahara-text-muted",
                 )}
               >
@@ -545,7 +545,7 @@ function CalendarDesktopView({
                 {day.getDate()}
               </p>
               {today && (
-                <div className="absolute bottom-0 left-4 right-4 h-0.5 bg-sahara-primary rounded-full" />
+                <div className="absolute bottom-0 left-4 right-4 h-1 bg-sahara-primary rounded-full" />
               )}
             </div>
           );
@@ -573,7 +573,7 @@ function CalendarDesktopView({
                   className="pr-3 text-right border-b border-sahara-border/15"
                   style={{ height: rowH }}
                 >
-                  <span className="text-[11px] font-medium text-sahara-text-muted tabular-nums leading-none inline-block mt-2">
+                  <span className="text-xs font-medium text-sahara-text-muted tabular-nums leading-none inline-block mt-2">
                     {formatHour(hour)}
                   </span>
                 </div>
@@ -653,7 +653,7 @@ function CalendarDesktopView({
                     className="absolute left-0 right-0 z-30 pointer-events-none flex items-center"
                     style={{ top: currentTimePos }}
                   >
-                    <div className="size-1.5 rounded-full bg-sahara-primary -ml-1 shadow-sm" />
+                    <div className="size-2 rounded-full bg-sahara-primary -ml-1 shadow-sm" />
                     <div className="flex-1 border-t border-sahara-primary/40" />
                   </div>
                 )}
@@ -665,10 +665,10 @@ function CalendarDesktopView({
         {sessions.length === 0 && !hasBlocks && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="text-center opacity-30">
-              <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
+              <p className="text-sm font-semibold text-sahara-text-muted uppercase tracking-wider">
                 No sessions this week
               </p>
-              <p className="text-[11px] text-sahara-text-muted mt-1">
+              <p className="text-sm text-sahara-text-muted mt-1">
                 Completed sessions will appear here
               </p>
             </div>

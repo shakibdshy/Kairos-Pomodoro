@@ -66,7 +66,7 @@ export function TimerControls() {
   };
 
   return (
-    <m.div className="flex w-full md:w-fit max-w-full flex-col items-center gap-2.5 sm:gap-5 md:gap-8">
+    <m.div className="flex w-full md:w-fit max-w-full flex-col items-center gap-3 sm:gap-5 md:gap-8">
       {/* Stable chrome slot: keep the timer's natural position fixed while the mode changes. */}
       <div className="grid w-full items-center">
         <m.div
@@ -92,7 +92,7 @@ export function TimerControls() {
           transition={{ duration: 0.2, ease: "easeOut" }}
           aria-hidden={isFullscreenFocus}
           inert={isFullscreenFocus}
-          className={`[grid-area:1/1] flex w-full flex-col items-center gap-2.5 md:gap-5 ${
+          className={`[grid-area:1/1] flex w-full flex-col items-center gap-3 md:gap-5 ${
             isFullscreenFocus ? "pointer-events-none max-sm:hidden" : ""
           }`}
         >
@@ -113,7 +113,7 @@ export function TimerControls() {
                 active={isFocus}
                 onClick={() => setPhase("work")}
                 disabled={status !== "idle"}
-                className="px-3 sm:px-4 md:px-6 py-2 max-sm:min-h-10 text-[10px] sm:text-xs font-bold tracking-wider"
+                className="px-3 sm:px-4 md:px-6 py-2 max-sm:min-h-10 text-xs sm:text-xs font-bold tracking-wider"
               >
                 Focus
               </Button>
@@ -125,7 +125,7 @@ export function TimerControls() {
                 active={isBreak}
                 onClick={() => setPhase(detectedBreakPhase)}
                 disabled={status !== "idle"}
-                className="px-3 sm:px-4 md:px-6 py-2 max-sm:min-h-10 text-[10px] sm:text-xs font-bold tracking-wider"
+                className="px-3 sm:px-4 md:px-6 py-2 max-sm:min-h-10 text-xs sm:text-xs font-bold tracking-wider"
               >
                 Break
               </Button>
@@ -173,14 +173,14 @@ export function TimerControls() {
           onClick={() => adjustDuration(-5)}
           className="border-sahara-border/30 text-sahara-text-secondary hover:border-sahara-primary/40 hover:text-sahara-primary shrink-0 max-sm:h-10 max-sm:w-10 max-sm:p-0"
         >
-          <Minus className="size-3 md:w-3.5 md:h-3.5" />
+          <Minus className="size-3 md:w-4 md:h-4" />
         </Button>
 
-        <div className="inline-flex items-center gap-1.5 md:gap-2.5 px-2.5 sm:px-4 py-1.5 md:py-2 rounded-full border border-sahara-border/30 bg-sahara-surface shadow-sm">
+        <div className="inline-flex items-center gap-2 md:gap-3 px-3 sm:px-4 py-2 md:py-2 rounded-full border border-sahara-border/30 bg-sahara-surface shadow-sm">
           <span className="text-xs md:text-sm font-semibold text-sahara-text tabular-nums tracking-wide">
             {startTimeAmPm}
           </span>
-          <ArrowRight className="size-2.5 md:w-3.5 md:h-3.5 text-sahara-text-muted" />
+          <ArrowRight className="size-3 md:w-4 md:h-4 text-sahara-text-muted" />
           <span className="text-xs md:text-sm font-semibold text-sahara-text tabular-nums tracking-wide">
             {endTimeAmPm}
           </span>
@@ -195,7 +195,7 @@ export function TimerControls() {
           onClick={() => adjustDuration(5)}
           className="border-sahara-border/30 text-sahara-text-secondary hover:border-sahara-primary/40 hover:text-sahara-primary shrink-0 max-sm:h-10 max-sm:w-10 max-sm:p-0"
         >
-          <Plus className="size-3 md:w-3.5 md:h-3.5" />
+          <Plus className="size-3 md:w-4 md:h-4" />
         </Button>
       </div>
 

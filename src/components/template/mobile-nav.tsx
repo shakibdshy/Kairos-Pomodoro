@@ -1,6 +1,5 @@
 import {
   BarChart2,
-  BookOpen,
   Calendar,
   CheckSquare,
   Settings,
@@ -14,7 +13,6 @@ const NAV_ITEMS = [
   { path: "/tasks", label: "Tasks", icon: CheckSquare },
   { path: "/calendar", label: "Calendar", icon: Calendar },
   { path: "/analytics", label: "Analytics", icon: BarChart2 },
-  { path: "/journal", label: "Journal", icon: BookOpen },
   { path: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -24,10 +22,9 @@ export function MobileNav() {
 
   return (
     <nav className="md:hidden fixed bottom-0 left-[var(--kairos-safe-area-left)] right-[var(--kairos-safe-area-right)] z-50 bg-sahara-surface/95 backdrop-blur-lg border-t border-sahara-border/30 pb-[var(--kairos-safe-area-bottom)]">
-      {/* Tabs size to their content with equal space between them so the
-          visual gaps between labels stay identical at 320px. Equal-width
-          columns made CALENDAR/ANALYTICS nearly touch while TIMER/TASKS had
-          wide gaps because each word has a different length. */}
+      {/* Five destinations (Material 3 max): Journal lives in the mobile
+          Settings header. Tabs size to their content so the visual gaps
+          between labels stay identical at 320px. */}
       <div className="kairos-mobile-nav-tabs">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -39,7 +36,7 @@ export function MobileNav() {
               onClick={() => navigate(item.path)}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "kairos-mobile-nav-tab relative flex min-h-[52px] flex-col items-center justify-center gap-1 py-2 transition-colors duration-200 cursor-pointer",
+                "kairos-mobile-nav-tab relative flex min-h-14 flex-col items-center justify-center gap-1 py-2 transition-colors duration-200 cursor-pointer",
                 isActive
                   ? "text-sahara-primary"
                   : "text-sahara-text-muted hover:text-sahara-text-secondary",
@@ -48,21 +45,16 @@ export function MobileNav() {
               {isActive && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-5 rounded-full bg-sahara-primary"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 h-1 w-5 rounded-full bg-sahara-primary"
                 />
               )}
               <Icon
-                className={cn(
-                  "size-[18px] shrink-0 transition-colors",
-                  isActive && "stroke-[2.5px]",
-                )}
+                aria-hidden="true"
+                fill={isActive ? "currentColor" : "none"}
+                strokeWidth={isActive ? 2.5 : 2}
+                className="size-5 shrink-0 transition-colors"
               />
-              <span
-                className={cn(
-                  "whitespace-nowrap text-center text-[9px] leading-none font-bold tracking-tight uppercase",
-                  isActive && "font-extrabold",
-                )}
-              >
+              <span className="whitespace-nowrap text-center text-xs leading-none font-bold tracking-tight uppercase">
                 {item.label}
               </span>
             </button>

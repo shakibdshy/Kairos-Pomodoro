@@ -40,7 +40,7 @@ export function TaskListCard({
         }
       }}
       className={cn(
-        "group relative bg-sahara-surface border border-sahara-border/15 rounded-xl md:rounded-2xl p-3.5 md:p-5 transition-all cursor-pointer",
+        "group relative bg-sahara-surface border border-sahara-border/15 rounded-xl md:rounded-2xl p-4 md:p-5 transition-all cursor-pointer",
         isDone
           ? "opacity-60 hover:opacity-80 border-sahara-border/10"
           : "hover:border-sahara-primary/25 hover:shadow-sm",
@@ -49,10 +49,10 @@ export function TaskListCard({
           "border-sahara-primary shadow-lg shadow-sahara-primary/5",
       )}
     >
-      <div className="flex items-start justify-between gap-1.5 sm:gap-2 mb-2 md:mb-3">
+      <div className="flex flex-wrap items-start justify-between gap-2 mb-2 md:mb-3">
         <span
           className={cn(
-            "min-w-0 truncate px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] md:text-[10px] font-bold uppercase tracking-wider",
+            "min-w-0 truncate px-2 sm:px-2 py-1 rounded-md text-xs md:text-xs font-bold uppercase tracking-wider",
             isActive
               ? "bg-sahara-primary-light text-sahara-primary"
               : "bg-sahara-card text-sahara-text-muted",
@@ -62,7 +62,7 @@ export function TaskListCard({
         </span>
         {/* Touch screens keep the row actions visible; only fine-pointer
             desktops reveal them on hover/focus. */}
-        <div className="kairos-task-actions flex items-center gap-0.5 sm:gap-1 transition-opacity shrink-0">
+        <div className="kairos-task-actions ml-auto flex items-center gap-1 transition-opacity shrink-0">
           {!isDone && (
             <>
               {onFocus && (
@@ -75,7 +75,7 @@ export function TaskListCard({
                   className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-primary/10 transition-colors cursor-pointer group/play md:size-auto md:p-1"
                   title="Start Focus"
                 >
-                  <Play className="size-3.5 text-sahara-primary fill-sahara-primary group-hover/play:scale-110 transition-transform" />
+                  <Play className="size-4 text-sahara-primary fill-sahara-primary group-hover/play:scale-110 transition-transform" />
                 </button>
               )}
               <button
@@ -87,7 +87,7 @@ export function TaskListCard({
                 className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-card transition-colors cursor-pointer md:size-auto md:p-1"
                 title="Complete pomodoro"
               >
-                <CheckCircle2 className="size-3.5 text-green-500" />
+                <CheckCircle2 className="size-4 text-sahara-success" />
               </button>
             </>
           )}
@@ -100,7 +100,7 @@ export function TaskListCard({
             className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-card transition-colors cursor-pointer md:size-auto md:p-1"
             title="Edit task"
           >
-            <Edit3 className="size-3.5 text-sahara-text-muted hover:text-sahara-text" />
+            <Edit3 className="size-4 text-sahara-text-muted hover:text-sahara-text" />
           </button>
           <button
             type="button"
@@ -108,10 +108,10 @@ export function TaskListCard({
               e.stopPropagation();
               onDelete();
             }}
-            className="flex size-9 items-center justify-center rounded-lg hover:bg-red-50 transition-colors cursor-pointer md:size-auto md:p-1"
+            className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-danger/10 transition-colors cursor-pointer md:size-auto md:p-1"
             title="Delete task"
           >
-            <Trash2 className="size-3.5 text-red-400" />
+            <Trash2 className="size-4 text-sahara-danger" />
           </button>
         </div>
       </div>
@@ -126,35 +126,35 @@ export function TaskListCard({
       </h3>
 
       <div className="flex items-center gap-3 mt-2 md:mt-3 flex-wrap">
-        <div className="flex items-center gap-1.5">
-          <Target className="size-3 md:w-3.5 md:h-3.5 text-sahara-primary" />
-          <span className="text-[10px] md:text-xs font-bold text-sahara-text-secondary tabular-nums">
+        <div className="flex items-center gap-2">
+          <Target className="size-3 md:w-4 md:h-4 text-sahara-primary" />
+          <span className="text-xs md:text-xs font-bold text-sahara-text-secondary tabular-nums">
             {task.completed_pomos}/{task.estimated_pomos}{" "}
             <span className="text-sahara-text-muted font-normal">pomos</span>
           </span>
         </div>
 
         {isActive && !isDone && (
-          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-500/10 text-green-600 text-[9px] md:text-[10px] font-bold uppercase tracking-wider">
-            <Clock className="size-2.5 md:w-3 md:h-3 animate-pulse" />
+          <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-sahara-success/10 text-sahara-success text-xs md:text-xs font-bold uppercase tracking-wider">
+            <Clock className="size-3 md:w-3 md:h-3 animate-pulse" />
             Active
           </div>
         )}
 
         {isDone && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sahara-bg text-sahara-text-muted text-[9px] md:text-[10px] font-bold uppercase tracking-wider">
-            <CheckCircle2 className="size-2.5 md:w-3 md:h-3" />
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-sahara-bg text-sahara-text-muted text-xs md:text-xs font-bold uppercase tracking-wider">
+            <CheckCircle2 className="size-3 md:w-3 md:h-3" />
             Done
           </span>
         )}
       </div>
 
       {task.estimated_pomos > 0 && (
-        <div className="mt-2 md:mt-3 h-1.5 bg-sahara-bg/60 rounded-full overflow-hidden">
+        <div className="mt-2 md:mt-3 h-2 bg-sahara-bg/60 rounded-full overflow-hidden">
           <div
             className={cn(
               "h-full rounded-full transition-all duration-500",
-              isDone ? "bg-green-500" : "bg-sahara-primary",
+              isDone ? "bg-sahara-success" : "bg-sahara-primary",
             )}
             style={{
               width: `${Math.min(

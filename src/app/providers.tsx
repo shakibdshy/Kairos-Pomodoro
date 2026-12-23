@@ -1,4 +1,4 @@
-import { domMax, LazyMotion } from "framer-motion";
+import { domMax, LazyMotion, MotionConfig } from "framer-motion";
 import { type ReactNode, useEffect, useState } from "react";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { UpdateProvider } from "@/components/providers/update-provider";
@@ -135,12 +135,14 @@ export function Providers({ children }: ProvidersProps) {
     return (
       <div className="flex items-center justify-center h-screen bg-sahara-bg">
         <div className="flex flex-col items-center gap-4 max-w-md text-center">
-          <p className="text-red-500 text-sm">Failed to initialize database.</p>
-          <p className="text-sahara-text-muted text-xs">{error}</p>
+          <p className="text-sahara-danger text-sm">
+            Failed to initialize database.
+          </p>
+          <p className="text-sahara-text-muted text-sm">{error}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-sahara-primary text-white rounded-xl text-xs font-bold tracking-widest uppercase cursor-pointer"
+            className="px-4 py-2 bg-sahara-primary text-sahara-on-primary rounded-xl text-xs font-bold tracking-widest uppercase cursor-pointer"
           >
             Retry
           </button>
@@ -157,13 +159,15 @@ export function Providers({ children }: ProvidersProps) {
     // static elements and Focus Mode's layout changes silently never applied.
     // strict keeps anyone from reaching for the heavier motion components.
     <LazyMotion features={domMax} strict>
-      <ThemeProvider>
-        {capabilities.hasUpdater ? (
-          <UpdateProvider>{children}</UpdateProvider>
-        ) : (
-          children
-        )}
-      </ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        <ThemeProvider>
+          {capabilities.hasUpdater ? (
+            <UpdateProvider>{children}</UpdateProvider>
+          ) : (
+            children
+          )}
+        </ThemeProvider>
+      </MotionConfig>
     </LazyMotion>
   );
 }

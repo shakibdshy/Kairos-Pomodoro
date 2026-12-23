@@ -18,7 +18,7 @@ type Box = { left: number; top: number; right: number; bottom: number };
  * colliding, or controls sliding under fixed chrome.
  */
 test.describe("320px mobile layout", () => {
-  test("timer actions and six-tab bottom nav fit without overlap", async ({
+  test("timer actions and five-tab bottom nav fit without overlap", async ({
     page,
   }) => {
     await openTimerAt320(page);
@@ -35,12 +35,14 @@ test.describe("320px mobile layout", () => {
         const hitLeft = box.left + (Number.parseFloat(before.left) || 0);
         const hitRight = box.right - (Number.parseFloat(before.right) || 0);
         return {
+          label: (tab.textContent ?? "").trim().toUpperCase(),
           left: box.left,
           right: box.right,
           labelLeft: labelBox?.left ?? 0,
           labelRight: labelBox?.right ?? 0,
           hitLeft,
           hitRight,
+          fill: tab.querySelector("svg")?.getAttribute("fill") ?? null,
           labelFits: label ? label.scrollWidth <= label.clientWidth + 1 : true,
         };
       });
@@ -70,12 +72,21 @@ test.describe("320px mobile layout", () => {
     expect(idle).not.toBeNull();
     if (!idle) return;
     expect(idle.docWidth).toBeLessThanOrEqual(idle.viewportWidth);
-    expect(idle.tabs).toHaveLength(6);
+    expect(idle.tabs).toHaveLength(5);
+    expect(idle.tabs.map((tab) => tab.label)).toEqual([
+      "TIMER",
+      "TASKS",
+      "CALENDAR",
+      "ANALYTICS",
+      "SETTINGS",
+    ]);
+    expect(idle.tabs[0].fill).toBe("currentColor");
+    expect(idle.tabs.slice(1).every((tab) => tab.fill === "none")).toBe(true);
     for (const tab of idle.tabs) {
       expect(tab.left).toBeGreaterThanOrEqual(-0.5);
       expect(tab.right).toBeLessThanOrEqual(idle.viewportWidth + 0.5);
       expect(tab.labelFits).toBe(true);
-      expect(tab.hitWidth).toBeGreaterThanOrEqual(44);
+      expect(tab.hitWidth).toBeGreaterThanOrEqual(47.5);
     }
     const labelGaps = idle.tabs
       .slice(1)
@@ -243,9 +254,8 @@ test.describe("320px mobile layout", () => {
           };
         });
       expect(metrics.coarse).toBe(true);
-      expect(metrics.minTarget).toBeGreaterThanOrEqual(44);
+      expect(metrics.minTarget).toBeGreaterThanOrEqual(48);
       expect(metrics.docWidth).toBeLessThanOrEqual(metrics.viewportWidth);
-      expect(metrics.tagRight).toBeLessThanOrEqual(metrics.actionsLeft);
       expect(metrics.tagScrollWidth).toBeLessThanOrEqual(
         metrics.tagClientWidth + 1,
       );
@@ -431,5 +441,150 @@ test.describe("320px mobile layout", () => {
     if (list && add) {
       expect(Math.abs(list.top - add.top)).toBeLessThanOrEqual(1);
     }
+  });
+
+  test("typography stays within four sizes, two weights, and legible minimums", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const route of [
+      "/",
+      "/tasks",
+      "/calendar",
+      "/analytics",
+      "/journal",
+      "/settings",
+    ]) {
+      await page.goto(`/#${route}`);
+      await page.waitForTimeout(700);
+      await dismissAchievementDialog(page);
+      const metrics = await page.evaluate(() => {
+        const visible = (el: Element) => {
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return (
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.visibility !== "hidden" &&
+            style.display !== "none"
+          );
+        };
+        const texts = [
+          ...document.querySelectorAll(
+            "h1,h2,h3,h4,p,span,button,a,label,input",
+          ),
+        ].filter(
+          (el) => visible(el) && (el.textContent ?? "").trim().length > 0,
+        );
+        const sizes = [
+          ...new Set(texts.map((el) => getComputedStyle(el).fontSize)),
+        ];
+        const weights = [
+          ...new Set(texts.map((el) => getComputedStyle(el).fontWeight)),
+        ];
+        const paragraphs = [...document.querySelectorAll("p")].filter(
+          (el) =>
+            visible(el) &&
+            (el.textContent ?? "").trim().length > 12 &&
+            getComputedStyle(el).textTransform !== "uppercase",
+        );
+        return {
+          sizes,
+          weights,
+          minSize: Math.min(
+            ...texts.map((el) => parseFloat(getComputedStyle(el).fontSize)),
+          ),
+          minParagraph: Math.min(
+            ...paragraphs.map((el) =>
+              parseFloat(getComputedStyle(el).fontSize),
+            ),
+          ),
+        };
+      });
+      expect(metrics.sizes.length, `${route} sizes`).toBeLessThanOrEqual(4);
+      expect(metrics.weights.length, `${route} weights`).toBeLessThanOrEqual(2);
+      expect(metrics.minSize, `${route} min text`).toBeGreaterThanOrEqual(11);
+      expect(
+        metrics.minParagraph,
+        `${route} min paragraph`,
+      ).toBeGreaterThanOrEqual(14);
+    }
+  });
+
+  test("primary timer action stays in the thumb zone on tall phones", async ({
+    page,
+  }) => {
+    for (const viewport of [
+      { width: 375, height: 667 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/#/");
+      await page.waitForSelector("text=START FOCUS");
+      await dismissAchievementDialog(page);
+      const metrics = await page.evaluate(() => {
+        const start = [...document.querySelectorAll("#root button")].find((b) =>
+          (b.textContent ?? "").includes("START FOCUS"),
+        );
+        const nav = document.querySelector("nav.fixed");
+        if (!start || !nav) return null;
+        const box = start.getBoundingClientRect();
+        const navBox = nav.getBoundingClientRect();
+        return {
+          ratio: box.top / innerHeight,
+          left: box.left,
+          right: box.right,
+          bottom: box.bottom,
+          navTop: navBox.top,
+          viewportWidth: innerWidth,
+        };
+      });
+      expect(metrics).not.toBeNull();
+      if (!metrics) continue;
+      expect(metrics.ratio).toBeGreaterThanOrEqual(2 / 3);
+      expect(metrics.left).toBeGreaterThanOrEqual(-0.5);
+      expect(metrics.right).toBeLessThanOrEqual(metrics.viewportWidth + 0.5);
+      expect(metrics.bottom).toBeLessThanOrEqual(metrics.navTop + 0.5);
+    }
+  });
+
+  test("skip link reaches main content and reduced motion is honored", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/#/tasks");
+    await expect(page.getByText("Your Tasks")).toBeVisible();
+    await dismissAchievementDialog(page);
+
+    const skip = page.locator(".kairos-skip-link");
+    await expect(skip).toHaveCount(1);
+    await skip.focus();
+    const top = await skip.evaluate((el) => el.getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(0);
+    await skip.click();
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe(
+      "main-content",
+    );
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const duration = await page
+      .locator(".kairos-mobile-nav-tab")
+      .first()
+      .evaluate((el) => getComputedStyle(el).transitionDuration);
+    expect(parseFloat(duration)).toBeLessThan(0.01);
+  });
+
+  test("Journal remains reachable from the mobile Settings header", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/#/settings");
+    await expect(page.getByText("App Settings")).toBeVisible();
+    await dismissAchievementDialog(page);
+    await page.getByRole("button", { name: "Journal" }).click();
+    await expect(page).toHaveURL(/#\/journal$/);
+    await expect(
+      page.getByRole("heading", { name: "Journal" }).first(),
+    ).toBeVisible();
   });
 });

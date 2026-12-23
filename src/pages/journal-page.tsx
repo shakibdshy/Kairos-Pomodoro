@@ -187,7 +187,7 @@ export function JournalPage() {
       <div className="px-4 sm:px-6 md:px-12 py-6 md:py-12 max-w-4xl mx-auto h-full overflow-y-auto">
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8 md:mb-12">
           <div>
-            <p className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-[0.2em] mb-1">
+            <p className="text-sm font-bold text-sahara-text-muted uppercase tracking-widest mb-1">
               Reflection
             </p>
             <h1 className="font-serif text-2xl md:text-4xl text-sahara-text">
@@ -203,20 +203,20 @@ export function JournalPage() {
               setComposing((v) => !v);
               setDraft("");
             }}
-            className="gap-1.5 px-4 shadow-lg shadow-sahara-primary/20 text-[10px] sm:text-xs font-bold tracking-widest uppercase"
+            className="gap-2 px-4 shadow-lg shadow-sahara-primary/20 text-xs sm:text-xs font-bold tracking-widest uppercase"
           >
-            <Plus className="size-3.5" />
+            <Plus className="size-4" />
             New Entry
           </Button>
         </header>
 
         {error && (
-          <div className="mb-6 bg-red-500/10 border border-red-500/30 rounded-xl p-3 flex items-start gap-2">
-            <span className="text-xs text-red-600 flex-1">{error}</span>
+          <div className="mb-6 bg-sahara-danger/10 border border-sahara-danger/30 rounded-xl p-3 flex items-start gap-2">
+            <span className="text-xs text-sahara-danger flex-1">{error}</span>
             <button
               type="button"
               onClick={() => setError(null)}
-              className="text-xs text-red-600 hover:text-red-700 font-medium"
+              className="text-xs text-sahara-danger hover:text-sahara-danger font-medium"
             >
               Dismiss
             </button>
@@ -243,7 +243,7 @@ export function JournalPage() {
                   setComposing(false);
                   setDraft("");
                 }}
-                className="text-[10px]"
+                className="text-xs"
               >
                 Cancel
               </Button>
@@ -253,7 +253,7 @@ export function JournalPage() {
                 size="xs"
                 onClick={handleSaveNew}
                 disabled={saving || !draft.trim()}
-                className="text-[10px]"
+                className="text-xs"
               >
                 {saving ? "Saving…" : "Save"}
               </Button>
@@ -265,7 +265,7 @@ export function JournalPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4">
             <Loader2 className="size-8 text-sahara-primary animate-spin" />
-            <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
+            <p className="text-sm font-semibold text-sahara-text-muted uppercase tracking-wider">
               Loading journal…
             </p>
           </div>
@@ -278,7 +278,7 @@ export function JournalPage() {
               <p className="font-serif text-lg text-sahara-text mb-1">
                 Your journal is empty
               </p>
-              <p className="text-xs text-sahara-text-muted max-w-xs">
+              <p className="text-sm text-sahara-text-muted max-w-xs">
                 Write a reflection, or complete a focus session with a note —
                 it'll appear here.
               </p>
@@ -289,11 +289,11 @@ export function JournalPage() {
             {groups.map((group) => (
               <section key={group.date}>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-1.5 h-5 bg-sahara-primary rounded-full" />
+                  <div className="w-2 h-5 bg-sahara-primary rounded-full" />
                   <h2 className="font-serif text-base md:text-lg font-semibold text-sahara-text">
                     {group.label}
                   </h2>
-                  <span className="text-[10px] text-sahara-text-muted uppercase tracking-widest">
+                  <span className="text-xs text-sahara-text-muted uppercase tracking-widest">
                     {group.date}
                   </span>
                 </div>
@@ -320,7 +320,7 @@ export function JournalPage() {
                               intent="default"
                               size="xs"
                               onClick={() => setEditingId(null)}
-                              className="text-[10px]"
+                              className="text-xs"
                             >
                               <X className="size-3" />
                             </Button>
@@ -330,7 +330,7 @@ export function JournalPage() {
                               size="xs"
                               onClick={() => handleSaveEdit(entry.id)}
                               disabled={saving || !editDraft.trim()}
-                              className="text-[10px]"
+                              className="text-xs"
                             >
                               Save
                             </Button>
@@ -342,25 +342,25 @@ export function JournalPage() {
                             {entry.content}
                           </p>
                           <div className="flex items-center justify-between mt-3 pt-3 border-t border-sahara-border/10">
-                            <span className="text-[10px] text-sahara-text-muted uppercase tracking-widest">
+                            <span className="text-xs text-sahara-text-muted uppercase tracking-widest">
                               Journal
                             </span>
                             <div className="flex gap-1">
                               <button
                                 type="button"
                                 onClick={() => startEdit(entry)}
-                                className="p-1.5 rounded-md text-sahara-text-muted hover:text-sahara-primary hover:bg-sahara-card transition-colors"
+                                className="p-2 rounded-md text-sahara-text-muted hover:text-sahara-primary hover:bg-sahara-card transition-colors"
                                 title="Edit"
                               >
-                                <Pencil className="size-3.5" />
+                                <Pencil className="size-4" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleDelete(entry.id)}
-                                className="p-1.5 rounded-md text-sahara-text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                                className="p-2 rounded-md text-sahara-text-muted hover:text-sahara-danger hover:bg-sahara-danger/10 transition-colors"
                                 title="Delete"
                               >
-                                <Trash2 className="size-3.5" />
+                                <Trash2 className="size-4" />
                               </button>
                             </div>
                           </div>
@@ -379,11 +379,11 @@ export function JournalPage() {
                         <span className="text-base">
                           {note.mood ? (MOOD_EMOJI[note.mood] ?? "✨") : "✨"}
                         </span>
-                        <span className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest">
+                        <span className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest">
                           {note.category_name ?? "Session"}
                           {note.task_name ? ` · ${note.task_name}` : ""}
                         </span>
-                        <span className="text-[10px] text-sahara-text-muted ml-auto tabular-nums">
+                        <span className="text-xs text-sahara-text-muted ml-auto tabular-nums">
                           {formatTime(note.started_at)}
                         </span>
                       </div>

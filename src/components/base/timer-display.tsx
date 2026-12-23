@@ -344,9 +344,8 @@ export function TimerDisplay({
                 // tabular digits plus padding at both font sizes — but capped
                 // to the ring so it can never overflow and overlap the page.
                 "w-[6.5ch] max-w-full kairos-timer-value rounded-2xl border border-transparent bg-transparent px-3 md:px-4 text-center font-serif leading-none tracking-tight text-sahara-primary outline-none transition-all [font-variant-numeric:tabular-nums]",
-                "text-[76px] md:text-[120px]",
                 "hover:border-sahara-primary/20 hover:bg-sahara-primary/5",
-                "focus:border-sahara-primary/30 focus:bg-sahara-primary/8 focus:shadow-[0_0_0_1px_rgba(194,101,42,0.12)]",
+                "focus:border-sahara-primary/30 focus:bg-sahara-primary/5 focus:shadow-sm",
               )}
             />
           </label>
@@ -355,9 +354,9 @@ export function TimerDisplay({
             variant="timer"
             className={cn(
               isComplete
-                ? "text-amber-600 kairos-timer-value-complete"
+                ? "text-sahara-warning kairos-timer-value-complete"
                 : "text-sahara-primary",
-              "kairos-timer-value md:text-[120px] text-[76px]",
+              "kairos-timer-value ",
             )}
           >
             {isComplete
@@ -365,7 +364,7 @@ export function TimerDisplay({
               : formatSeconds(secondsRemaining)}
           </Text>
         )}
-        <p className="text-[10px] tracking-[0.3em] font-bold text-sahara-text-muted mt-1 md:mt-2 uppercase">
+        <p className="text-sm tracking-widest font-bold text-sahara-text-muted mt-1 md:mt-2 uppercase">
           {isComplete
             ? "Overtime"
             : phase === "work"

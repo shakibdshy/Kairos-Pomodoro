@@ -23,10 +23,10 @@ export function CategoryBreakdown({ breakdowns }: CategoryBreakdownProps) {
             key={`${item.category_id}-${item.intention}`}
             className="group relative"
           >
-            <div className="flex items-center justify-between mb-2.5">
+            <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div
-                  className="size-2.5 rounded-full ring-offset-0 transition-all duration-300 group-hover:scale-125"
+                  className="size-3 rounded-full ring-offset-0 transition-all duration-300 group-hover:scale-125"
                   style={{
                     backgroundColor: color,
                     boxShadow: `0 0 0 4px ${color}20`,
@@ -36,22 +36,22 @@ export function CategoryBreakdown({ breakdowns }: CategoryBreakdownProps) {
                   {label}
                 </span>
               </div>
-              <div className="flex items-center gap-2.5 shrink-0 ml-4">
+              <div className="flex items-center gap-3 shrink-0 ml-4">
                 <span className="text-sm md:text-base font-black text-sahara-text-secondary tabular-nums">
                   {formatTotalTime(item.total_seconds)}
                 </span>
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-sahara-card/80 text-[10px] font-bold text-sahara-text-muted uppercase tracking-wider border border-sahara-border/10">
+                <span className="hidden sm:inline-flex items-center px-2 py-1 rounded-md bg-sahara-card/80 text-xs font-bold text-sahara-text-muted uppercase tracking-wider border border-sahara-border/10">
                   {item.session_count}{" "}
                   {item.session_count === 1 ? "Session" : "Sessions"}
                 </span>
               </div>
             </div>
 
-            <div className="relative h-2.5 w-full bg-sahara-bg/50 rounded-full overflow-hidden border border-sahara-border/5">
+            <div className="relative h-3 w-full bg-sahara-bg/50 rounded-full overflow-hidden border border-sahara-border/5">
               <div
                 className={cn(
                   "h-full rounded-full transition-all duration-500 ease-out relative",
-                  "group-hover:brightness-110 shadow-[0_0_10px_rgba(0,0,0,0.05)]",
+                  "group-hover:brightness-110 shadow-sm",
                 )}
                 style={{
                   width: `${percentage}%`,

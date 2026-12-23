@@ -12,7 +12,7 @@ interface AchievementSectionProps {
 const ACCENT_STYLES = {
   primary: "bg-sahara-primary",
   flame: "bg-orange-400",
-  calendar: "bg-emerald-500",
+  calendar: "bg-sahara-success",
 } as const;
 
 export function AchievementSection({
@@ -29,10 +29,10 @@ export function AchievementSection({
     <section aria-labelledby={headingId}>
       <div className="mb-4 flex items-end justify-between gap-4 md:mb-6">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <span
               className={cn(
-                "size-2 rounded-full shadow-[0_0_12px_currentColor]",
+                "size-2 rounded-full kairos-glow",
                 ACCENT_STYLES[accent],
               )}
             />
@@ -43,11 +43,11 @@ export function AchievementSection({
               {title}
             </h2>
           </div>
-          <p className="mt-1 text-xs text-sahara-text-muted md:ml-4.5">
+          <p className="mt-1 text-sm text-sahara-text-muted md:ml-5">
             {description}
           </p>
         </div>
-        <span className="hidden shrink-0 text-[10px] font-black uppercase tracking-[0.18em] text-sahara-text-muted sm:block">
+        <span className="hidden shrink-0 text-xs font-black uppercase tracking-wider text-sahara-text-muted sm:block">
           {badges.filter((badge) => badge.earned).length}/{badges.length}{" "}
           unlocked
         </span>

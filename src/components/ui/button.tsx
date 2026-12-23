@@ -22,17 +22,18 @@ const buttonVariants = cva(
         solid: "font-bold tracking-widest uppercase shadow-lg",
         outline: "border font-bold tracking-wider uppercase",
         ghost: "",
-        destructive: "font-bold tracking-wider uppercase shadow-lg text-white",
+        destructive:
+          "font-bold tracking-wider uppercase shadow-lg text-sahara-on-danger",
         nav: "w-full flex items-center transition-all duration-200 group",
         link: "font-bold",
       },
       size: {
-        xs: "px-3 py-1.5 text-[10px]",
-        sm: "px-4 py-3 text-[10px]",
+        xs: "px-3 py-2 text-xs",
+        sm: "px-4 py-3 text-xs",
         md: "px-6 py-3 text-xs",
-        lg: "px-8 py-3.5 text-xs",
+        lg: "px-8 py-4 text-xs",
         xl: "px-10 py-4 text-xs",
-        "icon-sm": "p-1.5",
+        "icon-sm": "p-2",
         icon: "p-2",
         "icon-lg": "h-8 w-8 flex items-center justify-center",
       },
@@ -67,31 +68,31 @@ const buttonVariants = cva(
         variant: "solid",
         intent: "sahara",
         class:
-          "bg-sahara-primary text-sahara-on-primary hover:bg-sahara-primary/90 shadow-[0_4px_16px_rgba(194,101,42,0.25)]",
+          "bg-sahara-primary text-sahara-on-primary hover:bg-sahara-primary/90 shadow-sahara-primary/25",
       },
       {
         variant: "solid",
         intent: "green",
         class:
-          "bg-[#6b9080] text-white hover:bg-[#5f8071] shadow-[0_4px_16px_rgba(107,144,128,0.25)]",
+          "bg-sahara-success text-sahara-on-success hover:bg-sahara-success/90 shadow-sahara-success/25",
       },
       {
         variant: "solid",
         intent: "emerald",
         class:
-          "bg-[#6b9080] text-white hover:bg-[#5f8071] shadow-[0_4px_16px_rgba(107,144,128,0.25)]",
+          "bg-sahara-success text-sahara-on-success hover:bg-sahara-success/90 shadow-sahara-success/25",
       },
       {
         variant: "solid",
         intent: "amber",
         class:
-          "bg-[#c4956a] text-white hover:bg-[#b8875e] shadow-[0_4px_16px_rgba(196,149,106,0.25)]",
+          "bg-sahara-warning text-sahara-on-warning hover:bg-sahara-warning/90 shadow-sahara-warning/25",
       },
       {
         variant: "solid",
         intent: "red",
         class:
-          "bg-[#c45c4a] text-white hover:bg-[#b55040] shadow-[0_4px_16px_rgba(196,92,74,0.25)]",
+          "bg-sahara-danger text-sahara-on-danger hover:bg-sahara-danger/90 shadow-sahara-danger/25",
       },
       {
         variant: "solid",
@@ -117,25 +118,25 @@ const buttonVariants = cva(
         variant: "outline",
         intent: "green",
         class:
-          "border-[#6b9080]/35 text-[#6b9080] bg-[#6b9080]/10 hover:bg-[#6b9080]/20",
+          "border-sahara-success/35 text-sahara-success bg-sahara-success/10 hover:bg-sahara-success/20",
       },
       {
         variant: "outline",
         intent: "emerald",
         class:
-          "border-[#6b9080]/35 text-[#6b9080] bg-[#6b9080]/10 hover:bg-[#6b9080]/20",
+          "border-sahara-success/35 text-sahara-success bg-sahara-success/10 hover:bg-sahara-success/20",
       },
       {
         variant: "outline",
         intent: "amber",
         class:
-          "border-[#c4956a]/35 text-[#c4956a] bg-[#c4956a]/10 hover:bg-[#c4956a]/20",
+          "border-sahara-warning/35 text-sahara-warning bg-sahara-warning/10 hover:bg-sahara-warning/20",
       },
       {
         variant: "outline",
         intent: "red",
         class:
-          "border-[#c45c4a]/35 text-[#c45c4a] bg-[#c45c4a]/10 hover:bg-[#c45c4a]/20",
+          "border-sahara-danger/35 text-sahara-danger bg-sahara-danger/10 hover:bg-sahara-danger/20",
       },
       {
         variant: "outline",
@@ -159,22 +160,22 @@ const buttonVariants = cva(
       {
         variant: "ghost",
         intent: "green",
-        class: "text-[#6b9080] hover:bg-[#6b9080]/12",
+        class: "text-sahara-success hover:bg-sahara-success/12",
       },
       {
         variant: "ghost",
         intent: "emerald",
-        class: "text-[#6b9080] hover:bg-[#6b9080]/12",
+        class: "text-sahara-success hover:bg-sahara-success/12",
       },
       {
         variant: "ghost",
         intent: "amber",
-        class: "text-[#c4956a] hover:bg-[#c4956a]/12",
+        class: "text-sahara-warning hover:bg-sahara-warning/12",
       },
       {
         variant: "ghost",
         intent: "red",
-        class: "text-[#c45c4a] hover:bg-[#c45c4a]/12",
+        class: "text-sahara-danger hover:bg-sahara-danger/12",
       },
       {
         variant: "ghost",
@@ -239,13 +240,15 @@ const buttonVariants = cva(
         variant: "outline",
         active: true,
         intent: "green",
-        class: "bg-[#6b9080]/10 border-[#6b9080]/35 text-[#6b9080] shadow-sm",
+        class:
+          "bg-sahara-success/10 border-sahara-success/35 text-sahara-success shadow-sm",
       },
       {
         variant: "outline",
         active: true,
         intent: "red",
-        class: "bg-[#c45c4a]/10 border-[#c45c4a]/35 text-[#c45c4a] shadow-sm",
+        class:
+          "bg-sahara-danger/10 border-sahara-danger/35 text-sahara-danger shadow-sm",
       },
 
       // ─── ghost active ──────────────────────────────
@@ -265,13 +268,13 @@ const buttonVariants = cva(
         variant: "ghost",
         active: true,
         intent: "green",
-        class: "bg-[#6b9080]/10 text-[#6b9080] shadow-sm",
+        class: "bg-sahara-success/10 text-sahara-success shadow-sm",
       },
       {
         variant: "ghost",
         active: true,
         intent: "red",
-        class: "bg-[#c45c4a]/10 text-[#c45c4a] shadow-sm",
+        class: "bg-sahara-danger/10 text-sahara-danger shadow-sm",
       },
 
       // ─── destructive ───────────────────────────────
@@ -279,13 +282,13 @@ const buttonVariants = cva(
         variant: "destructive",
         intent: "red",
         class:
-          "bg-[#c45c4a] text-white hover:bg-[#b55040] shadow-[0_4px_16px_rgba(196,92,74,0.25)]",
+          "bg-sahara-danger text-sahara-on-danger hover:bg-sahara-danger/90 shadow-sahara-danger/25",
       },
       {
         variant: "destructive",
         intent: "default",
         class:
-          "bg-[#c45c4a] text-white hover:bg-[#b55040] shadow-[0_4px_16px_rgba(196,92,74,0.25)]",
+          "bg-sahara-danger text-sahara-on-danger hover:bg-sahara-danger/90 shadow-sahara-danger/25",
       },
     ],
   },

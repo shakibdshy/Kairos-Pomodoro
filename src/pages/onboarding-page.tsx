@@ -9,6 +9,7 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { SkipToMainLink } from "@/components/ui/skip-link";
 import { useOnboardingStore } from "@/features/onboarding/use-onboarding-store";
 import { cn } from "@/lib/cn";
 
@@ -59,9 +60,14 @@ export function OnboardingPage() {
 
   return (
     <div className="h-dvh overflow-y-auto bg-sahara-bg flex justify-center kairos-safe-frame kairos-safe-frame-lg">
-      <div className="max-w-3xl md:max-w-4xl w-full my-auto grid grid-cols-1 md:grid-cols-2 bg-sahara-surface rounded-3xl md:rounded-[40px] shadow-2xl shadow-sahara-primary/10 overflow-hidden border border-sahara-border/20 min-h-auto md:min-h-150">
+      <SkipToMainLink />
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="max-w-3xl md:max-w-4xl w-full my-auto grid grid-cols-1 md:grid-cols-2 bg-sahara-surface rounded-3xl md:rounded-3xl shadow-2xl shadow-sahara-primary/10 overflow-hidden border border-sahara-border/20 min-h-auto md:min-h-150 outline-none"
+      >
         {/* Left Side: Brand — full-width on mobile, half on desktop */}
-        <div className="bg-sahara-primary p-6 sm:p-10 md:p-16 flex flex-col justify-between text-white relative order-last md:order-first">
+        <div className="bg-sahara-primary p-6 sm:p-10 md:p-16 flex flex-col justify-between text-sahara-on-primary relative order-last md:order-first">
           <div className="absolute inset-0 opacity-10 pointer-events-none hidden md:block">
             <div className="absolute top-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full border-40 border-white"></div>
             <div className="absolute bottom-[10%] left-[-20%] w-[80%] h-[80%] rounded-full border-20 border-white"></div>
@@ -71,7 +77,7 @@ export function OnboardingPage() {
             <h1 className="font-serif text-2xl md:text-4xl tracking-tight mb-1 md:mb-2">
               Kairos-Pomodoro
             </h1>
-            <p className="text-[9px] md:text-[10px] tracking-[0.2em] md:tracking-[0.3em] font-bold uppercase opacity-70">
+            <p className="text-sm md:text-sm tracking-widest md:tracking-widest font-bold uppercase opacity-70">
               The Art of Focus
             </p>
           </div>
@@ -80,12 +86,12 @@ export function OnboardingPage() {
             <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl leading-tight mb-3 md:mb-6">
               {currentStep.title}
             </h2>
-            <p className="text-white/80 text-sm md:text-lg font-medium leading-relaxed">
+            <p className="text-sahara-on-primary/80 text-sm md:text-lg font-medium leading-relaxed">
               {currentStep.subtitle}
             </p>
           </div>
 
-          <div className="flex gap-1.5 md:gap-2">
+          <div className="flex gap-2 md:gap-2">
             {steps.map((s, i) => (
               <div
                 key={s.title}
@@ -93,7 +99,7 @@ export function OnboardingPage() {
                   "h-1 rounded-full transition-all duration-300",
                   i === step
                     ? "w-6 md:w-8 bg-sahara-surface"
-                    : "w-1.5 md:w-2 bg-sahara-surface/30",
+                    : "w-2 md:w-2 bg-sahara-surface/30",
                 )}
               />
             ))}
@@ -107,7 +113,7 @@ export function OnboardingPage() {
               variant="link"
               intent="default"
               size="xs"
-              className="text-[9px] md:text-[10px] tracking-widest uppercase max-sm:min-h-11 max-sm:px-3"
+              className="text-xs md:text-xs tracking-widest uppercase max-sm:min-h-11 max-sm:px-3"
               onClick={() => completeOnboarding()}
             >
               Skip to App
@@ -142,11 +148,11 @@ export function OnboardingPage() {
               onClick={() => setStep((s) => Math.max(0, s - 1))}
               disabled={step === 0}
               className={cn(
-                "gap-1.5 md:gap-2 text-[10px] md:text-xs tracking-widest max-sm:min-h-11",
+                "gap-2 md:gap-2 text-xs md:text-xs tracking-widest max-sm:min-h-11",
                 step === 0 && "text-sahara-border",
               )}
             >
-              <ChevronLeft className="w-3.5 h-3.5 md:w-4 md:h-4" />
+              <ChevronLeft className="w-4 h-4 md:w-4 md:h-4" />
               BACK
             </Button>
 
@@ -157,7 +163,7 @@ export function OnboardingPage() {
                 size="lg"
                 shape="rounded-full"
                 onClick={() => completeOnboarding()}
-                className="hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-sahara-primary/20 text-[10px] sm:text-xs tracking-widest font-bold uppercase px-5 md:px-7 py-2.5 md:py-3 max-sm:min-h-11 transition-all"
+                className="hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-sahara-primary/20 text-xs sm:text-xs tracking-widest font-bold uppercase px-5 md:px-7 py-3 md:py-3 max-sm:min-h-11 transition-all"
               >
                 GET STARTED
               </Button>
@@ -170,15 +176,15 @@ export function OnboardingPage() {
                 onClick={() =>
                   setStep((s) => Math.min(steps.length - 1, s + 1))
                 }
-                className="gap-1.5 md:gap-2 shadow-lg shadow-sahara-primary/20 hover:shadow-xl hover:shadow-sahara-primary/30 group text-[10px] sm:text-xs tracking-widest font-bold uppercase px-5 md:px-7 py-2.5 md:py-3 max-sm:min-h-11 transition-all"
+                className="gap-2 md:gap-2 shadow-lg shadow-sahara-primary/20 hover:shadow-xl hover:shadow-sahara-primary/30 group text-xs sm:text-xs tracking-widest font-bold uppercase px-5 md:px-7 py-3 md:py-3 max-sm:min-h-11 transition-all"
               >
                 CONTINUE
-                <ChevronRight className="w-3.5 h-3.5 md:w-4 md:h-4 transition-transform group-hover:translate-x-1" />
+                <ChevronRight className="w-4 h-4 md:w-4 md:h-4 transition-transform group-hover:translate-x-1" />
               </Button>
             )}
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

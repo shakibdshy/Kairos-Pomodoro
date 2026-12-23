@@ -80,26 +80,26 @@ function CustomTooltip({
   if (d.total_seconds === 0) {
     return (
       <div className="bg-sahara-bg border border-sahara-border/30 rounded-lg px-3 py-2 shadow-lg">
-        <p className="text-[11px] font-semibold text-sahara-text">
+        <p className="text-sm font-semibold text-sahara-text">
           {new Date(d.date).toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
           })}
         </p>
-        <p className="text-[10px] text-sahara-text-muted">No sessions</p>
+        <p className="text-sm text-sahara-text-muted">No sessions</p>
       </div>
     );
   }
 
   return (
     <div className="bg-sahara-bg border border-sahara-border/30 rounded-lg px-3 py-2 shadow-lg">
-      <p className="text-[11px] font-semibold text-sahara-text">
+      <p className="text-sm font-semibold text-sahara-text">
         {new Date(d.date).toLocaleDateString("en-US", {
           month: "short",
           day: "numeric",
         })}
       </p>
-      <p className="text-[10px] text-sahara-primary font-bold tabular-nums">
+      <p className="text-sm text-sahara-primary font-bold tabular-nums">
         {formatTotalTime(d.total_seconds)} focused
       </p>
     </div>

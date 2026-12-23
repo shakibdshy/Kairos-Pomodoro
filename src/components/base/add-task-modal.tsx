@@ -202,7 +202,7 @@ export function AddTaskModal({
             <h3 className="font-serif text-xl text-sahara-text font-semibold">
               {isEditing ? "Edit Task" : "New Task"}
             </h3>
-            <p className="text-xs text-sahara-text-muted mt-0.5">
+            <p className="text-sm text-sahara-text-muted mt-1">
               {isEditing ? "Update task details" : "Add a task to focus on"}
             </p>
           </div>
@@ -212,7 +212,7 @@ export function AddTaskModal({
           <div>
             <label
               htmlFor="task-name"
-              className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5"
+              className="block text-xs font-bold text-sahara-text-muted uppercase tracking-wider mb-2"
             >
               Task Name
             </label>
@@ -236,7 +236,7 @@ export function AddTaskModal({
             <div>
               <label
                 htmlFor="task-pomos"
-                className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5"
+                className="block text-xs font-bold text-sahara-text-muted uppercase tracking-wider mb-2"
               >
                 Estimated Pomos
               </label>
@@ -260,7 +260,7 @@ export function AddTaskModal({
             <div>
               <label
                 htmlFor="task-priority"
-                className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5"
+                className="block text-xs font-bold text-sahara-text-muted uppercase tracking-wider mb-2"
               >
                 Priority
               </label>
@@ -288,9 +288,9 @@ export function AddTaskModal({
           <div>
             <label
               htmlFor="task-category"
-              className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5"
+              className="block text-xs font-bold text-sahara-text-muted uppercase tracking-wider mb-2"
             >
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-2">
                 <Tag className="size-3" />
                 Category (Intent)
               </span>
@@ -317,7 +317,7 @@ export function AddTaskModal({
             {matchedCategory && (
               <div className="flex items-center gap-2 mt-2">
                 <span
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium"
                   style={{
                     backgroundColor: `${matchedCategory.color}18`,
                     color: matchedCategory.color,
@@ -336,7 +336,7 @@ export function AddTaskModal({
           <div>
             <label
               htmlFor="task-project"
-              className="block text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider mb-1.5"
+              className="block text-xs font-bold text-sahara-text-muted uppercase tracking-wider mb-2"
             >
               Project (Container)
             </label>

@@ -43,15 +43,15 @@ export function IdleActions({
             start().then(() => setFullscreenFocus(true)),
           );
         }}
-        className="gap-1.5 md:gap-2 text-xs md:text-xs px-6 md:px-8 py-3 md:py-3.5 max-sm:order-1 max-sm:min-h-11 max-sm:flex-1 max-sm:px-5"
+        className="gap-2 md:gap-2 text-xs md:text-xs px-6 md:px-8 py-3 md:py-4 max-sm:order-1 max-sm:min-h-11 max-sm:flex-1 max-sm:px-5"
       >
-        <Play className="size-3.5 md:w-4 md:h-4 fill-current ml-0.5" />
+        <Play className="size-4 md:w-4 md:h-4 fill-current ml-1" />
         START FOCUS
       </Button>
 
       {isModified && (
         <>
-          <div className="h-6 md:h-8 w-px bg-sahara-border/20 mx-0.5 md:mx-1 hidden sm:block" />
+          <div className="h-6 md:h-8 w-px bg-sahara-border/20 mx-1 md:mx-1 hidden sm:block" />
           <Button
             variant="outline"
             size="icon"
@@ -61,12 +61,12 @@ export function IdleActions({
             onClick={reset}
             className="border-sahara-border/30 text-sahara-text-secondary p-2 md:p-3 max-sm:order-2 max-sm:col-span-2 max-sm:min-h-11 max-sm:min-w-11"
           >
-            <RotateCcw className="size-3.5 md:w-4 md:h-4" />
+            <RotateCcw className="size-4 md:w-4 md:h-4" />
           </Button>
         </>
       )}
 
-      <div className="h-6 md:h-8 w-px bg-sahara-border/20 mx-0.5 md:mx-1 hidden sm:block" />
+      <div className="h-6 md:h-8 w-px bg-sahara-border/20 mx-1 md:mx-1 hidden sm:block" />
 
       {!isFullscreenFocus && (
         <FullscreenButton
@@ -102,9 +102,9 @@ export function FullscreenButton({
       }
     >
       {isFullscreenFocus ? (
-        <Minimize2 className="size-3.5" />
+        <Minimize2 className="size-4" />
       ) : (
-        <Maximize2 className="size-3.5" />
+        <Maximize2 className="size-4" />
       )}
     </Button>
   );

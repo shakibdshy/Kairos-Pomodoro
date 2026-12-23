@@ -58,21 +58,21 @@ export function SessionNotes({ startDate, endDate }: SessionNotesProps) {
 
   if (loading) {
     return (
-      <div className="bg-sahara-surface border border-sahara-border/20 rounded-xl md:rounded-2xl p-3.5 md:p-5">
-        <p className="text-[15px] text-sahara-text-muted">Loading…</p>
+      <div className="bg-sahara-surface border border-sahara-border/20 rounded-xl md:rounded-2xl p-4 md:p-5">
+        <p className="text-sm text-sahara-text-muted">Loading…</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-sahara-surface border border-sahara-border/20 rounded-xl md:rounded-2xl p-3.5 md:p-5">
+    <div className="bg-sahara-surface border border-sahara-border/20 rounded-xl md:rounded-2xl p-4 md:p-5">
       {notes.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 gap-2">
           <FileText className="size-8 text-sahara-text-muted/40" />
-          <p className="text-[15px] text-sahara-text-muted text-center">
+          <p className="text-sm text-sahara-text-muted text-center">
             No session notes yet
           </p>
-          <p className="text-[15px] text-sahara-text-muted/60">
+          <p className="text-sm text-sahara-text-muted/60">
             Notes from finished sessions will appear here
           </p>
         </div>
@@ -81,7 +81,7 @@ export function SessionNotes({ startDate, endDate }: SessionNotesProps) {
           {notes.map((entry) => (
             <div
               key={entry.id}
-              className="group bg-sahara-bg/30 border border-sahara-border/10 rounded-xl p-3.5 md:p-4 hover:border-sahara-border/25 transition-all"
+              className="group bg-sahara-bg/30 border border-sahara-border/10 rounded-xl p-4 md:p-4 hover:border-sahara-border/25 transition-all"
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
@@ -91,7 +91,7 @@ export function SessionNotes({ startDate, endDate }: SessionNotesProps) {
                     </span>
                   )}
                   {entry.category_name ? (
-                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-sahara-border/20 bg-sahara-surface">
+                    <div className="inline-flex items-center gap-2 px-2 py-1 rounded-full border border-sahara-border/20 bg-sahara-surface">
                       <span
                         className="size-2 rounded-full"
                         style={{
@@ -107,7 +107,7 @@ export function SessionNotes({ startDate, endDate }: SessionNotesProps) {
                     </div>
                   ) : null}
                   {entry.task_name && (
-                    <span className="text-[17px] font-bold text-sahara-text-muted uppercase tracking-wider">
+                    <span className="text-sm font-bold text-sahara-text-muted uppercase tracking-wider">
                       → {entry.task_name}
                     </span>
                   )}
@@ -117,7 +117,7 @@ export function SessionNotes({ startDate, endDate }: SessionNotesProps) {
                 </span>
               </div>
 
-              <p className="text-[17px] text-sahara-text-secondary leading-relaxed mb-2">
+              <p className="text-sm text-sahara-text-secondary leading-relaxed mb-2">
                 {entry.notes}
               </p>
 

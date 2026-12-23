@@ -30,6 +30,7 @@ const BASE_SETTINGS = {
   autoUpdateCheck: true,
   theme: "system" as ThemeMode,
   themePreset: "sahara" as const,
+  dynamicColor: true,
   timerStyle: "solid" as const,
 };
 
@@ -37,12 +38,28 @@ const makeBridge = (
   overrides?: Partial<{
     setTheme: (dark: boolean) => void;
     getInsets: () => string;
+    getDynamicColors: () => string;
   }>,
 ) => ({
   setTheme: vi.fn(),
   getInsets: vi.fn(() => '{"top":0,"right":0,"bottom":24,"left":0}'),
   ...overrides,
 });
+
+const DYNAMIC_PALETTE = {
+  available: true,
+  accent100: "#D9E2FF",
+  accent200: "#B0C6FF",
+  accent300: "#94AAE4",
+  accent700: "#2F4578",
+  neutral50: "#F1F0F7",
+  neutral100: "#E2E2E9",
+  neutral200: "#C6C6CD",
+  neutral300: "#ABABB1",
+  neutral700: "#45464C",
+  neutral800: "#2F3036",
+  neutral900: "#1A1B20",
+};
 
 function mockSystemDark(matches: boolean) {
   Object.defineProperty(window, "matchMedia", {
@@ -210,5 +227,38 @@ describe("ThemeProvider native system-bar appearance", () => {
       </ThemeProvider>,
     );
     expect(bridge.setTheme).toHaveBeenLastCalledWith(true);
+  });
+
+  it("applies a Material You palette and clears it when disabled", () => {
+    window.KairosNative = makeBridge({
+      getDynamicColors: () => JSON.stringify(DYNAMIC_PALETTE),
+    });
+    mockSystemDark(false);
+    useSettingsStore.setState({
+      settings: { ...BASE_SETTINGS, theme: "light", dynamicColor: true },
+      loaded: true,
+    });
+
+    const { unmount } = render(
+      <ThemeProvider>
+        <div />
+      </ThemeProvider>,
+    );
+    const root = document.documentElement;
+    expect(root.style.getPropertyValue("--c-primary")).not.toBe("");
+    expect(root.style.getPropertyValue("--c-bg")).toBe("#F1F0F7");
+
+    act(() => {
+      useSettingsStore.setState({
+        settings: {
+          ...BASE_SETTINGS,
+          theme: "light",
+          dynamicColor: false,
+        },
+      });
+    });
+    expect(root.style.getPropertyValue("--c-primary")).toBe("");
+    expect(root.style.getPropertyValue("--c-bg")).toBe("");
+    unmount();
   });
 });

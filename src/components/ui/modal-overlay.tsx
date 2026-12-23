@@ -18,7 +18,7 @@ export function ModalOverlay({
   onClose,
   children,
   maxWidth = "max-w-lg",
-  backdropClassName = "bg-black/20",
+  backdropClassName = "bg-sahara-text/20",
   showCloseButton = false,
 }: ModalOverlayProps) {
   useEscapeClose(open, onClose);

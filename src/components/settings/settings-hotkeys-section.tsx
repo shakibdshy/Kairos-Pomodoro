@@ -18,7 +18,7 @@ export function SettingsHotkeysSection() {
               <span className="text-sm text-sahara-text-secondary">
                 {action}
               </span>
-              <kbd className="px-2.5 py-1.5 bg-sahara-card border border-sahara-border/30 rounded-lg text-xs font-mono font-bold text-sahara-text-muted">
+              <kbd className="px-3 py-2 bg-sahara-card border border-sahara-border/30 rounded-lg text-xs font-mono font-bold text-sahara-text-muted">
                 {keys}
               </kbd>
             </div>

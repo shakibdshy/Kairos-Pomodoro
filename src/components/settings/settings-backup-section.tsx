@@ -135,7 +135,7 @@ export function SettingsBackupSection() {
               <p className="text-sm font-semibold text-sahara-text">
                 Export backup
               </p>
-              <p className="text-xs text-sahara-text-muted mt-0.5">
+              <p className="text-sm text-sahara-text-muted mt-1">
                 {lastBackup
                   ? `Last backup: ${new Date(lastBackup).toLocaleString()}`
                   : "No backup created yet."}
@@ -148,9 +148,9 @@ export function SettingsBackupSection() {
               shape="rounded-xl"
               disabled={exportStatus.kind === "working"}
               onClick={handleExport}
-              className="gap-2 text-[11px]"
+              className="gap-2 text-xs"
             >
-              <Download className="size-3.5" />
+              <Download className="size-4" />
               {exportStatus.kind === "working"
                 ? exportStatus.label
                 : "Export Backup"}
@@ -166,7 +166,7 @@ export function SettingsBackupSection() {
               <p className="text-sm font-semibold text-sahara-text">
                 Restore from file
               </p>
-              <p className="text-xs text-sahara-text-muted mt-0.5">
+              <p className="text-sm text-sahara-text-muted mt-1">
                 Replaces all current data. Export a backup first.
               </p>
             </div>
@@ -177,18 +177,18 @@ export function SettingsBackupSection() {
               shape="rounded-xl"
               disabled={restoreStatus.kind === "working" || confirming}
               onClick={() => setConfirming(true)}
-              className="gap-2 text-[11px]"
+              className="gap-2 text-xs"
             >
-              <Upload className="size-3.5" />
+              <Upload className="size-4" />
               Restore Backup
             </Button>
           </div>
 
           {confirming && (
-            <div className="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
-              <AlertTriangle className="size-4 text-amber-600 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 bg-sahara-warning/10 border border-sahara-warning/30 rounded-lg p-3">
+              <AlertTriangle className="size-4 text-sahara-warning shrink-0 mt-1" />
               <div className="flex-1 space-y-2">
-                <p className="text-xs text-sahara-text-secondary leading-relaxed">
+                <p className="text-sm text-sahara-text-secondary leading-relaxed">
                   Restoring <strong>replaces all current data</strong> — tasks,
                   sessions, categories, presets, settings, time blocks, journal
                   entries, and badges. A snapshot of what you have now is saved
@@ -201,7 +201,7 @@ export function SettingsBackupSection() {
                     intent="default"
                     size="xs"
                     onClick={() => setConfirming(false)}
-                    className="text-[10px]"
+                    className="text-xs"
                   >
                     Cancel
                   </Button>
@@ -211,7 +211,7 @@ export function SettingsBackupSection() {
                     size="xs"
                     autoFocus
                     onClick={handleExportThenRestore}
-                    className="text-[10px]"
+                    className="text-xs"
                   >
                     Export first, then restore
                   </Button>
@@ -220,7 +220,7 @@ export function SettingsBackupSection() {
                     intent="red"
                     size="xs"
                     onClick={handleRestoreConfirmed}
-                    className="text-[10px]"
+                    className="text-xs"
                   >
                     Restore without export
                   </Button>
@@ -239,22 +239,22 @@ export function SettingsBackupSection() {
 function StatusLine({ status }: { status: Status }) {
   if (status.kind === "idle" || status.kind === "working") {
     return status.kind === "working" ? (
-      <p className="text-xs text-sahara-text-muted uppercase tracking-wider">
+      <p className="text-sm text-sahara-text-muted uppercase tracking-wider">
         {status.label}
       </p>
     ) : null;
   }
   if (status.kind === "success") {
     return (
-      <p className="flex items-start gap-2 text-xs text-green-600 uppercase tracking-wider">
-        <CheckCircle2 className="size-3.5 mt-0.5 shrink-0" />
+      <p className="flex items-start gap-2 text-sm text-sahara-success uppercase tracking-wider">
+        <CheckCircle2 className="size-4 mt-1 shrink-0" />
         <span className="normal-case tracking-normal">{status.label}</span>
       </p>
     );
   }
   return (
-    <p className="flex items-start gap-2 text-xs text-red-600 uppercase tracking-wider">
-      <AlertTriangle className="size-3.5 mt-0.5 shrink-0" />
+    <p className="flex items-start gap-2 text-sm text-sahara-danger uppercase tracking-wider">
+      <AlertTriangle className="size-4 mt-1 shrink-0" />
       <span className="normal-case tracking-normal">{status.label}</span>
     </p>
   );

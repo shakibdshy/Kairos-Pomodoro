@@ -139,10 +139,10 @@ export function PresetSelector() {
         size="sm"
         shape="rounded-full"
         onClick={() => dispatch({ type: "OPEN" })}
-        className="gap-1.5 border-sahara-border/30 cursor-pointer text-sahara-text-secondary hover:text-sahara-primary"
+        className="gap-2 border-sahara-border/30 cursor-pointer text-sahara-text-secondary hover:text-sahara-primary"
       >
-        <Settings2 className="size-3.5" />
-        <span className="text-[11px] font-bold uppercase tracking-wider">
+        <Settings2 className="size-4" />
+        <span className="text-xs font-bold uppercase tracking-wider">
           Presets
         </span>
       </Button>
@@ -151,14 +151,14 @@ export function PresetSelector() {
         open={ui.type !== "closed"}
         onClose={() => dispatch({ type: "CLOSE" })}
         maxWidth="max-w-md"
-        backdropClassName="bg-black/40"
+        backdropClassName="bg-sahara-text/40"
       >
         <div className="px-6 py-5 border-b border-sahara-border/10 flex items-center justify-between">
           <div>
             <h3 className="font-serif text-xl text-sahara-text">
               Timer Presets
             </h3>
-            <p className="text-[10px] text-sahara-text-muted uppercase tracking-widest font-bold">
+            <p className="text-sm text-sahara-text-muted uppercase tracking-widest font-bold">
               Quick Switch Configs
             </p>
           </div>
@@ -192,7 +192,7 @@ export function PresetSelector() {
                     : `Over the ${MAX_DURATION_MINUTES.work}m focus limit — edit this preset to bring it within range`
                 }
                 className={cn(
-                  "group flex items-center justify-between p-3.5 rounded-2xl border transition-all",
+                  "group flex items-center justify-between p-4 rounded-2xl border transition-all",
                   selectable
                     ? "cursor-pointer"
                     : "cursor-not-allowed opacity-60",
@@ -235,13 +235,13 @@ export function PresetSelector() {
                     >
                       {preset.name}
                     </h4>
-                    <div className="flex items-center gap-2 text-[10px] text-sahara-text-muted font-medium">
+                    <div className="flex items-center gap-2 text-xs text-sahara-text-muted font-medium">
                       <span>{preset.work_duration / 60}m Focus</span>
                       <span className="size-1 rounded-full bg-sahara-border" />
                       <span>{preset.short_break_duration / 60}m Break</span>
                     </div>
                     {blocked.length > 0 && (
-                      <p className="mt-1 text-[10px] font-semibold text-red-500">
+                      <p className="mt-1 text-sm font-semibold text-sahara-danger">
                         Over limit: {blocked.join(", ")}. Edit to bring within
                         range.
                       </p>
@@ -251,7 +251,7 @@ export function PresetSelector() {
 
                 <div className="flex items-center gap-1">
                   {active ? (
-                    <div className="p-1.5 rounded-full bg-sahara-primary/10 text-sahara-primary">
+                    <div className="p-2 rounded-full bg-sahara-primary/10 text-sahara-primary">
                       <Check className="size-4" />
                     </div>
                   ) : (
@@ -272,7 +272,7 @@ export function PresetSelector() {
                           e.stopPropagation();
                           removePreset(preset.id);
                         }}
-                        className="p-2 text-sahara-text-muted cursor-pointer hover:text-red-400 hover:bg-red-50 rounded-xl opacity-0 group-hover:opacity-100 transition-all"
+                        className="p-2 text-sahara-text-muted cursor-pointer hover:text-sahara-danger hover:bg-sahara-danger/10 rounded-xl opacity-0 group-hover:opacity-100 transition-all"
                       >
                         <Trash2 className="size-4" />
                       </button>
@@ -288,7 +288,7 @@ export function PresetSelector() {
           {ui.type === "editing" ? (
             <div className="space-y-4 animate-in slide-in-from-bottom-2 duration-300">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-wider">
+                <span className="text-xs font-bold text-sahara-text-muted uppercase tracking-wider">
                   Edit Preset
                 </span>
                 <button
@@ -307,7 +307,7 @@ export function PresetSelector() {
                   dispatch({ type: "SET_EDIT_NAME", name: e.target.value })
                 }
                 placeholder="Preset name"
-                className="w-full bg-sahara-surface border border-sahara-border/20 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-sahara-primary/50 transition-all shadow-inner"
+                className="w-full bg-sahara-surface border border-sahara-border/20 rounded-xl px-4 py-3 text-sm outline-none focus:border-sahara-primary/50 transition-all shadow-inner"
               />
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -350,7 +350,7 @@ export function PresetSelector() {
           ) : ui.type === "saving-new" ? (
             <div className="space-y-4 animate-in slide-in-from-bottom-2 duration-300">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-wider">
+                <span className="text-xs font-bold text-sahara-text-muted uppercase tracking-wider">
                   New Preset Details
                 </span>
                 <button
@@ -369,7 +369,7 @@ export function PresetSelector() {
                   dispatch({ type: "SET_NEW_NAME", name: e.target.value })
                 }
                 placeholder="Name (e.g. Deep Work)"
-                className="w-full bg-sahara-surface border border-sahara-border/20 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-sahara-primary/50 transition-all shadow-inner"
+                className="w-full bg-sahara-surface border border-sahara-border/20 rounded-xl px-4 py-3 text-sm outline-none focus:border-sahara-primary/50 transition-all shadow-inner"
               />
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -444,7 +444,7 @@ export function PresetSelector() {
         </div>
 
         {timerStatus !== "idle" && (
-          <div className="px-6 py-2.5 bg-amber-50 text-[10px] text-amber-700 font-black text-center uppercase tracking-widest border-t border-amber-100">
+          <div className="px-6 py-3 bg-sahara-warning/10 text-xs text-sahara-warning font-black text-center uppercase tracking-widest border-t border-sahara-warning/10">
             Timer is active - Mode switching disabled
           </div>
         )}
@@ -474,7 +474,7 @@ function DurationControl({
 
   return (
     <div className="bg-sahara-surface/50 border border-sahara-border/10 rounded-xl p-3">
-      <p className="text-[9px] font-bold text-sahara-text-muted uppercase mb-1">
+      <p className="text-sm font-bold text-sahara-text-muted uppercase mb-1">
         {label}
         <span className="ml-1 normal-case tracking-normal">
           max {MAX_DURATION_MINUTES[kind]}m

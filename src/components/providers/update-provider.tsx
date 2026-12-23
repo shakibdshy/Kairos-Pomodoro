@@ -215,7 +215,7 @@ function UpdateProviderInner({ children }: UpdateProviderProps) {
         <div className="fixed bottom-4 right-4 z-200 max-w-sm animate-in slide-in-from-right-4 fade-in duration-300">
           <div className="bg-sahara-surface border border-sahara-border/30 rounded-2xl shadow-xl p-5 space-y-4">
             <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <div className="size-8 rounded-full bg-sahara-primary-light flex items-center justify-center">
                   <Download className="size-4 text-sahara-primary" />
                 </div>
@@ -223,7 +223,7 @@ function UpdateProviderInner({ children }: UpdateProviderProps) {
                   <p className="text-sm font-bold text-sahara-text">
                     Update Available
                   </p>
-                  <p className="text-[11px] text-sahara-text-muted">
+                  <p className="text-sm text-sahara-text-muted">
                     v{bannerUpdate.version}
                   </p>
                 </div>
@@ -239,15 +239,15 @@ function UpdateProviderInner({ children }: UpdateProviderProps) {
             </div>
 
             {bannerUpdate.body && (
-              <p className="text-xs text-sahara-text-secondary leading-relaxed line-clamp-3">
+              <p className="text-sm text-sahara-text-secondary leading-relaxed line-clamp-3">
                 {bannerUpdate.body}
               </p>
             )}
 
             {installError && (
-              <div className="flex items-start gap-2 p-2.5 bg-red-500/10 border border-red-500/20 rounded-xl">
-                <AlertCircle className="size-3.5 text-red-400 shrink-0 mt-0.5" />
-                <p className="text-[11px] text-red-400 leading-relaxed">
+              <div className="flex items-start gap-2 p-3 bg-sahara-danger/10 border border-sahara-danger/20 rounded-xl">
+                <AlertCircle className="size-4 text-sahara-danger shrink-0 mt-1" />
+                <p className="text-sm text-sahara-danger leading-relaxed">
                   Update failed. Please try again or download manually from
                   GitHub.
                 </p>
@@ -262,7 +262,7 @@ function UpdateProviderInner({ children }: UpdateProviderProps) {
                 shape="rounded-xl"
                 onClick={installUpdate}
                 disabled={downloading}
-                className="gap-1.5 text-[10px] flex-1"
+                className="gap-2 text-xs flex-1"
               >
                 <Download className="size-3" />
                 {downloading
@@ -277,13 +277,13 @@ function UpdateProviderInner({ children }: UpdateProviderProps) {
                 size="sm"
                 shape="rounded-xl"
                 onClick={handleDismiss}
-                className="text-[10px]"
+                className="text-xs"
               >
                 Later
               </Button>
             </div>
 
-            <p className="text-[9px] text-sahara-text-muted text-center">
+            <p className="text-sm text-sahara-text-muted text-center">
               App will restart after installation
             </p>
           </div>
@@ -295,17 +295,17 @@ function UpdateProviderInner({ children }: UpdateProviderProps) {
           manually — NOT an error, the update worked. */}
       {installedPendingRestart && !showBanner && (
         <div className="fixed bottom-4 right-4 z-200 max-w-sm animate-in slide-in-from-right-4 fade-in duration-300">
-          <div className="bg-sahara-surface border border-emerald-500/30 rounded-2xl shadow-xl p-5 space-y-3">
+          <div className="bg-sahara-surface border border-sahara-success/30 rounded-2xl shadow-xl p-5 space-y-3">
             <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="size-8 rounded-full bg-emerald-500/15 flex items-center justify-center">
-                  <CheckCircle2 className="size-4 text-emerald-400" />
+              <div className="flex items-center gap-3">
+                <div className="size-8 rounded-full bg-sahara-success/15 flex items-center justify-center">
+                  <CheckCircle2 className="size-4 text-sahara-success" />
                 </div>
                 <div>
                   <p className="text-sm font-bold text-sahara-text">
                     Update Installed
                   </p>
-                  <p className="text-[11px] text-sahara-text-muted">
+                  <p className="text-sm text-sahara-text-muted">
                     Please restart the app to finish.
                   </p>
                 </div>

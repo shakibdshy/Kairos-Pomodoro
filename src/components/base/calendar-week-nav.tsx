@@ -45,7 +45,7 @@ export function CalendarWeekNav({
       </Button>
 
       <div className="min-w-0 flex-1 text-center sm:min-w-40">
-        <p className="whitespace-normal text-[11px] leading-tight sm:whitespace-nowrap sm:text-xs md:text-sm font-bold text-sahara-text tabular-nums">
+        <p className="whitespace-normal text-sm leading-tight sm:whitespace-nowrap sm:text-sm md:text-sm font-bold text-sahara-text tabular-nums">
           {formatRange(weekStart, weekEnd)}
         </p>
       </div>
@@ -68,7 +68,7 @@ export function CalendarWeekNav({
         size="sm"
         intent="default"
         onClick={onToday}
-        className="ml-0.5 shrink-0 px-2 sm:ml-1 sm:px-4 text-[10px] md:text-xs font-bold tracking-wider uppercase text-sahara-primary hover:text-sahara-primary/80"
+        className="ml-1 shrink-0 px-2 sm:ml-1 sm:px-4 text-xs md:text-xs font-bold tracking-wider uppercase text-sahara-primary hover:text-sahara-primary/80"
       >
         Today
       </Button>

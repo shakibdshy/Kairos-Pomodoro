@@ -47,8 +47,8 @@ export function MoodDistribution({
 
   if (loading) {
     return (
-      <div className="bg-sahara-surface border border-sahara-border/20 rounded-xl md:rounded-2xl p-3.5 md:p-5">
-        <p className="text-[15px] text-sahara-text-muted">Loading…</p>
+      <div className="bg-sahara-surface border border-sahara-border/20 rounded-xl md:rounded-2xl p-4 md:p-5">
+        <p className="text-sm text-sahara-text-muted">Loading…</p>
       </div>
     );
   }
@@ -57,13 +57,13 @@ export function MoodDistribution({
   const maxCount = Math.max(...moods.map((m) => m.count), 1);
 
   return (
-    <div className="bg-sahara-surface border border-sahara-border/20 rounded-xl md:rounded-2xl p-3.5 md:p-5">
+    <div className="bg-sahara-surface border border-sahara-border/20 rounded-xl md:rounded-2xl p-4 md:p-5">
       {moods.length === 0 ? (
-        <p className="text-[15px] text-sahara-text-muted text-center py-6">
+        <p className="text-sm text-sahara-text-muted text-center py-6">
           No mood data yet
         </p>
       ) : (
-        <div className="space-y-6.5">
+        <div className="space-y-7">
           {moods.map((m) => {
             const meta = MOOD_META[m.mood] ?? {
               emoji: "❓",
@@ -76,10 +76,10 @@ export function MoodDistribution({
 
             return (
               <div key={m.mood} className="group">
-                <div className="flex items-center justify-between mb-1.5 px-1">
+                <div className="flex items-center justify-between mb-2 px-1">
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">{meta.emoji}</span>
-                    <span className="text-[17px] font-semibold text-sahara-text">
+                    <span className="text-sm font-semibold text-sahara-text">
                       {meta.label}
                     </span>
                   </div>
@@ -88,7 +88,7 @@ export function MoodDistribution({
                       {m.count}
                       {m.count === 1 ? " session" : " sessions"}
                     </span>
-                    <span className="text-xs font-bold text-sahara-text-muted tabular-nums bg-sahara-bg/50 px-1.5 py-0.5 rounded">
+                    <span className="text-xs font-bold text-sahara-text-muted tabular-nums bg-sahara-bg/50 px-2 py-1 rounded">
                       {percentage}%
                     </span>
                   </div>
@@ -116,7 +116,7 @@ export function MoodDistribution({
           <span className="text-sm font-bold text-sahara-text-muted uppercase tracking-wider">
             Total Rated
           </span>
-          <span className="text-[17px] font-bold text-sahara-text tabular-nums">
+          <span className="text-sm font-bold text-sahara-text tabular-nums">
             {totalMoods} sessions
           </span>
         </div>

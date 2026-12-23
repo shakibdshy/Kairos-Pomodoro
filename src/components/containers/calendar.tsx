@@ -394,7 +394,7 @@ export function CalendarDashboard() {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4">
         <Loader2 className="size-8 text-sahara-primary animate-spin" />
-        <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
+        <p className="text-sm font-semibold text-sahara-text-muted uppercase tracking-wider">
           Loading calendar…
         </p>
       </div>
@@ -406,7 +406,7 @@ export function CalendarDashboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
-          <p className="text-[9px] md:text-[10px] font-bold text-sahara-text-muted uppercase tracking-[0.15em] md:tracking-[0.2em] mb-1">
+          <p className="text-sm md:text-sm font-bold text-sahara-text-muted uppercase tracking-wider md:tracking-widest mb-1">
             Time Distribution
           </p>
           <h1 className="font-serif text-xl md:text-3xl text-sahara-text">
@@ -422,9 +422,9 @@ export function CalendarDashboard() {
             onClick={() => openCreate(new Date(), 9)}
             aria-label="Add Time"
             title="Add Time"
-            className="shrink-0 gap-1.5 max-sm:size-11 max-sm:p-0 text-[10px] sm:text-xs font-bold tracking-widest uppercase"
+            className="shrink-0 gap-2 max-sm:size-11 max-sm:p-0 text-xs sm:text-xs font-bold tracking-widest uppercase"
           >
-            <Plus className="size-3.5 md:size-4" />
+            <Plus className="size-4 md:size-4" />
             <span className="hidden sm:inline">Add Time</span>
           </Button>
           <CalendarWeekNav

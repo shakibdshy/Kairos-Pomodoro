@@ -47,6 +47,7 @@ beforeEach(() => {
       autoUpdateCheck: true,
       theme: "system",
       themePreset: "sahara",
+      dynamicColor: true,
       timerStyle: "solid",
     },
     loaded: false,

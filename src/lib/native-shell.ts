@@ -1,3 +1,5 @@
+import { parseDynamicColors } from "@/lib/dynamic-color";
+
 /**
  * Bridge to the Android shell (`MainActivity.kt`). Absent on desktop and in
  * the browser, so every helper is a no-op when `window.KairosNative` is not
@@ -14,6 +16,7 @@ export interface SystemBarInsets {
 interface KairosNativeBridge {
   setTheme(isDark: boolean): void;
   getInsets(): string;
+  getDynamicColors?(): string;
 }
 
 declare global {
@@ -99,5 +102,16 @@ export function syncNativeTheme(isDark: boolean): void {
     window.KairosNative?.setTheme(isDark);
   } catch {
     // A stale WebView/bridge must never break theme switching.
+  }
+}
+
+/** Read the Android 12+ Material You palette from the native shell. */
+export function readDynamicColors() {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.KairosNative?.getDynamicColors?.();
+    return raw ? parseDynamicColors(raw) : null;
+  } catch {
+    return null;
   }
 }

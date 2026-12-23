@@ -11,7 +11,7 @@ const textVariants = cva("", {
       body: "text-sm leading-relaxed",
       caption: "text-xs text-sahara-text-muted",
       timer:
-        "text-[120px] font-serif leading-none tracking-tight [font-variant-numeric:tabular-nums]",
+        " font-serif leading-none tracking-tight [font-variant-numeric:tabular-nums]",
     },
   },
   defaultVariants: {
