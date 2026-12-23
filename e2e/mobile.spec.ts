@@ -30,9 +30,18 @@ test.describe("320px mobile layout", () => {
       const tabs = [...nav.querySelectorAll("button")].map((tab) => {
         const box = tab.getBoundingClientRect();
         const label = tab.querySelector("span:last-child");
+        const labelBox = label?.getBoundingClientRect();
+        const before = getComputedStyle(tab, "::before");
+        const hitWidth =
+          box.width -
+          (Number.parseFloat(before.left) || 0) -
+          (Number.parseFloat(before.right) || 0);
         return {
           left: box.left,
           right: box.right,
+          labelLeft: labelBox?.left ?? 0,
+          labelRight: labelBox?.right ?? 0,
+          hitWidth,
           labelFits: label ? label.scrollWidth <= label.clientWidth + 1 : true,
         };
       });
@@ -56,6 +65,14 @@ test.describe("320px mobile layout", () => {
       expect(tab.left).toBeGreaterThanOrEqual(-0.5);
       expect(tab.right).toBeLessThanOrEqual(idle.viewportWidth + 0.5);
       expect(tab.labelFits).toBe(true);
+      expect(tab.hitWidth).toBeGreaterThanOrEqual(43.5);
+    }
+    const labelGaps = idle.tabs
+      .slice(1)
+      .map((tab, index) => tab.labelLeft - idle.tabs[index].labelRight);
+    for (const gap of labelGaps) {
+      expect(gap).toBeGreaterThan(0);
+      expect(Math.abs(gap - labelGaps[0])).toBeLessThanOrEqual(0.75);
     }
     expect(idle.startBottom).toBeLessThanOrEqual(idle.navTop);
 

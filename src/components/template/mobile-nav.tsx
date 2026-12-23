@@ -24,9 +24,11 @@ export function MobileNav() {
 
   return (
     <nav className="md:hidden fixed bottom-0 left-[var(--kairos-safe-area-left)] right-[var(--kairos-safe-area-right)] z-50 bg-sahara-surface/95 backdrop-blur-lg border-t border-sahara-border/30 pb-[var(--kairos-safe-area-bottom)]">
-      {/* Six equal columns so every tab stays on-screen at 320px without the
-          labels colliding or Help/Settings overflowing off the right edge. */}
-      <div className="grid grid-cols-6">
+      {/* Tabs size to their content with equal space between them so the
+          visual gaps between labels stay identical at 320px. Equal-width
+          columns made CALENDAR/ANALYTICS nearly touch while TIMER/TASKS had
+          wide gaps because each word has a different length. */}
+      <div className="kairos-mobile-nav-tabs">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === item.path;
@@ -37,7 +39,7 @@ export function MobileNav() {
               onClick={() => navigate(item.path)}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "relative flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2 transition-colors duration-200 cursor-pointer",
+                "kairos-mobile-nav-tab relative flex min-h-[52px] flex-col items-center justify-center gap-1 py-2 transition-colors duration-200 cursor-pointer",
                 isActive
                   ? "text-sahara-primary"
                   : "text-sahara-text-muted hover:text-sahara-text-secondary",
@@ -57,7 +59,7 @@ export function MobileNav() {
               />
               <span
                 className={cn(
-                  "w-full truncate text-center text-[9px] leading-none font-bold tracking-tight uppercase",
+                  "whitespace-nowrap text-center text-[9px] leading-none font-bold tracking-tight uppercase",
                   isActive && "font-extrabold",
                 )}
               >
