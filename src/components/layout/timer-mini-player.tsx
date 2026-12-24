@@ -61,12 +61,12 @@ export function TimerMiniPlayer() {
 
   return (
     <div className="kairos-mini-player animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-sahara-surface/80 backdrop-blur-2xl border border-sahara-border/20 rounded-2xl p-3 sm:p-3 md:p-4 shadow-2xl shadow-sahara-text/20 flex items-center gap-2 sm:gap-4 md:gap-6">
+      <div className="bg-sahara-surface/80 backdrop-blur-2xl border border-sahara-border/20 rounded-2xl p-3 md:p-4 shadow-2xl shadow-sahara-text/20 flex items-center gap-1 sm:gap-4 md:gap-6">
         {/* Progress & Exit */}
         <button
           type="button"
           onClick={() => navigate("/")}
-          className="group relative size-10 sm:size-12 md:w-14 md:h-14 rounded-xl flex items-center justify-center shrink-0 overflow-hidden"
+          className="kairos-mini-progress group relative size-10 sm:size-12 md:w-14 md:h-14 rounded-xl flex items-center justify-center shrink-0 overflow-hidden"
         >
           <div
             className="absolute inset-0 bg-sahara-card opacity-40"
@@ -81,9 +81,9 @@ export function TimerMiniPlayer() {
 
         {/* Task Info */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex min-w-0 items-center gap-2 mb-1">
             <span
-              className="text-xs font-black uppercase tracking-widest px-2 py-1 rounded bg-sahara-primary/10 text-sahara-primary"
+              className="shrink-0 whitespace-nowrap text-xs font-black uppercase tracking-widest px-2 py-1 rounded bg-sahara-primary/10 text-sahara-primary"
               style={{
                 color: accentColor,
                 backgroundColor: `color-mix(in srgb, ${accentColor} 15%, transparent)`,
@@ -91,8 +91,18 @@ export function TimerMiniPlayer() {
             >
               {phaseLabel}
             </span>
+            <span
+              className={cn(
+                "shrink-0 tabular-nums text-sm font-black tracking-tight sm:hidden",
+                status === "focus_complete"
+                  ? "text-sahara-primary animate-pulse"
+                  : "text-sahara-text",
+              )}
+            >
+              {formatDuration(displayTime)}
+            </span>
             {selectedCategory && (
-              <div className="flex items-center gap-1 min-w-0">
+              <div className="hidden sm:flex items-center gap-1 min-w-0">
                 <Hash className="size-3 text-sahara-text-muted" />
                 <span className="text-xs font-bold text-sahara-text-muted truncate">
                   {selectedCategory.name}
@@ -107,7 +117,7 @@ export function TimerMiniPlayer() {
 
         {/* Timer & Controls */}
         <div className="flex items-center gap-2 sm:gap-3 md:gap-5 shrink-0">
-          <div className="text-right tabular-nums">
+          <div className="hidden text-right tabular-nums sm:block">
             <p
               className={cn(
                 "text-base sm:text-lg md:text-xl font-black tracking-tight",

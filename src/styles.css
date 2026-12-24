@@ -792,3 +792,20 @@ input[type="range"]::-webkit-slider-thumb {
     padding-bottom: calc(6rem + var(--kairos-safe-area-bottom));
   }
 }
+
+/* Mini-player controls keep their 48px touch targets with a 40px visual
+   circle plus an invisible 4px hit ring on coarse pointers, so the task badge
+   and remaining time fit on one row at 320px. */
+@media (pointer: coarse) {
+  .kairos-mini-player button {
+    position: relative;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .kairos-mini-player button:not(.kairos-mini-progress)::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+}

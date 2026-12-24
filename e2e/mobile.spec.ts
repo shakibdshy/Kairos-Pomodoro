@@ -318,6 +318,14 @@ test.describe("320px mobile layout", () => {
       const skip = [...player.querySelectorAll("button")].find(
         (b) => b.getAttribute("title") === "Skip Phase",
       );
+      const badge = [...player.querySelectorAll("span")].find(
+        (s) => (s.textContent ?? "").trim().toUpperCase() === "FOCUS",
+      );
+      const time = [...player.querySelectorAll("span")].find((s) =>
+        /^\d+m(\s\d+s)?$/.test((s.textContent ?? "").trim()),
+      );
+      const badgeBox = badge?.getBoundingClientRect();
+      const timeBox = time?.getBoundingClientRect();
       return {
         left: playerBox.left,
         right: playerBox.right,
@@ -328,6 +336,10 @@ test.describe("320px mobile layout", () => {
           ? getComputedStyle(skip).display !== "none" &&
             skip.getBoundingClientRect().width > 0
           : false,
+        badgeRight: badgeBox?.right ?? 0,
+        timeLeft: timeBox?.left ?? 0,
+        badgeVisible: !!badge,
+        timeVisible: !!time,
       };
     });
 
@@ -337,6 +349,10 @@ test.describe("320px mobile layout", () => {
     expect(metrics.right).toBeLessThanOrEqual(metrics.viewportWidth + 0.5);
     expect(metrics.bottom).toBeLessThanOrEqual(metrics.navTop + 0.5);
     expect(metrics.skipVisible).toBe(true);
+    // The phase badge and live time sit side by side without overlapping.
+    expect(metrics.badgeVisible).toBe(true);
+    expect(metrics.timeVisible).toBe(true);
+    expect(metrics.timeLeft).toBeGreaterThan(metrics.badgeRight + 1);
   });
 
   test("calendar header controls fit within 320px", async ({ page }) => {
