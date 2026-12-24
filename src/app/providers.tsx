@@ -7,6 +7,7 @@ import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { useHotkeys } from "@/features/system/use-hotkeys";
 import { useNativeSystemBars } from "@/features/system/use-native-system-bars";
 import { useNativeUI } from "@/features/system/use-native-ui";
+import { useTimerNotification } from "@/features/system/use-timer-notification";
 import { useTaskStore } from "@/features/tasks/use-task-store";
 import {
   type LiveTimerSnapshot,
@@ -115,6 +116,7 @@ function useDbInit() {
 export function Providers({ children }: ProvidersProps) {
   const { loading, error } = useDbInit();
   useNativeSystemBars();
+  useTimerNotification();
   useNativeUI();
   useHotkeys();
 
