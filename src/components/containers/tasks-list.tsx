@@ -318,6 +318,7 @@ export function TasksList() {
                       key={task.id}
                       task={task}
                       isActive={false}
+                      gridMode={viewMode === "grid"}
                       onToggleActive={() => setActiveTask(task.id)}
                       onEdit={() =>
                         dispatch({ type: "OPEN_ADD_MODAL", taskToEdit: task })

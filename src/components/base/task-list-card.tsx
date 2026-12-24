@@ -67,7 +67,7 @@ export function TaskListCard({
               onCompletePomo();
             }}
             className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-card transition-colors cursor-pointer md:size-auto md:p-1"
-            title="Complete pomodoro"
+            title="Complete session"
           >
             <CheckCircle2 className="size-4 text-sahara-success" />
           </button>
@@ -134,7 +134,7 @@ export function TaskListCard({
             className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-bold text-sahara-text hover:bg-sahara-card"
           >
             <CheckCircle2 className="size-4 text-sahara-success" />
-            Complete pomodoro
+            Complete session
           </button>
         )}
         <button

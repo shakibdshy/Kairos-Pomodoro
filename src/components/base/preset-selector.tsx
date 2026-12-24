@@ -310,7 +310,7 @@ export function PresetSelector() {
                 className="w-full bg-sahara-surface border border-sahara-border/20 rounded-xl px-4 py-3 text-sm outline-none focus:border-sahara-primary/50 transition-all shadow-inner"
               />
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <DurationControl
                   label="Focus"
                   value={ui.work}
@@ -372,7 +372,7 @@ export function PresetSelector() {
                 className="w-full bg-sahara-surface border border-sahara-border/20 rounded-xl px-4 py-3 text-sm outline-none focus:border-sahara-primary/50 transition-all shadow-inner"
               />
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <DurationControl
                   label="Focus"
                   value={currentDurations.work}

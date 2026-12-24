@@ -23,8 +23,9 @@ export function MobileNav() {
   return (
     <nav className="kairos-mobile-nav md:hidden fixed bottom-0 left-[var(--kairos-safe-area-left)] right-[var(--kairos-safe-area-right)] z-50 bg-sahara-surface/95 backdrop-blur-lg border-t border-sahara-border/30 pb-[var(--kairos-safe-area-bottom)]">
       {/* Five destinations (Material 3 max): Journal lives in the mobile
-          Settings header. Tabs size to their content so the visual gaps
-          between labels stay identical at 320px. */}
+          Settings header. Tabs are equal-width flex cells so every hit target
+          stays >=48px on any platform's font metrics (content-sized tabs
+          shrank to a 46.5px pitch on Linux), with labels centered per cell. */}
       <div className="kairos-mobile-nav-tabs">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;

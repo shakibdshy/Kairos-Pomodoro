@@ -58,6 +58,15 @@ test.describe("responsive layout matrix", () => {
             return {
               docWidth: document.documentElement.scrollWidth,
               viewportWidth: innerWidth,
+              // The app frame is overflow-hidden and main is its own scroll
+              // container, so documentElement.scrollWidth can miss content
+              // overflowing inside main — measure the scroller directly.
+              scrollerOverflow: (() => {
+                const scroller = document.getElementById("main-content");
+                return scroller
+                  ? scroller.scrollWidth - scroller.clientWidth
+                  : 0;
+              })(),
               mobileNav: visible(nav),
               sidebar: visible(sidebar),
             };
@@ -66,6 +75,10 @@ test.describe("responsive layout matrix", () => {
             metrics.docWidth,
             `${viewport.name} ${route} horizontal overflow`,
           ).toBeLessThanOrEqual(metrics.viewportWidth);
+          expect(
+            metrics.scrollerOverflow,
+            `${viewport.name} ${route} overflow inside main scroll container`,
+          ).toBeLessThanOrEqual(1);
           const compact =
             viewport.width < 768 || viewport.name === "phone-landscape";
           if (compact) {

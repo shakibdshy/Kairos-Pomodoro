@@ -126,6 +126,9 @@ export function SettingsGeneralSection({
 }: SettingsGeneralProps) {
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
   const capabilities = getPlatformCapabilities();
+  // The stored flag defaults to true everywhere; wallpaper colors are only
+  // actually active when the platform supplies a dynamic palette.
+  const wallpaperActive = dynamicColor && dynamicColorAvailable;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -179,7 +182,7 @@ export function SettingsGeneralSection({
           Color Theme
         </h3>
         <p className="text-sm text-sahara-text-muted mb-6 md:mb-8">
-          {dynamicColor
+          {wallpaperActive
             ? "Wallpaper colors are active. Choose a theme below to switch to a fixed palette."
             : "Choose the accent palette for the app."}
         </p>
@@ -191,14 +194,14 @@ export function SettingsGeneralSection({
               <button
                 key={preset.id}
                 type="button"
-                aria-pressed={!dynamicColor && themePreset === preset.id}
+                aria-pressed={!wallpaperActive && themePreset === preset.id}
                 onClick={() => {
                   if (dynamicColor) onDynamicColorChange?.(false);
                   onThemePresetChange(preset.id);
                 }}
                 className={cn(
                   "flex flex-col items-center gap-3 p-4 md:p-5 rounded-2xl border-2 transition-all",
-                  !dynamicColor && themePreset === preset.id
+                  !wallpaperActive && themePreset === preset.id
                     ? "border-sahara-primary shadow-sm shadow-sahara-primary/10"
                     : "border-sahara-border/20 hover:border-sahara-primary/30",
                 )}
@@ -237,6 +240,7 @@ export function SettingsGeneralSection({
               checked={dynamicColor}
               onCheckedChange={onDynamicColorChange}
               className="ml-4"
+              aria-label="Use wallpaper colors"
             />
           </div>
         </div>

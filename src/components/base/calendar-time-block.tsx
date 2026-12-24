@@ -65,7 +65,10 @@ export function CalendarTimeBlock({
           {label}
         </p>
         {!isShort && (
-          <p className="text-sm text-sahara-text-muted tabular-nums mt-1">
+          // text-xs keeps the range inside a one-hour (64px) block: with the
+          // 16px text-sm type it wrapped and its second line clipped under
+          // overflow-hidden (CodeRabbit finding).
+          <p className="text-xs text-sahara-text-muted tabular-nums mt-1">
             {formatRange(block.start_time, block.end_time)}
           </p>
         )}

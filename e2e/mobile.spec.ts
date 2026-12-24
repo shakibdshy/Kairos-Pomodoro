@@ -86,14 +86,25 @@ test.describe("320px mobile layout", () => {
       expect(tab.left).toBeGreaterThanOrEqual(-0.5);
       expect(tab.right).toBeLessThanOrEqual(idle.viewportWidth + 0.5);
       expect(tab.labelFits).toBe(true);
-      expect(tab.hitWidth).toBeGreaterThanOrEqual(47.5);
+      expect(tab.hitWidth).toBeGreaterThanOrEqual(48);
     }
-    const labelGaps = idle.tabs
+    // Tabs are equal-width cells, so the even-rhythm invariant is uniform
+    // label-center pitch (not uniform edge gaps), and labels never overlap.
+    const labelEdges = idle.tabs
       .slice(1)
       .map((tab, index) => tab.labelLeft - idle.tabs[index].labelRight);
-    for (const gap of labelGaps) {
-      expect(gap).toBeGreaterThan(0);
-      expect(Math.abs(gap - labelGaps[0])).toBeLessThanOrEqual(0.75);
+    for (const edge of labelEdges) {
+      expect(edge).toBeGreaterThan(0);
+    }
+    const labelCenters = idle.tabs.map(
+      (tab) => (tab.labelLeft + tab.labelRight) / 2,
+    );
+    const centerPitches = labelCenters
+      .slice(1)
+      .map((center, index) => center - labelCenters[index]);
+    for (const pitch of centerPitches) {
+      expect(pitch).toBeGreaterThan(0);
+      expect(Math.abs(pitch - centerPitches[0])).toBeLessThanOrEqual(0.75);
     }
     expect(idle.startBottom).toBeLessThanOrEqual(idle.navTop);
 
@@ -505,13 +516,19 @@ test.describe("320px mobile layout", () => {
           ...document.querySelectorAll(
             "h1,h2,h3,h4,p,span,button,a,label,input",
           ),
-        ].filter(
-          (el) =>
+        ].filter((el) => {
+          // Only inputs carry a usable `value`; a button's `value` is "" and
+          // would shadow direct text like the calendar's "Today" button.
+          const text =
+            el.tagName === "INPUT"
+              ? (el as HTMLInputElement).value
+              : el.textContent;
+          return (
             visible(el) &&
             (hasDirectText(el) || el.tagName === "INPUT") &&
-            ((el as HTMLInputElement).value ?? el.textContent ?? "").trim()
-              .length > 0,
-        );
+            (text?.trim().length ?? 0) > 0
+          );
+        });
         const sizes = [
           ...new Set(texts.map((el) => getComputedStyle(el).fontSize)),
         ];

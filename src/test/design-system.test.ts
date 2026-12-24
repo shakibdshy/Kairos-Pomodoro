@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildDynamicTokens,
+  compositeOver,
   contrastRatio,
   parseDynamicColors,
 } from "@/lib/dynamic-color";
@@ -83,8 +84,14 @@ describe("accessible color themes", () => {
       expect(
         contrastRatio(vars["on-primary"], vars.primary),
       ).toBeGreaterThanOrEqual(4.5);
+      // Dark themes define primary-light as an rgba() tint over the page
+      // background — composite it first or the ratio silently measures
+      // against black (CodeRabbit finding).
       expect(
-        contrastRatio(vars.primary, vars["primary-light"]),
+        contrastRatio(
+          vars.primary,
+          compositeOver(vars["primary-light"], vars.bg),
+        ),
       ).toBeGreaterThanOrEqual(4.5);
       for (const semantic of ["success", "warning", "danger"]) {
         expect(

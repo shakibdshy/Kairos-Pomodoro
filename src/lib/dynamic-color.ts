@@ -100,10 +100,58 @@ function mix(a: string, b: string, weightB: number): string {
   ]);
 }
 
-function luminance(hex: string): number {
-  const rgb = parseHex(hex);
-  if (!rgb) return 0;
-  const [r, g, b] = rgb.map((channel) => {
+const RGBA_RE =
+  /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(0|0?\.\d+|1)\s*)?\)$/;
+
+type ParsedColor = { rgb: Rgb; alpha: number };
+
+function parseColor(value: string): ParsedColor | null {
+  if (HEX_RE.test(value)) return { rgb: parseHex(value) as Rgb, alpha: 1 };
+  const match = RGBA_RE.exec(value);
+  if (!match) return null;
+  const rgb = [
+    Number.parseInt(match[1], 10),
+    Number.parseInt(match[2], 10),
+    Number.parseInt(match[3], 10),
+  ] as Rgb;
+  if (rgb.some((channel) => channel > 255)) return null;
+  return {
+    rgb,
+    alpha: match[4] === undefined ? 1 : Number.parseFloat(match[4]),
+  };
+}
+
+/**
+ * Composite a (possibly translucent) foreground color over an opaque backdrop
+ * and return the resulting opaque hex. Themes define some surfaces as rgba()
+ * tints over the page background, so contrast checks must use the composited
+ * color — measuring the raw rgba() as if it were black produced wrong ratios.
+ */
+export function compositeOver(foreground: string, backdrop: string): string {
+  const fg = parseColor(foreground);
+  const bg = parseColor(backdrop);
+  if (!fg) throw new Error(`Unsupported color: ${foreground}`);
+  if (!bg || bg.alpha < 1) {
+    throw new Error(`Backdrop must be an opaque color: ${backdrop}`);
+  }
+  if (fg.alpha >= 1) return foreground;
+  const composited = [
+    fg.rgb[0] * fg.alpha + bg.rgb[0] * (1 - fg.alpha),
+    fg.rgb[1] * fg.alpha + bg.rgb[1] * (1 - fg.alpha),
+    fg.rgb[2] * fg.alpha + bg.rgb[2] * (1 - fg.alpha),
+  ] as Rgb;
+  return toHex(composited);
+}
+
+function luminance(value: string): number {
+  const parsed = parseColor(value);
+  if (!parsed) throw new Error(`Unsupported color: ${value}`);
+  if (parsed.alpha < 1) {
+    throw new Error(
+      `Translucent color needs compositing before contrast math: ${value}`,
+    );
+  }
+  const [r, g, b] = parsed.rgb.map((channel) => {
     const c = channel / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });

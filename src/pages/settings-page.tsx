@@ -72,8 +72,10 @@ export function SettingsPage() {
             </h1>
           </div>
           {/* Journal and Help are secondary destinations on phones; the
-              bottom nav keeps five primary tabs. */}
-          <div className="flex items-center gap-2 shrink-0 md:hidden">
+              bottom nav keeps five primary tabs. Visibility across md+ and
+              compact landscape is owned by .kairos-settings-header-actions
+              in styles.css (the sidebar is hidden in landscape too). */}
+          <div className="kairos-settings-header-actions items-center gap-2 shrink-0">
             <Button
               variant="outline"
               size="icon"

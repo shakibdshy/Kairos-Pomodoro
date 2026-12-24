@@ -220,7 +220,10 @@
   --c-primary: #5b9bdb;
   --c-on-primary: #0c1218;
   --c-bg: #131a22;
-  --c-primary-light: rgba(91, 155, 219, 0.2);
+  /* 0.16 not 0.2: composited over bg, primary text on this tint sits at
+     4.65:1 (0.2 composited to 4.35:1, below AA for the selected-button
+     foreground that uses this surface). */
+  --c-primary-light: rgba(91, 155, 219, 0.16);
   --c-text: #d8e0e8;
   --c-text-secondary: #a3afba;
   --c-text-muted: #9aa7b4;
@@ -746,19 +749,20 @@ input[type="range"]::-webkit-slider-thumb {
   }
 }
 
-/* Mobile bottom nav: five content-sized tabs with equal visual label gaps.
-   The invisible hit slop fills the surrounding gap so every tab keeps a
-   >=48px non-overlapping hit target at 320px. */
+/* Mobile bottom nav: five equal-width tabs (Material 3 destinations). Equal
+   flex widths keep every tab's exclusive hit target deterministic — at 320px
+   each tab is (320 - 2 * space-2) / 5 = 60.8px — instead of depending on
+   platform font metrics, which let content-sized tabs shrink below 48px on
+   Linux (CI measured a 46.53px pitch). Labels stay centered in each cell. */
 .kairos-mobile-nav-tabs {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   padding-inline: var(--space-2);
 }
 
 .kairos-mobile-nav-tab {
   position: relative;
-  width: auto;
+  flex: 1 1 0;
   min-width: 0;
   min-height: 56px;
   padding-inline: 0;
@@ -777,6 +781,19 @@ input[type="range"]::-webkit-slider-thumb {
   }
 }
 
+/* Settings header Journal/Help: the sidebar owns these destinations on md+
+   desktops, so the header copies hide there — but compact landscape hides
+   the sidebar, and the five-tab nav has neither destination. */
+.kairos-settings-header-actions {
+  display: flex;
+}
+
+@media (min-width: 48rem) {
+  .kairos-settings-header-actions {
+    display: none;
+  }
+}
+
 /* Landscape phones are wider than the md breakpoint but too short for the
    desktop sidebar: keep the compact bottom navigation and hide the sidebar. */
 @media (max-height: 560px) and (max-width: 1023px) and (pointer: coarse) {
@@ -790,6 +807,16 @@ input[type="range"]::-webkit-slider-thumb {
 
   .kairos-scroll-bottom {
     padding-bottom: calc(6rem + var(--kairos-safe-area-bottom));
+  }
+
+  /* The nav is back, so the mini player must clear it again — the md+ 1.5rem
+     offset would park it on top of the tabs (both are z-50). */
+  .kairos-mini-player {
+    bottom: calc(5rem + var(--kairos-safe-area-bottom));
+  }
+
+  .kairos-settings-header-actions {
+    display: flex;
   }
 }
 
