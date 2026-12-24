@@ -680,6 +680,19 @@ test.describe("320px mobile layout", () => {
     expect(metrics.cards[1].left).toBeGreaterThan(metrics.cards[0].left);
     expect(metrics.docWidth).toBeLessThanOrEqual(metrics.viewportWidth);
 
+    // Grid tiles expose the full action set through a corner action menu.
+    await page
+      .locator(".kairos-task-grid button[title='Task actions']")
+      .first()
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Edit task" }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Delete task/i }).first(),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+
     await page.getByRole("button", { name: "List view" }).click();
     await expect(page.locator(".kairos-task-grid")).toHaveCount(0);
   });

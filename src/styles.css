@@ -792,20 +792,3 @@ input[type="range"]::-webkit-slider-thumb {
     padding-bottom: calc(6rem + var(--kairos-safe-area-bottom));
   }
 }
-
-/* Grid-view cards anchor their 48dp action buttons at the bottom in a tidy
-   2x2 block on phones, then a single row on wider cards. */
-.kairos-task-grid .kairos-task-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  justify-items: center;
-  gap: var(--space-1);
-}
-
-@media (min-width: 40rem) {
-  .kairos-task-grid .kairos-task-actions {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: flex-end;
-  }
-}

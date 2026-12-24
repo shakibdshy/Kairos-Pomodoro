@@ -1,4 +1,14 @@
-import { CheckCircle2, Clock, Edit3, Play, Target, Trash2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  Edit3,
+  MoreVertical,
+  Play,
+  Target,
+  Trash2,
+} from "lucide-react";
+import { useState } from "react";
+import { ModalOverlay } from "@/components/ui/modal-overlay";
 import type { Task } from "@/features/tasks/task-types";
 import { cn } from "@/lib/cn";
 
@@ -10,7 +20,7 @@ interface TaskListCardProps {
   onEdit: () => void;
   onDelete: () => void;
   onCompletePomo: () => void;
-  /** Compact tile layout used by the phone/tablet grid view. */
+  /** Compact overview tile used by the phone/tablet grid view. */
   gridMode?: boolean;
 }
 
@@ -24,9 +34,16 @@ export function TaskListCard({
   onCompletePomo,
   gridMode = false,
 }: TaskListCardProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const isDone = task.completed_pomos >= task.estimated_pomos;
+  const progress = Math.min(
+    100,
+    Math.round(
+      (task.completed_pomos / Math.max(1, task.estimated_pomos)) * 100,
+    ),
+  );
 
-  const actions = (
+  const rowActions = (
     <>
       {!isDone && (
         <>
@@ -81,6 +98,71 @@ export function TaskListCard({
     </>
   );
 
+  // Grid tiles are an overview: compact content with a corner menu that opens
+  // the full task actions, instead of cramming the list action row into a tile.
+  const tileActions = (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={task.name}
+      className="flex flex-col gap-1 p-4"
+      onClick={(event) => event.stopPropagation()}
+      onKeyDown={(event) => event.stopPropagation()}
+    >
+      <p className="font-serif text-xl text-sahara-text">{task.name}</p>
+      <div className="mt-2 flex flex-col gap-1">
+        {!isDone && onFocus && (
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              onFocus();
+            }}
+            className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-bold text-sahara-primary hover:bg-sahara-primary/10"
+          >
+            <Play className="size-4 fill-current" />
+            Start Focus
+          </button>
+        )}
+        {!isDone && (
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              onCompletePomo();
+            }}
+            className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-bold text-sahara-text hover:bg-sahara-card"
+          >
+            <CheckCircle2 className="size-4 text-sahara-success" />
+            Complete pomodoro
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setMenuOpen(false);
+            onEdit();
+          }}
+          className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-bold text-sahara-text hover:bg-sahara-card"
+        >
+          <Edit3 className="size-4 text-sahara-text-muted" />
+          Edit task
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setMenuOpen(false);
+            onDelete();
+          }}
+          className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-bold text-sahara-danger hover:bg-sahara-danger/10"
+        >
+          <Trash2 className="size-4" />
+          Delete task
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     // A real <button> is unusable here: the card nests its own action buttons
     // (focus/complete/edit/delete) so it would be invalid HTML, and `display`
@@ -98,20 +180,22 @@ export function TaskListCard({
         }
       }}
       className={cn(
-        "group relative bg-sahara-surface border border-sahara-border/15 rounded-xl md:rounded-2xl transition-all cursor-pointer",
-        gridMode ? "flex h-full flex-col p-2 md:p-5" : "p-3 md:p-5 max-sm:px-2",
+        "group relative border rounded-xl md:rounded-2xl transition-all cursor-pointer",
+        gridMode
+          ? "flex h-full flex-col bg-sahara-card/60 border-sahara-border/20 p-2"
+          : "bg-sahara-surface border-sahara-border/15 p-3 md:p-5 max-sm:px-2",
         isDone
           ? "opacity-60 hover:opacity-80 border-sahara-border/10"
           : "hover:border-sahara-primary/25 hover:shadow-sm",
         isActive &&
           !isDone &&
-          "border-sahara-primary shadow-lg shadow-sahara-primary/5",
+          "border-sahara-primary bg-sahara-primary-light/30 shadow-lg shadow-sahara-primary/5",
       )}
     >
       <div
         className={cn(
           "kairos-task-header flex items-center justify-between gap-0 sm:gap-1",
-          gridMode ? "mb-1 md:mb-2" : "mb-2 md:mb-3",
+          gridMode ? "mb-1" : "mb-2 md:mb-3",
         )}
       >
         <span
@@ -120,17 +204,28 @@ export function TaskListCard({
             gridMode && "max-w-full",
             isActive
               ? "bg-sahara-primary-light text-sahara-primary"
-              : "bg-sahara-card text-sahara-text-muted",
+              : "bg-sahara-bg/80 text-sahara-text-muted",
           )}
         >
           {task.project || "General"}
         </span>
-        {/* Touch screens keep the row actions visible; only fine-pointer
-            desktops reveal them on hover/focus. In grid tiles the actions
-            anchor to the bottom so neighbouring cards line up. */}
-        {!gridMode && (
+        {gridMode ? (
+          <button
+            type="button"
+            aria-label="Task actions"
+            title="Task actions"
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              event.stopPropagation();
+              setMenuOpen(true);
+            }}
+            className="flex size-9 shrink-0 items-center justify-center rounded-full text-sahara-text-muted hover:bg-sahara-bg hover:text-sahara-text transition-colors cursor-pointer"
+          >
+            <MoreVertical className="size-4" />
+          </button>
+        ) : (
           <div className="kairos-task-actions flex items-center justify-end gap-0 sm:gap-1 transition-opacity shrink-0">
-            {actions}
+            {rowActions}
           </div>
         )}
       </div>
@@ -180,7 +275,7 @@ export function TaskListCard({
         <div
           className={cn(
             "h-2 bg-sahara-bg/60 rounded-full overflow-hidden",
-            gridMode ? "mt-1" : "mt-2 md:mt-3",
+            gridMode ? "mt-2" : "mt-2 md:mt-3",
           )}
         >
           <div
@@ -188,20 +283,19 @@ export function TaskListCard({
               "h-full rounded-full transition-all duration-500",
               isDone ? "bg-sahara-success" : "bg-sahara-primary",
             )}
-            style={{
-              width: `${Math.min(
-                100,
-                Math.round((task.completed_pomos / task.estimated_pomos) * 100),
-              )}%`,
-            }}
+            style={{ width: `${progress}%` }}
           />
         </div>
       )}
 
       {gridMode && (
-        <div className="kairos-task-actions mt-auto pt-2 transition-opacity">
-          {actions}
-        </div>
+        <ModalOverlay
+          open={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          maxWidth="max-w-xs"
+        >
+          {tileActions}
+        </ModalOverlay>
       )}
     </div>
   );
