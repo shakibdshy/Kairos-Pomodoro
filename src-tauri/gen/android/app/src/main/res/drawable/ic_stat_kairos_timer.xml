@@ -4,7 +4,14 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <!-- Kairos brand hourglass, white silhouette for the notification mask. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M15,1H9v2h6V1zM11,14h2V8h-2v6zM19.03,7.39l1.42,-1.42c-0.43,-0.51 -0.9,-0.99 -1.41,-1.41l-1.42,1.42C16.07,4.74 14.12,4 12,4c-4.97,0 -9,4.03 -9,9s4.02,9 9,9 9,-4.03 9,-9c0,-2.12 -0.74,-4.07 -1.97,-5.61zM12,20c-3.87,0 -7,-3.13 -7,-7s3.13,-7 7,-7 7,3.13 7,7 -3.13,7 -7,7z" />
+        android:pathData="M5,2h14a1,1 0 0 1 1,1v1a1,1 0 0 1 -1,1H5A1,1 0 0 1 4,4V3A1,1 0 0 1 5,2z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,19h14a1,1 0 0 1 1,1v1a1,1 0 0 1 -1,1H5a1,1 0 0 1 -1,-1v-1A1,1 0 0 1 5,19z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7,5h10c0,2.8 -2,5 -5,6.6c3,1.6 5,3.8 5,7.4H7c0,-3.6 2,-5.8 5,-7.4C9,10 7,7.8 7,5z" />
 </vector>
