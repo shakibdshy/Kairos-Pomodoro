@@ -348,7 +348,7 @@ function CalendarMobileView({
 
   return (
     <div className="md:hidden flex flex-col">
-      <div className="grid grid-cols-7 border-b border-sahara-border/30 px-1">
+      <div className="sticky top-0 z-20 grid grid-cols-7 rounded-t-2xl border-b border-sahara-border/30 bg-sahara-surface">
         {weekDays.map((day, idx) => (
           <CalendarDayPill
             key={day.toDateString()}
@@ -360,7 +360,7 @@ function CalendarMobileView({
         ))}
       </div>
 
-      <div className="flex-1 overflow-y-auto relative pt-8">
+      <div className="relative pt-8">
         <div className="flex" style={{ minHeight: layout.totalHeight }}>
           <div className="w-12 shrink-0 border-r border-sahara-border/15 bg-sahara-bg/20 relative">
             {hours.map((hour, hIdx) => {
@@ -780,7 +780,7 @@ export function CalendarGrid({
   );
 
   return (
-    <div className="bg-sahara-surface rounded-2xl overflow-hidden shadow-sm border border-sahara-border/40 flex flex-col">
+    <div className="bg-sahara-surface rounded-2xl overflow-hidden shadow-sm border border-sahara-border/40 flex flex-col max-md:overflow-visible">
       <CalendarMobileView
         weekDays={weekDays}
         allDayLayouts={allDayLayouts}

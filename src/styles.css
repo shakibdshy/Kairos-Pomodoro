@@ -809,3 +809,11 @@ input[type="range"]::-webkit-slider-thumb {
     inset: -4px;
   }
 }
+
+/* Seven day pills share the row width on phones (48dp tall, column width). */
+@media (pointer: coarse) {
+  button.kairos-calendar-day {
+    min-width: 0;
+    padding-inline: 0;
+  }
+}

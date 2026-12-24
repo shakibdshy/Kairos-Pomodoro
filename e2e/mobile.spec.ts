@@ -712,4 +712,66 @@ test.describe("320px mobile layout", () => {
     await page.getByRole("button", { name: "List view" }).click();
     await expect(page.locator(".kairos-task-grid")).toHaveCount(0);
   });
+
+  test("calendar day pills fit their columns and the grid flows at full height", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 711 });
+    await page.goto("/#/calendar");
+    await expect(page.getByText("Your Weekly Timeline")).toBeVisible();
+    await dismissAchievementDialog(page);
+
+    const metrics = await page.evaluate(() => {
+      const pills = [
+        ...document.querySelectorAll("button.kairos-calendar-day"),
+      ].map((b) => {
+        const r = b.getBoundingClientRect();
+        return {
+          left: r.left,
+          right: r.right,
+          width: r.width,
+          height: r.height,
+        };
+      });
+      const heading = [...document.querySelectorAll("h1")].find((h) =>
+        (h.textContent ?? "").includes("Weekly Timeline"),
+      );
+      const pageRoot = heading?.closest(".max-w-7xl");
+      const wrapper = pageRoot
+        ? [...pageRoot.children].find((el) =>
+            String(el.className).includes("md:flex-1"),
+          )
+        : null;
+      const gridBody = [...document.querySelectorAll("div")].find(
+        (el) =>
+          String(el.className).includes("pt-8") &&
+          el.querySelector('button[aria-label="Create time block"]'),
+      );
+      return {
+        pills,
+        wrapperOverflow: wrapper ? getComputedStyle(wrapper).overflowY : null,
+        gridHeight: gridBody
+          ? Math.round(gridBody.getBoundingClientRect().height)
+          : 0,
+        viewportWidth: innerWidth,
+        docWidth: document.documentElement.scrollWidth,
+      };
+    });
+
+    expect(metrics.pills).toHaveLength(7);
+    for (let index = 0; index < metrics.pills.length; index += 1) {
+      const pill = metrics.pills[index];
+      expect(pill.left).toBeGreaterThanOrEqual(-0.5);
+      expect(pill.right).toBeLessThanOrEqual(metrics.viewportWidth + 0.5);
+      expect(pill.height).toBeGreaterThanOrEqual(44);
+      if (index > 0) {
+        expect(pill.left).toBeGreaterThanOrEqual(
+          metrics.pills[index - 1].right - 0.5,
+        );
+      }
+    }
+    expect(metrics.docWidth).toBeLessThanOrEqual(metrics.viewportWidth);
+    expect(metrics.wrapperOverflow).toBe("visible");
+    expect(metrics.gridHeight).toBeGreaterThan(400);
+  });
 });

@@ -402,7 +402,7 @@ export function CalendarDashboard() {
   }
 
   return (
-    <div className="px-3 sm:px-6 md:px-10 py-6 md:py-8 max-w-7xl mx-auto h-full flex flex-col gap-5 md:gap-6">
+    <div className="px-2 sm:px-6 md:px-10 py-6 md:py-8 max-w-7xl mx-auto md:h-full flex flex-col gap-5 md:gap-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
@@ -441,7 +441,7 @@ export function CalendarDashboard() {
       <CalendarWeekStats summary={data.summary} />
 
       {/* Calendar Grid */}
-      <div className="flex-1 min-h-0 overflow-auto">
+      <div className="md:flex-1 md:min-h-0 md:overflow-auto">
         <CalendarGrid
           sessions={data.sessions}
           timeBlocks={data.timeBlocks}

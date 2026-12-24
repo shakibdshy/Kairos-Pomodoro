@@ -27,7 +27,7 @@ export function CalendarDayPill({
       fullWidth
       onClick={onClick}
       className={cn(
-        "flex-col gap-1 py-2 h-auto",
+        "kairos-calendar-day flex-col gap-1 py-2 h-auto",
         !isSelected && !isToday && "text-sahara-text-muted",
         isToday && !isSelected && "text-sahara-primary font-semibold",
       )}
