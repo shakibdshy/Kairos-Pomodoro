@@ -85,8 +85,8 @@ export function FinishSessionModal({
 
       <div className="px-5 sm:px-8 pt-7 sm:pt-8 pb-6 space-y-6 sm:space-y-7">
         {/* Header */}
-        <div className="text-center space-y-1.5">
-          <p className="text-[10px] sm:text-[11px] font-bold text-sahara-text-muted uppercase tracking-[0.2em]">
+        <div className="text-center space-y-2">
+          <p className="text-xs sm:text-xs font-bold text-sahara-text-muted uppercase tracking-widest">
             Let&apos;s pause and reflect.
           </p>
           <h2 className="font-serif text-xl sm:text-2xl text-sahara-text font-semibold leading-snug">
@@ -106,7 +106,7 @@ export function FinishSessionModal({
               active={mood === opt.id}
               onClick={() => setMood(opt.id)}
               className={cn(
-                "w-full min-w-0 flex-col gap-1.5 px-1.5 py-3 sm:gap-2 sm:px-5 sm:py-4",
+                "w-full min-w-0 flex-col gap-2 px-2 py-3 sm:gap-2 sm:px-5 sm:py-4",
                 mood === opt.id
                   ? "sm:scale-105"
                   : "border-transparent hover:bg-sahara-card/50",
@@ -115,7 +115,7 @@ export function FinishSessionModal({
               <span className="text-2xl sm:text-3xl">{opt.emoji}</span>
               <span
                 className={cn(
-                  "flex items-center justify-center gap-0.5 whitespace-nowrap text-[9px] sm:text-xs font-bold sm:tracking-wider uppercase sm:gap-1",
+                  "flex items-center justify-center gap-1 whitespace-nowrap text-xs sm:text-xs font-bold sm:tracking-wider uppercase sm:gap-1",
                   mood === opt.id
                     ? "text-sahara-text"
                     : "text-sahara-text-muted",
@@ -123,11 +123,11 @@ export function FinishSessionModal({
               >
                 {opt.label}
                 {opt.id === "distracted" && (
-                  <span className="text-[10px]">&darr;</span>
+                  <span className="text-xs">&darr;</span>
                 )}
                 {opt.id === "neutral" && <ArrowRight className="size-3" />}
                 {opt.id === "focused" && (
-                  <span className="text-[10px]">&uarr;</span>
+                  <span className="text-xs">&uarr;</span>
                 )}
               </span>
             </Button>
@@ -137,12 +137,12 @@ export function FinishSessionModal({
         {/* Details Rows */}
         <div className="space-y-0 divide-y divide-sahara-border/15">
           {/* Category */}
-          <div className="flex items-center py-3.5">
-            <span className="w-24 shrink-0 text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider">
+          <div className="flex items-center py-4">
+            <span className="w-24 shrink-0 text-xs font-bold text-sahara-text-muted uppercase tracking-wider">
               Category
             </span>
             {category ? (
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-sahara-border/20 bg-sahara-surface">
+              <div className="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-sahara-border/20 bg-sahara-surface">
                 <span
                   className="size-2 rounded-full"
                   style={{ backgroundColor: category.color }}
@@ -162,8 +162,8 @@ export function FinishSessionModal({
           </div>
 
           {/* Intent */}
-          <div className="flex items-center py-3.5">
-            <span className="w-24 shrink-0 text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider">
+          <div className="flex items-center py-4">
+            <span className="w-24 shrink-0 text-xs font-bold text-sahara-text-muted uppercase tracking-wider">
               Intent
             </span>
             <span className="text-sm text-sahara-text-secondary">
@@ -172,20 +172,20 @@ export function FinishSessionModal({
           </div>
 
           {/* Focus Duration */}
-          <div className="flex items-center py-3.5">
-            <span className="w-24 shrink-0 text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider">
+          <div className="flex items-center py-4">
+            <span className="w-24 shrink-0 text-xs font-bold text-sahara-text-muted uppercase tracking-wider">
               Focus
             </span>
             <span className="text-sm font-medium text-sahara-text tabular-nums">
               {focusedDurationLabel}
             </span>
-            <ArrowRight className="size-3.5 text-sahara-text-muted ml-auto opacity-40" />
+            <ArrowRight className="size-4 text-sahara-text-muted ml-auto opacity-40" />
           </div>
         </div>
 
         {/* Time Range Badge */}
         <div className="flex justify-center">
-          <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full border border-sahara-border/30 bg-sahara-bg/30">
+          <div className="inline-flex items-center gap-3 px-5 py-3 rounded-full border border-sahara-border/30 bg-sahara-bg/30">
             <span className="text-sm font-semibold text-sahara-text tabular-nums tracking-wide">
               {focusWindowLabel}
             </span>

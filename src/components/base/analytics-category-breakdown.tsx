@@ -38,17 +38,17 @@ export function AnalyticsCategoryBreakdown({
 
   if (loading) {
     return (
-      <div className="bg-sahara-surface border border-sahara-border/20 rounded-xl md:rounded-2xl p-3.5 md:p-5">
-        <p className="text-xs text-sahara-text-muted">Loading…</p>
+      <div className="bg-sahara-surface border border-sahara-border/20 rounded-xl md:rounded-2xl p-4 md:p-5">
+        <p className="text-sm text-sahara-text-muted">Loading…</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-sahara-surface border border-sahara-border/20 rounded-xl md:rounded-2xl p-3.5 md:p-5">
+    <div className="bg-sahara-surface border border-sahara-border/20 rounded-xl md:rounded-2xl p-4 md:p-5">
       <CategoryBreakdownBars breakdowns={breakdowns} />
       {breakdowns.length === 0 && (
-        <p className="text-[15px] text-sahara-text-muted text-center py-6">
+        <p className="text-sm text-sahara-text-muted text-center py-6">
           No category data yet
         </p>
       )}

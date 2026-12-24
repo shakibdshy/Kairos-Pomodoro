@@ -17,6 +17,36 @@
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "EB Garamond", serif;
 
+  /* Typography scale: every screen uses at most four sizes (11/16/24/32,
+     plus the timer display) and two weights (500/700). */
+  --text-xs: 11px;
+  --text-xs--line-height: 1.4;
+  --text-sm: 16px;
+  --text-sm--line-height: 1.5;
+  --text-base: 16px;
+  --text-base--line-height: 1.5;
+  --text-lg: 24px;
+  --text-lg--line-height: 1.3;
+  --text-xl: 24px;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 1.3;
+  --text-3xl: 32px;
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 32px;
+  --text-4xl--line-height: 1.2;
+  --text-5xl: 32px;
+  --text-5xl--line-height: 1.2;
+  --text-6xl: 32px;
+  --text-6xl--line-height: 1.2;
+
+  --font-weight-normal: 500;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
+
   --color-sahara-primary: var(--c-primary);
   --color-sahara-on-primary: var(--c-on-primary);
   --color-sahara-bg: var(--c-bg);
@@ -30,108 +60,186 @@
   --color-sahara-ring-track: var(--c-ring-track);
   --color-sahara-ring-track-active: var(--c-ring-track-active);
   --color-sahara-ring-complete: var(--c-ring-complete);
+  --color-sahara-success: var(--c-success);
+  --color-sahara-on-success: var(--c-on-success);
+  --color-sahara-warning: var(--c-warning);
+  --color-sahara-on-warning: var(--c-on-warning);
+  --color-sahara-danger: var(--c-danger);
+  --color-sahara-on-danger: var(--c-on-danger);
+  --color-sahara-shadow: var(--c-shadow);
+
+  /* Theme-tinted elevation replaces Tailwind's default pure-black shadows. */
+  --shadow-2xs: 0 1px 2px 0 color-mix(in srgb, var(--c-shadow) 16%, transparent);
+  --shadow-xs: 0 1px 2px 0 color-mix(in srgb, var(--c-shadow) 18%, transparent);
+  --shadow-sm:
+    0 1px 3px 0 color-mix(in srgb, var(--c-shadow) 18%, transparent),
+    0 1px 2px -1px color-mix(in srgb, var(--c-shadow) 16%, transparent);
+  --shadow-md:
+    0 4px 6px -1px color-mix(in srgb, var(--c-shadow) 20%, transparent),
+    0 2px 4px -2px color-mix(in srgb, var(--c-shadow) 16%, transparent);
+  --shadow-lg:
+    0 10px 15px -3px color-mix(in srgb, var(--c-shadow) 22%, transparent),
+    0 4px 6px -4px color-mix(in srgb, var(--c-shadow) 18%, transparent);
+  --shadow-xl:
+    0 20px 25px -5px color-mix(in srgb, var(--c-shadow) 24%, transparent),
+    0 8px 10px -6px color-mix(in srgb, var(--c-shadow) 18%, transparent);
+  --shadow-2xl: 0 25px 50px -12px
+    color-mix(in srgb, var(--c-shadow) 32%, transparent);
+  --shadow-inner: inset 0 1px 2px 0
+    color-mix(in srgb, var(--c-shadow) 14%, transparent);
 }
+
+/* --- Token hierarchy ---
+   Primitives (palette values) live in the per-theme --c-* blocks below.
+   Semantic tokens (--color-sahara-* above) map them into Tailwind utilities.
+   Component-level conventions live in the component classes near the end of
+   this file and in docs/design-tokens.md. */
 
 /* --- Sahara (default) — light --- */
 :root {
-  --c-primary: #c2652a;
+  --c-primary: #9c4f20;
   --c-on-primary: #ffffff;
   --c-bg: #faf5ee;
   --c-primary-light: #fbe8d8;
   --c-text: #3a302a;
   --c-text-secondary: #605850;
-  --c-text-muted: #9a9088;
+  --c-text-muted: #756c64;
   --c-border: #d8d0c8;
   --c-card: #f6f0e8;
   --c-surface: #ffffff;
   --c-ring-track: #f0e8df;
   --c-ring-track-active: #faf5ee;
-  --c-ring-complete: #c17767;
+  --c-ring-complete: #9c4f20;
+  --c-success: #256b4b;
+  --c-on-success: #ffffff;
+  --c-warning: #8a5a1c;
+  --c-on-warning: #ffffff;
+  --c-danger: #a63a2c;
+  --c-on-danger: #ffffff;
+  --c-shadow: #3b2a1e;
 }
 
 /* --- Sahara — dark --- */
 .dark {
-  --c-primary: #d97a3a;
+  --c-primary: #e0894d;
   --c-on-primary: #1a1714;
   --c-bg: #1a1714;
-  --c-primary-light: rgba(217, 122, 58, 0.18);
+  --c-primary-light: rgba(224, 137, 77, 0.18);
   --c-text: #e8e0d8;
   --c-text-secondary: #b0a8a0;
-  --c-text-muted: #8a8078;
+  --c-text-muted: #a0968c;
   --c-border: #3a3530;
   --c-card: #242019;
   --c-surface: #201c17;
   --c-ring-track: #2e2820;
   --c-ring-track-active: #1a1714;
-  --c-ring-complete: #d97a3a;
+  --c-ring-complete: #e0894d;
+  --c-success: #7bd3a2;
+  --c-on-success: #0d1a12;
+  --c-warning: #e0a45c;
+  --c-on-warning: #1f1505;
+  --c-danger: #f08a7a;
+  --c-on-danger: #1f0b08;
+  --c-shadow: #0b0806;
 }
 
 /* --- Forest — light --- */
 [data-theme="forest"] {
-  --c-primary: #2f7d5b;
+  --c-primary: #256b4b;
   --c-on-primary: #ffffff;
   --c-bg: #f3f7f4;
   --c-primary-light: #dcefe3;
   --c-text: #243029;
   --c-text-secondary: #4d5b54;
-  --c-text-muted: #8a958e;
+  --c-text-muted: #5f6b64;
   --c-border: #cfddd4;
   --c-card: #eaf2ec;
   --c-surface: #ffffff;
   --c-ring-track: #e3ede6;
   --c-ring-track-active: #f3f7f4;
-  --c-ring-complete: #4a9c75;
+  --c-ring-complete: #256b4b;
+  --c-success: #256b4b;
+  --c-on-success: #ffffff;
+  --c-warning: #8a5a1c;
+  --c-on-warning: #ffffff;
+  --c-danger: #a63a2c;
+  --c-on-danger: #ffffff;
+  --c-shadow: #223b2e;
 }
 
 /* --- Forest — dark --- */
 .dark[data-theme="forest"] {
-  --c-primary: #4a9c75;
+  --c-primary: #5aad83;
   --c-on-primary: #0f1411;
   --c-bg: #151b18;
-  --c-primary-light: rgba(74, 156, 117, 0.2);
+  --c-primary-light: rgba(90, 173, 131, 0.2);
   --c-text: #dde6e0;
   --c-text-secondary: #a7b3ac;
-  --c-text-muted: #8a958e;
+  --c-text-muted: #98a69e;
   --c-border: #2c3832;
   --c-card: #1d2521;
   --c-surface: #1a211d;
   --c-ring-track: #26302a;
   --c-ring-track-active: #151b18;
-  --c-ring-complete: #4a9c75;
+  --c-ring-complete: #5aad83;
+  --c-success: #7bd3a2;
+  --c-on-success: #0d1a12;
+  --c-warning: #e0a45c;
+  --c-on-warning: #1f1505;
+  --c-danger: #f08a7a;
+  --c-on-danger: #1f0b08;
+  --c-shadow: #08110c;
 }
 
 /* --- Ocean — light --- */
 [data-theme="ocean"] {
-  --c-primary: #2566a8;
+  --c-primary: #1e5a96;
   --c-on-primary: #ffffff;
   --c-bg: #f1f6fb;
   --c-primary-light: #d9e8f7;
   --c-text: #1f2c38;
   --c-text-secondary: #4a5a6a;
-  --c-text-muted: #8a98a6;
+  --c-text-muted: #566677;
   --c-border: #cfdae6;
   --c-card: #e7f0f8;
   --c-surface: #ffffff;
   --c-ring-track: #e1eaf3;
   --c-ring-track-active: #f1f6fb;
-  --c-ring-complete: #4787c9;
+  --c-ring-complete: #1e5a96;
+  --c-success: #256b4b;
+  --c-on-success: #ffffff;
+  --c-warning: #8a5a1c;
+  --c-on-warning: #ffffff;
+  --c-danger: #a63a2c;
+  --c-on-danger: #ffffff;
+  --c-shadow: #1d3147;
 }
 
 /* --- Ocean — dark --- */
 .dark[data-theme="ocean"] {
-  --c-primary: #4787c9;
+  --c-primary: #5b9bdb;
   --c-on-primary: #0c1218;
   --c-bg: #131a22;
-  --c-primary-light: rgba(71, 135, 201, 0.2);
+  /* 0.16 not 0.2: composited over bg, primary text on this tint sits at
+     4.65:1 (0.2 composited to 4.35:1, below AA for the selected-button
+     foreground that uses this surface). */
+  --c-primary-light: rgba(91, 155, 219, 0.16);
   --c-text: #d8e0e8;
   --c-text-secondary: #a3afba;
-  --c-text-muted: #8a98a6;
+  --c-text-muted: #9aa7b4;
   --c-border: #29343f;
   --c-card: #1c2530;
   --c-surface: #19222c;
   --c-ring-track: #232e39;
   --c-ring-track-active: #131a22;
-  --c-ring-complete: #4787c9;
+  --c-ring-complete: #5b9bdb;
+  --c-success: #7bd3a2;
+  --c-on-success: #0d1a12;
+  --c-warning: #e0a45c;
+  --c-on-warning: #1f1505;
+  --c-danger: #f08a7a;
+  --c-on-danger: #1f0b08;
+  --c-shadow: #060e16;
 }
 
 /* --- Mono (high-contrast grayscale) — light --- */
@@ -142,13 +250,20 @@
   --c-primary-light: #e0e0e0;
   --c-text: #1a1a1a;
   --c-text-secondary: #4a4a4a;
-  --c-text-muted: #8c8c8c;
+  --c-text-muted: #6c6c6c;
   --c-border: #d4d4d4;
   --c-card: #efefef;
   --c-surface: #ffffff;
   --c-ring-track: #e6e6e6;
   --c-ring-track-active: #f6f6f6;
-  --c-ring-complete: #555555;
+  --c-ring-complete: #2f2f2f;
+  --c-success: #2f5c45;
+  --c-on-success: #ffffff;
+  --c-warning: #6b4c1e;
+  --c-on-warning: #ffffff;
+  --c-danger: #7a2b22;
+  --c-on-danger: #ffffff;
+  --c-shadow: #2a2a2a;
 }
 
 /* --- Mono — dark --- */
@@ -159,16 +274,39 @@
   --c-primary-light: rgba(255, 255, 255, 0.12);
   --c-text: #e8e8e8;
   --c-text-secondary: #b8b8b8;
-  --c-text-muted: #909090;
+  --c-text-muted: #a6a6a6;
   --c-border: #3a3a3a;
   --c-card: #202020;
   --c-surface: #1c1c1c;
   --c-ring-track: #2e2e2e;
   --c-ring-track-active: #161616;
-  --c-ring-complete: #c8c8c8;
+  --c-ring-complete: #e8e8e8;
+  --c-success: #b8d8c7;
+  --c-on-success: #101713;
+  --c-warning: #d8c29a;
+  --c-on-warning: #1a1408;
+  --c-danger: #e8b0a8;
+  --c-on-danger: #1a0c0a;
+  --c-shadow: #0d0d0d;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Phones use the compact end of the four-size scale so dense 320px layouts
+   stay readable without overflowing; tablet/desktop widens the same tokens. */
+@media (max-width: 47.99rem) {
+  :root {
+    --text-sm: 14px;
+    --text-base: 14px;
+    --text-lg: 20px;
+    --text-xl: 20px;
+    --text-2xl: 20px;
+    --text-3xl: 28px;
+    --text-4xl: 28px;
+    --text-5xl: 28px;
+    --text-6xl: 28px;
+  }
+}
 
 /* Both faces are variable and ship inside the bundle (public/fonts), so the
    weight ranges below are real and nothing is fetched from a font host. The app
@@ -215,12 +353,66 @@
   );
 }
 
+/* Spacing/radius primitives for custom CSS. Tailwind utilities use the same
+   4px base, so screens stay on the 4/8px grid. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
 body {
   margin: 0;
   font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow: hidden;
+}
+
+:where(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"],
+  [tabindex]
+):focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+.kairos-skip-link {
+  position: fixed;
+  top: calc(var(--space-2) + var(--kairos-safe-area-top));
+  left: calc(var(--space-2) + var(--kairos-safe-area-left));
+  z-index: 400;
+  transform: translateY(-200%);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.kairos-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--c-on-primary);
+  outline-offset: 2px;
 }
 
 #root {
@@ -336,19 +528,28 @@ input[type="range"]::-webkit-slider-thumb {
   .kairos-modal-panel-in {
     animation-duration: 1ms;
   }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Mobile scroll container clears the bottom nav plus the system gesture bar.
    On desktop the safe area is 0 and the 48rem breakpoint drops the mobile nav
    clearance, leaving only the system-bar inset (tablets/landscape phones). */
 .kairos-scroll-bottom {
-  padding-bottom: calc(5rem + var(--kairos-safe-area-bottom));
+  padding-bottom: calc(6rem + var(--kairos-safe-area-bottom));
 }
 
 /* When the floating mini player is visible, leave room for it above the
    bottom nav so the last card can still scroll clear of both. */
 .kairos-scroll-with-mini-player {
-  padding-bottom: calc(10.5rem + var(--kairos-safe-area-bottom));
+  padding-bottom: calc(12rem + var(--kairos-safe-area-bottom));
 }
 
 /* On wider viewports drop the mobile nav clearance but keep the bottom
@@ -365,13 +566,17 @@ input[type="range"]::-webkit-slider-thumb {
    desktop keeps its previous zero-extra-padding behavior. */
 @media (min-width: 48rem) and (pointer: coarse) {
   .kairos-scroll-with-mini-player {
-    padding-bottom: calc(10.5rem + var(--kairos-safe-area-bottom));
+    padding-bottom: calc(12rem + var(--kairos-safe-area-bottom));
   }
 }
 
 .kairos-timer-ring-mobile {
   width: clamp(190px, 38dvh, 260px);
   height: clamp(190px, 38dvh, 260px);
+}
+
+.kairos-timer-value {
+  font-size: 120px;
 }
 
 @media (max-width: 47.99rem) {
@@ -494,6 +699,20 @@ input[type="range"]::-webkit-slider-thumb {
   }
 }
 
+/* On tall phones the larger ring uses the available vertical space and keeps
+   the primary START FOCUS control inside the bottom third without adding a
+   blank gap at the top of the page. */
+@media (max-width: 47.99rem) and (min-height: 760px) {
+  .kairos-timer-ring-mobile {
+    width: clamp(260px, 42dvh, 348px);
+    height: clamp(260px, 42dvh, 348px);
+  }
+
+  .kairos-timer-actions {
+    margin-top: var(--space-5);
+  }
+}
+
 /* Android WebView 133's GPU compositor can leave seam/white-bar artifacts
    from rounded-full controls inside the translated Focus Mode stage (observed
    on the API 36 emulator). Promoting just those controls to their own layer
@@ -502,19 +721,22 @@ input[type="range"]::-webkit-slider-thumb {
   will-change: transform;
 }
 
-/* Android touch floor: the desktop chrome is hover-driven and compact, but on
-   a touchscreen every tappable element needs a ~44px target (Material's 48dp
-   guidance; 44px matches the app's densest rows). A pointer-coarse media
-   query keeps desktop layouts pixel-identical. Buttons that already exceed
-   the floor are untouched — this only lifts the smallest ones. */
+/* Android touch floor: every tappable element gets a 48x48px target on
+   coarse pointers (Material 3 guidance). A pointer-coarse media query keeps
+   desktop layouts pixel-identical. */
 @media (pointer: coarse) {
-  button:not([role="switch"]) {
-    min-height: 44px;
-    min-width: 44px;
+  button:not([role="switch"]),
+  a,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    min-height: 48px;
+    min-width: 48px;
   }
 
-  /* Switches keep their 36×20 track and centered thumb. Expanding the track
-     itself would stretch the pill, so the 44×44 tap target is an invisible
+  /* Switches keep their 36x20 track and centered thumb. Expanding the track
+     itself would stretch the pill, so the 48x48 tap target is an invisible
      pseudo-element centred on it instead. */
   button[role="switch"] {
     position: relative;
@@ -523,25 +745,26 @@ input[type="range"]::-webkit-slider-thumb {
   button[role="switch"]::before {
     content: "";
     position: absolute;
-    inset: -12px -4px;
+    inset: -14px -6px;
   }
 }
 
-/* Mobile bottom nav: tabs are content-sized and spaced with equal visual gaps
-   between labels. An invisible pseudo-element widens each tab's hit area into
-   the surrounding gaps so every tab still offers a >=44px touch target without
-   stretching the button box. */
+/* Mobile bottom nav: five equal-width tabs (Material 3 destinations). Equal
+   flex widths keep every tab's exclusive hit target deterministic — at 320px
+   each tab is (320 - 2 * space-2) / 5 = 60.8px — instead of depending on
+   platform font metrics, which let content-sized tabs shrink below 48px on
+   Linux (CI measured a 46.53px pitch). Labels stay centered in each cell. */
 .kairos-mobile-nav-tabs {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding-inline: 10px;
+  padding-inline: var(--space-2);
 }
 
 .kairos-mobile-nav-tab {
   position: relative;
-  width: auto;
+  flex: 1 1 0;
   min-width: 0;
+  min-height: 56px;
   padding-inline: 0;
 }
 
@@ -551,45 +774,73 @@ input[type="range"]::-webkit-slider-thumb {
   inset: 0 -9px;
 }
 
-/* At 320–359px the six content-sized labels leave under 18px between some
-   neighbours, so symmetric ±9px slop would overlap and the later tab would
-   steal its neighbour's hit area. Partition each gap explicitly instead: every
-   tab keeps >=44px of non-overlapping hit area while the labels stay at
-   exactly equal visual gaps. */
-@media (max-width: 359px) {
-  .kairos-mobile-nav-tab:nth-child(1)::before {
-    left: -10px;
-    right: -9px;
-  }
-
-  .kairos-mobile-nav-tab:nth-child(2)::before {
-    left: -5.2px;
-    right: -12px;
-  }
-
-  .kairos-mobile-nav-tab:nth-child(3)::before {
-    left: -2px;
-    right: 0;
-  }
-
-  .kairos-mobile-nav-tab:nth-child(4)::before {
-    left: -14px;
-    right: 0;
-  }
-
-  .kairos-mobile-nav-tab:nth-child(5)::before {
-    left: -14px;
-    right: 0;
-  }
-
-  .kairos-mobile-nav-tab:nth-child(6)::before {
-    left: -14px;
-    right: -10px;
-  }
-}
-
 @media (pointer: coarse) {
   button:not([role="switch"]).kairos-mobile-nav-tab {
     min-width: 0;
+    min-height: 56px;
+  }
+}
+
+/* Settings header Journal/Help: the sidebar owns these destinations on md+
+   desktops, so the header copies hide there — but compact landscape hides
+   the sidebar, and the five-tab nav has neither destination. */
+.kairos-settings-header-actions {
+  display: flex;
+}
+
+@media (min-width: 48rem) {
+  .kairos-settings-header-actions {
+    display: none;
+  }
+}
+
+/* Landscape phones are wider than the md breakpoint but too short for the
+   desktop sidebar: keep the compact bottom navigation and hide the sidebar. */
+@media (max-height: 560px) and (max-width: 1023px) and (pointer: coarse) {
+  .kairos-sidebar {
+    display: none;
+  }
+
+  .kairos-mobile-nav {
+    display: block;
+  }
+
+  .kairos-scroll-bottom {
+    padding-bottom: calc(6rem + var(--kairos-safe-area-bottom));
+  }
+
+  /* The nav is back, so the mini player must clear it again — the md+ 1.5rem
+     offset would park it on top of the tabs (both are z-50). */
+  .kairos-mini-player {
+    bottom: calc(5rem + var(--kairos-safe-area-bottom));
+  }
+
+  .kairos-settings-header-actions {
+    display: flex;
+  }
+}
+
+/* Mini-player controls keep their 48px touch targets with a 40px visual
+   circle plus an invisible 4px hit ring on coarse pointers, so the task badge
+   and remaining time fit on one row at 320px. */
+@media (pointer: coarse) {
+  .kairos-mini-player button {
+    position: relative;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .kairos-mini-player button:not(.kairos-mini-progress)::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+}
+
+/* Seven day pills share the row width on phones (48dp tall, column width). */
+@media (pointer: coarse) {
+  button.kairos-calendar-day {
+    min-width: 0;
+    padding-inline: 0;
   }
 }

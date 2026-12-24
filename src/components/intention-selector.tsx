@@ -61,7 +61,7 @@ export function IntentionSelector({
         }}
         disabled={disabled}
         className={cn(
-          "text-left gap-1.5 w-full min-w-0 max-w-50 sm:w-auto max-sm:px-3",
+          "text-left gap-2 w-full min-w-0 max-w-50 sm:w-auto max-sm:px-2",
           !selectedCategory &&
             "border border-sahara-border/20 bg-sahara-surface/30 hover:border-sahara-primary/30 hover:bg-sahara-surface/50",
           selectedCategory && "hover:shadow-md",
@@ -71,18 +71,18 @@ export function IntentionSelector({
           <>
             {selectedCategory && (
               <div
-                className="size-2.5 rounded-full shrink-0"
+                className="size-3 rounded-full shrink-0"
                 style={{ backgroundColor: selectedCategory.color }}
               />
             )}
-            <span className="min-w-0 text-xs font-bold text-sahara-text tracking-wide truncate max-w-[160px]">
+            <span className="min-w-0 text-xs font-bold text-sahara-text tracking-wide truncate max-w-40">
               {displayLabel}
             </span>
             <ChevronDown className="size-3 text-sahara-text-muted shrink-0" />
           </>
         ) : (
           <>
-            <span className="min-w-0 text-[11px] font-medium text-sahara-text-muted tracking-wide truncate">
+            <span className="min-w-0 text-xs font-medium text-sahara-text-muted tracking-wide truncate">
               Set Intention
             </span>
             <ChevronDown className="size-3 text-sahara-text-muted shrink-0" />
@@ -97,7 +97,7 @@ export function IntentionSelector({
       >
         <div className="px-6 py-5 border-b border-sahara-border/20">
           <h2 className="font-serif text-xl text-sahara-text">Set Intention</h2>
-          <p className="text-xs text-sahara-text-muted mt-1">
+          <p className="text-sm text-sahara-text-muted mt-1">
             Name what you want to focus on this session.
           </p>
         </div>
@@ -107,7 +107,7 @@ export function IntentionSelector({
           <div className="px-6 pt-5">
             <label
               htmlFor="intention-focus"
-              className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest"
+              className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest"
             >
               What's your focus?
             </label>
@@ -168,7 +168,7 @@ export function IntentionSelector({
                   {category.name}
                 </span>
                 {selectedCategory?.id === category.id && (
-                  <span className="text-[10px] font-bold tracking-wider uppercase text-sahara-primary bg-sahara-primary/10 px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-bold tracking-wider uppercase text-sahara-primary bg-sahara-primary/10 px-2 py-1 rounded-full">
                     Selected
                   </span>
                 )}
@@ -192,7 +192,7 @@ export function IntentionSelector({
               setIsOpen(false);
               setShowManager(true);
             }}
-            className="gap-2 bg-green-500/90 hover:bg-green-500"
+            className="gap-2 bg-sahara-success/90 hover:bg-sahara-success"
           >
             <Plus className="size-4" />
             MANAGE CATEGORIES

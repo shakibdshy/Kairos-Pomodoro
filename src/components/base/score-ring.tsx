@@ -58,13 +58,13 @@ export function ScoreRing({
           <span className="font-serif text-2xl md:text-3xl font-bold text-sahara-text tabular-nums leading-none">
             {clamped}
           </span>
-          <span className="text-[8px] md:text-[9px] font-bold text-sahara-text-muted uppercase tracking-widest mt-0.5">
+          <span className="text-xs md:text-xs font-bold text-sahara-text-muted uppercase tracking-widest mt-1">
             / 100
           </span>
         </div>
       </div>
       {label && (
-        <span className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest mt-2">
+        <span className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest mt-2">
           {label}
         </span>
       )}

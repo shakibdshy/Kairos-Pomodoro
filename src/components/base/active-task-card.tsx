@@ -11,7 +11,7 @@ interface ActiveTaskCardProps {
 export function ActiveTaskCard({ task, taskTimeToday }: ActiveTaskCardProps) {
   if (!task) {
     return (
-      <div className="bg-sahara-surface/40 backdrop-blur-sm border-2 border-dashed border-sahara-border/30 rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center text-center gap-4 group transition-all duration-300 hover:border-sahara-primary/20">
+      <div className="bg-sahara-surface/40 border-2 border-dashed border-sahara-border/30 rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center text-center gap-4 group transition-all duration-300 hover:border-sahara-primary/20">
         <div className="size-12 md:w-14 md:h-14 rounded-2xl bg-sahara-surface flex items-center justify-center text-sahara-text-muted/40 shadow-sm border border-sahara-border/5 group-hover:scale-110 transition-transform duration-300">
           <Target className="size-6 md:w-7 md:h-7" />
         </div>
@@ -19,7 +19,7 @@ export function ActiveTaskCard({ task, taskTimeToday }: ActiveTaskCardProps) {
           <p className="text-sm md:text-base font-black text-sahara-text-secondary tracking-tight">
             No Active Focus
           </p>
-          <p className="text-xs md:text-sm text-sahara-text-muted/60 mt-1 leading-relaxed">
+          <p className="text-sm md:text-sm text-sahara-text-muted/60 mt-1 leading-relaxed">
             Select a task from your list to start tracking your progress and
             stay focused.
           </p>
@@ -51,12 +51,12 @@ export function ActiveTaskCard({ task, taskTimeToday }: ActiveTaskCardProps) {
             <h4 className="font-serif text-lg md:text-xl text-sahara-text truncate font-semibold tracking-tight leading-tight">
               {task.name}
             </h4>
-            <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-              <span className="text-[10px] md:text-xs font-black text-sahara-primary/80 tracking-widest uppercase bg-sahara-primary/5 px-2 py-0.5 rounded-md border border-sahara-primary/10">
+            <div className="flex items-center gap-2 mt-2 flex-wrap">
+              <span className="text-xs md:text-xs font-black text-sahara-primary/80 tracking-widest uppercase bg-sahara-primary/5 px-2 py-1 rounded-md border border-sahara-primary/10">
                 {task.project || "General"}
               </span>
               {taskTimeToday > 0 && (
-                <span className="inline-flex items-center gap-1.5 text-[10px] md:text-xs font-bold text-sahara-text-secondary bg-sahara-card/60 px-2 py-0.5 rounded-md border border-sahara-border/10">
+                <span className="inline-flex items-center gap-2 text-xs md:text-xs font-bold text-sahara-text-secondary bg-sahara-card/60 px-2 py-1 rounded-md border border-sahara-border/10">
                   <Clock className="size-3 text-sahara-primary" />
                   {formatDuration(taskTimeToday)} today
                 </span>
@@ -67,22 +67,22 @@ export function ActiveTaskCard({ task, taskTimeToday }: ActiveTaskCardProps) {
         </div>
 
         <div className="mt-4 md:mt-6">
-          <div className="flex items-center justify-between mb-2 px-0.5">
-            <span className="text-[10px] md:text-xs font-black text-sahara-text-muted uppercase tracking-widest">
+          <div className="flex items-center justify-between mb-2 px-1">
+            <span className="text-xs md:text-xs font-black text-sahara-text-muted uppercase tracking-widest">
               Progress
             </span>
-            <span className="text-[11px] md:text-sm font-black text-sahara-text tabular-nums">
+            <span className="text-xs md:text-sm font-black text-sahara-text tabular-nums">
               {task.completed_pomos} / {task.estimated_pomos}{" "}
               <span className="text-sahara-text-muted font-bold ml-1">
                 Pomos
               </span>
             </span>
           </div>
-          <div className="h-2.5 md:h-3 bg-sahara-bg/60 rounded-full overflow-hidden border border-sahara-border/5">
+          <div className="h-3 md:h-3 bg-sahara-bg/60 rounded-full overflow-hidden border border-sahara-border/5">
             <div
               className={cn(
                 "h-full rounded-full transition-all duration-1000 ease-out shadow-sm",
-                progressPct >= 100 ? "bg-emerald-500" : "bg-sahara-primary",
+                progressPct >= 100 ? "bg-sahara-success" : "bg-sahara-primary",
               )}
               style={{ width: `${progressPct}%` }}
             >

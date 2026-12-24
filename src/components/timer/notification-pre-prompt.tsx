@@ -89,7 +89,7 @@ export function NotificationPrePrompt() {
             Not now
           </Button>
         </div>
-        <p className="text-[10px] md:text-[11px] text-sahara-text-muted mt-1">
+        <p className="text-sm md:text-sm text-sahara-text-muted mt-1">
           You can change this later in Settings → Notifications.
         </p>
       </div>

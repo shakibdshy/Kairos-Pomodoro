@@ -37,11 +37,11 @@ export function SessionCard({ session }: SessionCardProps) {
   return (
     <div className="group relative flex items-stretch gap-0 bg-sahara-surface rounded-2xl border border-sahara-border/15 overflow-hidden hover:border-sahara-border/40 hover:shadow-sm transition-all duration-300">
       <div
-        className="w-1.5 shrink-0 transition-opacity group-hover:opacity-100"
+        className="w-2 shrink-0 transition-opacity group-hover:opacity-100"
         style={{ backgroundColor: accentColor }}
       />
 
-      <div className="flex-1 flex items-center justify-between px-4 md:px-5 py-3.5 md:py-4 min-w-0">
+      <div className="flex-1 flex items-center justify-between px-4 md:px-5 py-4 md:py-4 min-w-0">
         <div className="flex items-center gap-3 md:gap-4 min-w-0">
           <div className="flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full bg-sahara-card/50 border border-sahara-border/10 shrink-0">
             <CheckCircle2
@@ -58,7 +58,7 @@ export function SessionCard({ session }: SessionCardProps) {
 
               {tagLabel && (
                 <span
-                  className="shrink-0 px-2.5 py-0.5 rounded-md text-[10px] md:text-[11px] font-bold tracking-wide uppercase"
+                  className="shrink-0 px-3 py-1 rounded-md text-xs md:text-xs font-bold tracking-wide uppercase"
                   style={{
                     backgroundColor: `${accentColor}15`,
                     color: accentColor,
@@ -70,7 +70,7 @@ export function SessionCard({ session }: SessionCardProps) {
 
               {session.mood && MOOD_EMOJI[session.mood] && (
                 <span
-                  className="shrink-0 text-sm md:text-base ml-0.5"
+                  className="shrink-0 text-sm md:text-base ml-1"
                   title={session.mood}
                 >
                   {MOOD_EMOJI[session.mood]}
@@ -79,7 +79,7 @@ export function SessionCard({ session }: SessionCardProps) {
             </div>
 
             <div className="flex items-center gap-2 mt-1">
-              <p className="text-[10px] md:text-xs text-sahara-text-muted font-semibold tracking-wider tabular-nums">
+              <p className="text-sm md:text-sm text-sahara-text-muted font-semibold tracking-wider tabular-nums">
                 {formatTime(session.started_at)} &mdash;{" "}
                 {session.ended_at
                   ? formatTime(session.ended_at)
@@ -88,7 +88,7 @@ export function SessionCard({ session }: SessionCardProps) {
               {session.task_name && (
                 <>
                   <span className="w-1 h-1 rounded-full bg-sahara-border/40" />
-                  <p className="text-[10px] md:text-xs text-sahara-text-muted/80 font-medium truncate max-w-32 md:max-w-48">
+                  <p className="text-sm md:text-sm text-sahara-text-muted/80 font-medium truncate max-w-32 md:max-w-48">
                     {session.task_name}
                   </p>
                 </>
@@ -96,7 +96,7 @@ export function SessionCard({ session }: SessionCardProps) {
             </div>
 
             {firstNoteLine && (
-              <p className="text-[10px] md:text-xs text-sahara-text-muted/50 mt-1 truncate italic max-w-48 md:max-w-72">
+              <p className="text-sm md:text-sm text-sahara-text-muted/50 mt-1 truncate italic max-w-48 md:max-w-72">
                 "{firstNoteLine}"
               </p>
             )}

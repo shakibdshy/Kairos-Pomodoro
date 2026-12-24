@@ -14,5 +14,7 @@ export interface Settings {
   autoUpdateCheck: boolean;
   theme: ThemeMode;
   themePreset: ThemePreset;
+  /** Android 12+: follow the wallpaper-derived Material You palette. */
+  dynamicColor: boolean;
   timerStyle: "solid" | "zigzag";
 }

@@ -116,7 +116,7 @@ export function AchievementAnnouncementHost() {
           />
 
           <m.div
-            className="relative w-full max-w-sm overflow-y-auto overflow-x-hidden kairos-modal-panel rounded-4xl border border-sahara-primary/35 bg-sahara-surface px-7 py-8 text-center shadow-[0_24px_100px_rgba(0,0,0,0.35)]"
+            className="relative w-full max-w-sm overflow-y-auto overflow-x-hidden kairos-modal-panel rounded-4xl border border-sahara-primary/35 bg-sahara-surface px-7 py-8 text-center shadow-2xl shadow-sahara-primary/25"
             initial={
               reducedMotion ? undefined : { opacity: 0, scale: 0.82, y: 18 }
             }
@@ -136,7 +136,7 @@ export function AchievementAnnouncementHost() {
             <div className="pointer-events-none absolute -left-16 -top-20 size-48 rounded-full bg-sahara-primary/10 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 -right-16 size-48 rounded-full bg-sahara-primary/10 blur-3xl" />
 
-            <div className="relative mx-auto mb-5 flex size-28 items-center justify-center rounded-full border border-sahara-primary/45 bg-sahara-primary-light/50 shadow-[0_0_0_12px_color-mix(in_srgb,var(--c-primary)_8%,transparent),0_0_42px_color-mix(in_srgb,var(--c-primary)_28%,transparent)]">
+            <div className="relative mx-auto mb-5 flex size-28 items-center justify-center rounded-full border border-sahara-primary/45 bg-sahara-primary-light/50 shadow-2xl shadow-sahara-primary/25">
               <div className="absolute inset-3 rounded-full border border-sahara-primary/25" />
               {(() => {
                 const Icon = ACHIEVEMENT_ICONS[current.icon];
@@ -149,7 +149,7 @@ export function AchievementAnnouncementHost() {
               })()}
             </div>
 
-            <p className="relative text-[10px] font-black uppercase tracking-[0.28em] text-sahara-primary">
+            <p className="relative text-xs font-black uppercase tracking-widest text-sahara-primary">
               Achievement unlocked
             </p>
             <h2

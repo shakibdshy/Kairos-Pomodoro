@@ -137,7 +137,7 @@ export function TasksList() {
     <div className="flex flex-col h-full">
       {/* Header */}
       <div className="mb-6 md:mb-10">
-        <p className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-[0.2em] mb-1">
+        <p className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest mb-1">
           Task Management
         </p>
         <h1 className="font-serif text-2xl md:text-4xl text-sahara-text">
@@ -156,12 +156,12 @@ export function TasksList() {
             onChange={(e) =>
               dispatch({ type: "SET_SEARCH", query: e.target.value })
             }
-            className="w-full min-h-11 bg-sahara-card border border-sahara-border/20 rounded-full pl-9 pr-4 py-2.5 text-sm text-sahara-text placeholder:text-sahara-text-muted/50 outline-none focus:border-sahara-primary/40 transition-colors"
+            className="w-full min-h-11 bg-sahara-card border border-sahara-border/20 rounded-full pl-9 pr-4 py-3 text-sm text-sahara-text placeholder:text-sahara-text-muted/50 outline-none focus:border-sahara-primary/40 transition-colors"
           />
         </div>
 
         <div className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:justify-end">
-          <div className="flex items-center rounded-full border border-sahara-border/20 bg-sahara-card/70 p-0.5">
+          <div className="flex items-center rounded-full border border-sahara-border/20 bg-sahara-card/70 p-1">
             <Button
               variant="ghost"
               intent="default"
@@ -204,9 +204,9 @@ export function TasksList() {
             size="sm"
             shape="rounded-full"
             onClick={() => dispatch({ type: "OPEN_ADD_MODAL" })}
-            className="shrink-0 gap-1.5 px-4 min-h-11 whitespace-nowrap shadow-lg shadow-sahara-primary/20 hover:shadow-xl hover:shadow-sahara-primary/30 text-[10px] sm:text-xs font-bold tracking-widest uppercase transition-all"
+            className="shrink-0 gap-2 px-4 min-h-11 whitespace-nowrap shadow-lg shadow-sahara-primary/20 hover:shadow-xl hover:shadow-sahara-primary/30 text-xs sm:text-xs font-bold tracking-widest uppercase transition-all"
           >
-            <Plus className="size-3.5 md:size-4" />
+            <Plus className="size-4 md:size-4" />
             <span>Add Task</span>
           </Button>
         </div>
@@ -227,7 +227,7 @@ export function TasksList() {
           <p className="text-sm font-bold text-sahara-text-muted">
             No tasks found
           </p>
-          <p className="text-xs text-sahara-text-muted/60 mt-1">
+          <p className="text-sm text-sahara-text-muted/60 mt-1">
             Try a different search term
           </p>
         </div>
@@ -245,14 +245,15 @@ export function TasksList() {
               <div
                 className={cn(
                   viewMode === "grid"
-                    ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4"
-                    : "space-y-2.5 md:space-y-3",
+                    ? "kairos-task-grid grid grid-cols-2 lg:grid-cols-3 gap-2 md:gap-4"
+                    : "space-y-3 md:space-y-3",
                 )}
               >
                 {activeTasks.map((task) => (
                   <TaskListCard
                     key={task.id}
                     task={task}
+                    gridMode={viewMode === "grid"}
                     isActive={activeTaskId === task.id}
                     onToggleActive={() =>
                       setActiveTask(activeTaskId === task.id ? null : task.id)
@@ -279,7 +280,7 @@ export function TasksList() {
               <p className="text-sm font-bold text-sahara-text-muted">
                 No active tasks
               </p>
-              <p className="text-xs text-sahara-text-muted/60 mt-1">
+              <p className="text-sm text-sahara-text-muted/60 mt-1">
                 All tasks are completed!
               </p>
             </div>
@@ -298,7 +299,7 @@ export function TasksList() {
                 ) : (
                   <ChevronRight className="size-4 text-sahara-text-muted" />
                 )}
-                <CheckCircle2 className="size-4 text-green-500" />
+                <CheckCircle2 className="size-4 text-sahara-success" />
                 <span className="text-xs font-bold text-sahara-text-muted uppercase tracking-wider">
                   Completed ({doneTasks.length})
                 </span>
@@ -308,8 +309,8 @@ export function TasksList() {
                 <div
                   className={cn(
                     viewMode === "grid"
-                      ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4"
-                      : "space-y-2.5 md:space-y-3",
+                      ? "kairos-task-grid grid grid-cols-2 lg:grid-cols-3 gap-2 md:gap-4"
+                      : "space-y-3 md:space-y-3",
                   )}
                 >
                   {doneTasks.map((task) => (
@@ -317,6 +318,7 @@ export function TasksList() {
                       key={task.id}
                       task={task}
                       isActive={false}
+                      gridMode={viewMode === "grid"}
                       onToggleActive={() => setActiveTask(task.id)}
                       onEdit={() =>
                         dispatch({ type: "OPEN_ADD_MODAL", taskToEdit: task })

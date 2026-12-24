@@ -27,15 +27,15 @@ export function CalendarDayPill({
       fullWidth
       onClick={onClick}
       className={cn(
-        "flex-col gap-0.5 py-2 h-auto",
+        "kairos-calendar-day flex-col gap-1 py-2 h-auto",
         !isSelected && !isToday && "text-sahara-text-muted",
         isToday && !isSelected && "text-sahara-primary font-semibold",
       )}
     >
       <span
         className={cn(
-          "text-[9px] font-semibold uppercase tracking-wider leading-none",
-          isSelected ? "text-white/80" : "",
+          "text-xs font-semibold uppercase tracking-wider leading-none",
+          isSelected ? "text-sahara-on-primary/80" : "",
         )}
       >
         {DAY_LABELS[dayOfWeek]}
@@ -43,7 +43,7 @@ export function CalendarDayPill({
       <span
         className={cn(
           "font-serif text-base leading-none font-bold",
-          isSelected ? "text-white" : "",
+          isSelected ? "text-sahara-on-primary" : "",
         )}
       >
         {date.getDate()}

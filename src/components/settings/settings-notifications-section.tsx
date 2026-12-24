@@ -72,7 +72,7 @@ export function SettingsNotifications({
               <h4 className="font-bold text-sahara-text-secondary text-sm">
                 System Notifications
               </h4>
-              <p className="text-[10px] md:text-[11px] text-sahara-text-muted mt-0.5">
+              <p className="text-sm md:text-sm text-sahara-text-muted mt-1">
                 {isAndroid
                   ? "Alerts when a session or break ends — even with the screen off"
                   : "macOS desktop notifications when timer ends"}
@@ -81,30 +81,30 @@ export function SettingsNotifications({
           </div>
           <div className="flex items-center gap-2 shrink-0 self-start">
             {checking && (
-              <span className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] font-bold text-sahara-primary uppercase tracking-wider">
-                <Loader2 className="size-3 md:w-3.5 md:h-3.5 animate-spin" />
+              <span className="inline-flex items-center gap-2 text-xs md:text-xs font-bold text-sahara-primary uppercase tracking-wider">
+                <Loader2 className="size-3 md:w-4 md:h-4 animate-spin" />
                 Requesting…
               </span>
             )}
             {!checking && status === "granted" && (
-              <span className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] font-bold text-green-600 uppercase tracking-wider">
-                <CheckCircle2 className="size-3 md:w-3.5 md:h-3.5" />
+              <span className="inline-flex items-center gap-2 text-xs md:text-xs font-bold text-sahara-success uppercase tracking-wider">
+                <CheckCircle2 className="size-3 md:w-4 md:h-4" />
                 Enabled
               </span>
             )}
             {!checking && status === "denied" && (
-              <span className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] font-bold text-red-500 uppercase tracking-wider">
-                <XCircle className="size-3 md:w-3.5 md:h-3.5" />
+              <span className="inline-flex items-center gap-2 text-xs md:text-xs font-bold text-sahara-danger uppercase tracking-wider">
+                <XCircle className="size-3 md:w-4 md:h-4" />
                 Disabled
               </span>
             )}
             {!checking && status === "unknown" && (
-              <span className="text-[10px] md:text-[11px] font-bold text-sahara-text-muted uppercase tracking-wider">
+              <span className="text-xs md:text-xs font-bold text-sahara-text-muted uppercase tracking-wider">
                 Not checked
               </span>
             )}
             {!checking && status === "unavailable" && (
-              <span className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] font-bold text-amber-600 uppercase tracking-wider">
+              <span className="inline-flex items-center gap-2 text-xs md:text-xs font-bold text-sahara-warning uppercase tracking-wider">
                 Browser Mode
               </span>
             )}
@@ -112,16 +112,16 @@ export function SettingsNotifications({
         </div>
 
         {error && status !== "unavailable" && (
-          <div className="mb-3 px-3 py-2 rounded-lg bg-red-50 border border-red-200/50 text-red-600 text-[10px] md:text-[11px]">
+          <div className="mb-3 px-3 py-2 rounded-lg bg-sahara-danger/10 border border-sahara-danger/10 text-sahara-danger text-xs md:text-xs">
             Error: {error}
           </div>
         )}
 
         {status === "unavailable" && (
-          <div className="mb-3 px-3 md:px-4 py-2.5 md:py-3 rounded-xl bg-amber-50 border border-amber-200/40 text-amber-700 text-[10px] md:text-[11px] leading-relaxed">
+          <div className="mb-3 px-3 md:px-4 py-3 md:py-3 rounded-xl bg-sahara-warning/10 border border-sahara-warning/10 text-sahara-warning text-xs md:text-xs leading-relaxed">
             Notifications require the Tauri desktop app. You&apos;re currently
             running in browser dev mode. Run{" "}
-            <code className="font-mono bg-amber-100 px-1.5 py-0.5 rounded text-[9px] md:text-[10px]">
+            <code className="font-mono bg-sahara-warning/10 px-2 py-1 rounded text-xs md:text-xs">
               npm run tauri dev
             </code>{" "}
             to enable native macOS notifications.
@@ -136,12 +136,12 @@ export function SettingsNotifications({
               size="sm"
               onClick={() => requestPermission()}
               disabled={checking}
-              className="gap-2 text-[10px] md:text-[11px] tracking-wider"
+              className="gap-2 text-xs md:text-xs tracking-wider"
             >
               {checking ? (
-                <Loader2 className="size-3 md:w-3.5 md:h-3.5 animate-spin" />
+                <Loader2 className="size-3 md:w-4 md:h-4 animate-spin" />
               ) : (
-                <Bell className="size-3 md:w-3.5 md:h-3.5" />
+                <Bell className="size-3 md:w-4 md:h-4" />
               )}
               {checking ? "Requesting…" : "Enable Notifications"}
             </Button>
@@ -154,11 +154,11 @@ export function SettingsNotifications({
             disabled={testing || status !== "granted"}
             onClick={handleTestNotification}
             className={cn(
-              "gap-2 text-[10px] md:text-[11px] tracking-wider",
+              "gap-2 text-xs md:text-xs tracking-wider",
               !testing && status !== "granted" && "opacity-40",
             )}
           >
-            <Volume2 className="size-3 md:w-3.5 md:h-3.5" />
+            <Volume2 className="size-3 md:w-4 md:h-4" />
             {testing ? "Sent!" : "Test Notification"}
           </Button>
 
@@ -168,16 +168,16 @@ export function SettingsNotifications({
               intent="sahara"
               size="xs"
               onClick={openSystemPreferences}
-              className="gap-1.5 text-[10px] md:text-[11px] font-medium"
+              className="gap-2 text-xs md:text-xs font-medium"
             >
-              <ExternalLink className="size-2.5 md:w-3 md:h-3" />
+              <ExternalLink className="size-3 md:w-3 md:h-3" />
               Open Settings
             </Button>
           )}
         </div>
 
         {status === "denied" && !checking && (
-          <p className="mt-3 text-[10px] md:text-[11px] text-sahara-text-muted leading-relaxed">
+          <p className="mt-3 text-sm md:text-sm text-sahara-text-muted leading-relaxed">
             {isAndroid ? (
               <>
                 Deadline alerts are off. Tap{" "}
@@ -207,7 +207,7 @@ export function SettingsNotifications({
             <span className="font-bold text-sahara-text-secondary text-sm block">
               End of session chime
             </span>
-            <span className="text-[11px] text-sahara-text-muted mt-0.5 block">
+            <span className="text-xs text-sahara-text-muted mt-1 block">
               Play a sound when timer completes
             </span>
           </div>

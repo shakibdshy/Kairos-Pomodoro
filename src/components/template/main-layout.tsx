@@ -3,6 +3,7 @@ import { Minimize2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { SkipToMainLink } from "@/components/ui/skip-link";
 import { useTimerStore } from "@/features/timer/use-timer-store";
 import { useUIStore } from "@/features/ui/use-ui-store";
 import { cn } from "@/lib/cn";
@@ -33,6 +34,7 @@ export function MainLayout({ children }: MainLayoutProps) {
     // window, so the whole column starts below it (zero on desktop, where the
     // env() inset does not resolve).
     <div className="flex h-screen bg-sahara-bg text-sahara-text font-sans overflow-hidden pt-[var(--kairos-safe-area-top)] pl-[var(--kairos-safe-area-left)] pr-[var(--kairos-safe-area-right)]">
+      <SkipToMainLink />
       <Sidebar
         isCollapsed={isCollapsed}
         isFullscreenFocus={isFullscreenFocus}
@@ -41,19 +43,21 @@ export function MainLayout({ children }: MainLayoutProps) {
 
       <m.div className="flex-1 flex flex-col relative overflow-hidden min-w-0">
         <div
-          className="h-8 flex items-center justify-between pl-4 md:pl-8 pr-4 shrink-0"
+          className="hidden md:flex h-8 items-center justify-between pl-4 md:pl-8 pr-4 shrink-0"
           data-tauri-drag-region
         />
 
-        <div
+        <main
+          id="main-content"
+          tabIndex={-1}
           className={cn(
-            "flex-1 scroll-smooth kairos-scroll-bottom",
+            "flex-1 scroll-smooth kairos-scroll-bottom outline-none",
             hasMiniPlayer && "kairos-scroll-with-mini-player",
             isFullscreenFocus ? "overflow-hidden" : "overflow-y-auto",
           )}
         >
           {children}
-        </div>
+        </main>
 
         <AnimatePresence>
           {isFullscreenFocus && (
@@ -69,7 +73,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                 intent="default"
                 shape="rounded-full"
                 onClick={() => useUIStore.getState().setFullscreenFocus(false)}
-                className="bg-sahara-surface/80 backdrop-blur-md shadow-xl border-sahara-border/40 hover:text-sahara-primary hover:border-sahara-primary/40 group max-sm:h-11 max-sm:w-11"
+                className="bg-sahara-surface/80 shadow-xl border-sahara-border/40 hover:text-sahara-primary hover:border-sahara-primary/40 group max-sm:h-11 max-sm:w-11"
                 title="Exit Focus Mode"
               >
                 <Minimize2 className="size-5 transition-transform group-hover:scale-110" />

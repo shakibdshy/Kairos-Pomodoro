@@ -42,13 +42,13 @@ export function CalendarWeekStats({ summary }: CalendarWeekStatsProps) {
       value: summary.peak_day
         ? `${new Date(`${summary.peak_day}T00:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} (${formatHours(summary.peak_day_seconds)})`
         : "—",
-      color: "text-emerald-600 dark:text-emerald-400",
-      bg: "bg-emerald-50 dark:bg-emerald-950/30",
+      color: "text-sahara-success dark:text-sahara-success",
+      bg: "bg-sahara-success/10 dark:bg-sahara-success/10",
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-3">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-3">
       {stats.map((stat) => {
         const Icon = stat.icon;
         return (
@@ -64,12 +64,12 @@ export function CalendarWeekStats({ summary }: CalendarWeekStatsProps) {
             >
               <Icon className={cn("size-4", stat.color)} />
             </div>
-            <p className="text-[9px] font-semibold text-sahara-text-muted uppercase tracking-wider">
+            <p className="text-xs font-semibold text-sahara-text-muted uppercase tracking-wider">
               {stat.label}
             </p>
             <p
               className={cn(
-                "text-xs md:text-sm font-bold mt-1 leading-tight",
+                "text-sm md:text-sm font-bold mt-1 leading-tight",
                 stat.color,
               )}
             >

@@ -83,8 +83,8 @@ export function SettingsFocusSection() {
           onClick={handleSave}
           className="gap-2"
         >
-          <Save className="size-3.5 md:w-4 md:h-4" />
-          <span className="text-[9px] md:text-[10px] font-bold tracking-widest uppercase hidden sm:inline">
+          <Save className="size-4 md:w-4 md:h-4" />
+          <span className="text-xs md:text-xs font-bold tracking-widest uppercase hidden sm:inline">
             Save Changes
           </span>
         </Button>
@@ -100,7 +100,7 @@ export function SettingsFocusSection() {
               <h4 className="font-bold text-sahara-text-secondary text-sm">
                 {label}
               </h4>
-              <p className="text-xs text-sahara-text-muted mt-0.5">{desc}</p>
+              <p className="text-sm text-sahara-text-muted mt-1">{desc}</p>
             </div>
             <div className="flex items-center gap-2 sm:gap-4 self-end sm:self-center">
               <input
@@ -118,7 +118,7 @@ export function SettingsFocusSection() {
                 }
                 className="w-18 bg-sahara-card border border-sahara-border/20 rounded-xl px-3 md:px-4 py-2 text-center text-sm font-bold text-sahara-primary outline-none focus:border-sahara-primary/40 transition-colors"
               />
-              <span className="text-[9px] md:text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest">
+              <span className="text-xs md:text-xs font-bold text-sahara-text-muted uppercase tracking-widest">
                 Min
               </span>
             </div>

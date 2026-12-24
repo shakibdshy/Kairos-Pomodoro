@@ -28,12 +28,12 @@ export function DateRangePicker({ value, onChange }: DateRangePickerProps) {
         variant="outline"
         intent="default"
         size="sm"
-        className="gap-1.5 text-xs font-medium"
+        className="gap-2 text-xs font-medium"
         onClick={() => setOpen(!open)}
       >
         {activeLabel}
         <ChevronDown
-          className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`size-4 transition-transform ${open ? "rotate-180" : ""}`}
         />
       </Button>
 

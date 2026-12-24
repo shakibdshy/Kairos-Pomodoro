@@ -19,7 +19,7 @@ export function BadgeCard({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 md:gap-4 p-3.5 md:p-5 rounded-xl border transition-all",
+        "flex items-center gap-3 md:gap-4 p-4 md:p-5 rounded-xl border transition-all",
         earned
           ? "bg-sahara-primary-light/20 border-sahara-primary/30"
           : "bg-sahara-card/50 border-sahara-border/20 opacity-60",
@@ -44,7 +44,7 @@ export function BadgeCard({
         >
           {title}
         </h4>
-        <p className="text-[10px] md:text-xs text-sahara-text-muted mt-0.5 leading-relaxed">
+        <p className="text-sm md:text-sm text-sahara-text-muted mt-1 leading-relaxed">
           {description}
         </p>
       </div>

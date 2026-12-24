@@ -47,7 +47,7 @@ export function CategoryInsights({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-sahara-text-muted">
+        <p className="text-sm text-sahara-text-muted">
           Focus time, sessions, and averages grouped by category.
         </p>
         <div className="flex rounded-full border border-sahara-border/25 bg-sahara-card/50 p-1">
@@ -61,7 +61,7 @@ export function CategoryInsights({
               active={scope === value}
               onClick={() => setScope(value)}
               className={cn(
-                "px-3 py-1.5 text-[9px] tracking-[0.14em] max-sm:min-h-10",
+                "px-3 py-2 text-xs tracking-wider max-sm:min-h-10",
                 scope === value &&
                   "bg-sahara-primary-light text-sahara-primary",
               )}
@@ -81,7 +81,7 @@ export function CategoryInsights({
           <p className="text-sm font-semibold text-sahara-text">
             No category focus yet
           </p>
-          <p className="mt-1 text-xs text-sahara-text-muted">
+          <p className="mt-1 text-sm text-sahara-text-muted">
             Assign a category to your next focus session.
           </p>
         </div>
@@ -130,7 +130,7 @@ function CategoryMetricCard({ category }: { category: CategoryAnalytics }) {
   ];
 
   return (
-    <div className="group overflow-hidden rounded-2xl border border-sahara-border/20 bg-sahara-surface p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-sahara-primary/35 hover:shadow-lg hover:shadow-sahara-primary/5">
+    <div className="group overflow-hidden rounded-2xl border border-sahara-border/20 bg-sahara-surface p-4 transition-all duration-300 hover:-translate-y-1 hover:border-sahara-primary/35 hover:shadow-lg hover:shadow-sahara-primary/5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span
@@ -144,7 +144,7 @@ function CategoryMetricCard({ category }: { category: CategoryAnalytics }) {
             {category.category_name}
           </h3>
         </div>
-        <span className="shrink-0 text-[10px] font-black tabular-nums text-sahara-primary">
+        <span className="shrink-0 text-xs font-black tabular-nums text-sahara-primary">
           {category.percentage_of_focus}%
         </span>
       </div>
@@ -155,11 +155,11 @@ function CategoryMetricCard({ category }: { category: CategoryAnalytics }) {
           return (
             <div
               key={metric.label}
-              className="rounded-xl bg-sahara-bg/45 px-3 py-2.5"
+              className="rounded-xl bg-sahara-bg/45 px-3 py-3"
             >
-              <div className="flex items-center gap-1.5 text-sahara-text-muted">
+              <div className="flex items-center gap-2 text-sahara-text-muted">
                 <Icon className="size-3" />
-                <span className="text-[9px] font-bold uppercase tracking-wider">
+                <span className="text-xs font-bold uppercase tracking-wider">
                   {metric.label}
                 </span>
               </div>
@@ -171,7 +171,7 @@ function CategoryMetricCard({ category }: { category: CategoryAnalytics }) {
         })}
       </div>
 
-      <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-sahara-bg/70">
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-sahara-bg/70">
         <div
           className="h-full rounded-full transition-all duration-700"
           style={{

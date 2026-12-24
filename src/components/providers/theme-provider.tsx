@@ -4,7 +4,12 @@ import type {
   ThemePreset,
 } from "@/features/settings/settings-types";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
-import { syncNativeTheme } from "@/lib/native-shell";
+import {
+  applyDynamicTheme,
+  buildDynamicTokens,
+  clearDynamicTheme,
+} from "@/lib/dynamic-color";
+import { readDynamicColors, syncNativeTheme } from "@/lib/native-shell";
 
 interface ThemeProviderProps {
   children: ReactNode;
@@ -17,7 +22,11 @@ function getSystemTheme(): "light" | "dark" {
     : "light";
 }
 
-function applyTheme(mode: ThemeMode, preset: ThemePreset): void {
+function applyTheme(
+  mode: ThemeMode,
+  preset: ThemePreset,
+  dynamicColor: boolean,
+): void {
   const root = document.documentElement;
   const resolved = mode === "system" ? getSystemTheme() : mode;
 
@@ -30,6 +39,15 @@ function applyTheme(mode: ThemeMode, preset: ThemePreset): void {
   // Color palette. Sahara is the :root default; setting the attribute to
   // "sahara" explicitly is harmless and keeps the data-model uniform.
   root.dataset.theme = preset;
+
+  // Android 12+ uses the wallpaper-derived Material You palette by default;
+  // turning the setting off falls back to the selected brand preset.
+  const palette = dynamicColor ? readDynamicColors() : null;
+  if (palette) {
+    applyDynamicTheme(root, buildDynamicTokens(palette, resolved === "dark"));
+  } else {
+    clearDynamicTheme(root);
+  }
 
   // Android's enableEdgeToEdge() picks system-bar icon contrast from the OS
   // night mode, not from the app's theme. Tell the native shell what is
@@ -44,18 +62,19 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   useEffect(() => {
     if (!loaded) return;
 
-    applyTheme(settings.theme, settings.themePreset);
+    const dynamicColor = settings.dynamicColor !== false;
+    applyTheme(settings.theme, settings.themePreset, dynamicColor);
 
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = () => {
       if (settings.theme === "system") {
-        applyTheme("system", settings.themePreset);
+        applyTheme("system", settings.themePreset, dynamicColor);
       }
     };
 
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
-  }, [loaded, settings.theme, settings.themePreset]);
+  }, [loaded, settings.theme, settings.themePreset, settings.dynamicColor]);
 
   return <>{children}</>;
 }

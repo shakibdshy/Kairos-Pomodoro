@@ -1,5 +1,6 @@
 import {
   Bell,
+  BookOpen,
   DatabaseBackup,
   HelpCircle,
   Keyboard,
@@ -23,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { useNotificationStore } from "@/features/notifications/use-notification-store";
 import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { useTimerStore } from "@/features/timer/use-timer-store";
+import { readDynamicColors } from "@/lib/native-shell";
 import { getPlatformCapabilities } from "@/lib/platform";
 
 const TABS: SidebarTab[] = [
@@ -38,6 +40,8 @@ export function SettingsPage() {
   const [activeTab, setActiveTab] = useState("general");
   const navigate = useNavigate();
   const capabilities = getPlatformCapabilities();
+  const dynamicColorAvailable =
+    capabilities.isAndroid && readDynamicColors() !== null;
   const tabs = TABS.filter(
     (tab) =>
       (tab.id !== "hotkeys" || capabilities.hasGlobalHotkeys) &&
@@ -60,27 +64,43 @@ export function SettingsPage() {
       <div className="px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 py-8 md:py-12 max-w-6xl xl:max-w-7xl mx-auto h-full flex flex-col">
         <header className="mb-8 md:mb-12 flex items-start justify-between gap-4">
           <div>
-            <p className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-[0.2em] mb-1">
+            <p className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest mb-1">
               Configuration
             </p>
             <h1 className="font-serif text-2xl md:text-4xl text-sahara-text">
               App Settings
             </h1>
           </div>
-          {/* Help lives in the mobile bottom nav as a Settings tab, so the
-              onboarding/help entry sits here on phones. */}
-          <Button
-            variant="outline"
-            size="sm"
-            intent="default"
-            shape="rounded-full"
-            onClick={() => navigate("/onboarding")}
-            title="Help"
-            className="md:hidden gap-1.5 shrink-0 px-3 text-[11px]"
-          >
-            <HelpCircle className="size-4" />
-            Help
-          </Button>
+          {/* Journal and Help are secondary destinations on phones; the
+              bottom nav keeps five primary tabs. Visibility across md+ and
+              compact landscape is owned by .kairos-settings-header-actions
+              in styles.css (the sidebar is hidden in landscape too). */}
+          <div className="kairos-settings-header-actions items-center gap-2 shrink-0">
+            <Button
+              variant="outline"
+              size="icon"
+              intent="default"
+              shape="rounded-full"
+              onClick={() => navigate("/journal")}
+              title="Journal"
+              aria-label="Journal"
+              className="shrink-0"
+            >
+              <BookOpen className="size-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              intent="default"
+              shape="rounded-full"
+              onClick={() => navigate("/onboarding")}
+              title="Help"
+              aria-label="Help"
+              className="shrink-0"
+            >
+              <HelpCircle className="size-4" />
+            </Button>
+          </div>
         </header>
 
         <SettingsMobileTabs
@@ -96,14 +116,24 @@ export function SettingsPage() {
             onTabChange={setActiveTab}
           />
 
-          <main className="flex-1 bg-sahara-surface border border-sahara-border/20 rounded-2xl md:rounded-3xl p-5 md:p-8 lg:p-10 overflow-y-auto shadow-sm shadow-sahara-primary/5">
+          <section
+            aria-label="Settings content"
+            className="flex-1 bg-sahara-surface border border-sahara-border/20 rounded-2xl md:rounded-3xl p-5 md:p-8 lg:p-10 overflow-y-auto shadow-sm shadow-sahara-primary/5"
+          >
             <div className="max-w-2xl lg:max-w-3xl xl:max-w-4xl space-y-8 md:space-y-10">
               {activeTab === "general" && (
                 <SettingsGeneralSection
                   currentTheme={settings.theme}
                   onThemeChange={(t) => updateSetting("theme", t)}
                   themePreset={settings.themePreset}
-                  onThemePresetChange={(p) => updateSetting("themePreset", p)}
+                  onThemePresetChange={(preset) =>
+                    updateSetting("themePreset", preset)
+                  }
+                  dynamicColor={settings.dynamicColor}
+                  dynamicColorAvailable={dynamicColorAvailable}
+                  onDynamicColorChange={(value) =>
+                    updateSetting("dynamicColor", value)
+                  }
                   timerStyle={settings.timerStyle}
                   onTimerStyleChange={(s) => updateSetting("timerStyle", s)}
                   settings={{
@@ -142,7 +172,7 @@ export function SettingsPage() {
 
               {activeTab === "privacy" && <SettingsPrivacySection />}
             </div>
-          </main>
+          </section>
         </div>
       </div>
     </MainLayout>

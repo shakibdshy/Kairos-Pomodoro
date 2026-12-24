@@ -20,6 +20,7 @@ const DEFAULTS: Settings = {
   autoUpdateCheck: true,
   theme: "system",
   themePreset: "sahara",
+  dynamicColor: true,
   timerStyle: "solid",
 };
 

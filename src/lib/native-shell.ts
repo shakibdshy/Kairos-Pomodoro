@@ -1,3 +1,5 @@
+import { parseDynamicColors } from "@/lib/dynamic-color";
+
 /**
  * Bridge to the Android shell (`MainActivity.kt`). Absent on desktop and in
  * the browser, so every helper is a no-op when `window.KairosNative` is not
@@ -11,9 +13,24 @@ export interface SystemBarInsets {
   left: number;
 }
 
+export interface TimerNotificationPayload {
+  status: "running" | "paused" | "focus_complete";
+  phase: string;
+  phaseLabel: string;
+  title: string;
+  accentColor?: string;
+  deadlineAt?: number;
+  overtimeAnchorAt?: number;
+  remainingSeconds?: number;
+}
+
 interface KairosNativeBridge {
   setTheme(isDark: boolean): void;
   getInsets(): string;
+  getDynamicColors?(): string;
+  showTimerNotification?(payload: string): void;
+  hideTimerNotification?(): void;
+  timerNotificationReady?(): void;
 }
 
 declare global {
@@ -24,6 +41,8 @@ declare global {
      * Installed by the native-system-bars hook.
      */
     __kairosNativeInsets?: (insets: unknown) => void;
+    /** Native notification actions (pause/resume) delivered to the timer. */
+    __kairosNotificationAction?: (action: { action: string }) => void;
   }
 }
 
@@ -99,5 +118,42 @@ export function syncNativeTheme(isDark: boolean): void {
     window.KairosNative?.setTheme(isDark);
   } catch {
     // A stale WebView/bridge must never break theme switching.
+  }
+}
+
+/** Read the Android 12+ Material You palette from the native shell. */
+export function readDynamicColors() {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.KairosNative?.getDynamicColors?.();
+    return raw ? parseDynamicColors(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Sync the ongoing Android timer notification (hidden when null/idle). */
+export function syncTimerNotification(
+  payload: TimerNotificationPayload | null,
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (payload) {
+      window.KairosNative?.showTimerNotification?.(JSON.stringify(payload));
+    } else {
+      window.KairosNative?.hideTimerNotification?.();
+    }
+  } catch {
+    // Notifications are best-effort and must never break the timer.
+  }
+}
+
+/** Tell the native shell the JS action listener is mounted. */
+export function notifyNativeTimerNotificationReady(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.KairosNative?.timerNotificationReady?.();
+  } catch {
+    // Ignore a stale bridge.
   }
 }

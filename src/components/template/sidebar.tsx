@@ -60,7 +60,7 @@ export function Sidebar({
         // z-40 puts the panel (and the collapse handle nested in it) above
         // in-page content layers (cards z-10/20, calendar z-30) but below
         // floating chrome and modals (z-50+).
-        "hidden md:flex shrink-0 border-r border-sahara-border/30 flex-col py-8 bg-sahara-bg/50 backdrop-blur-sm relative z-40",
+        "kairos-sidebar hidden md:flex shrink-0 border-r border-sahara-border/30 flex-col py-8 bg-sahara-bg/50 relative z-40",
       )}
     >
       <Button
@@ -74,16 +74,16 @@ export function Sidebar({
         // Deliberately straddles the panel edge. The panel does not clip — the
         // inner wrapper below does — so the whole handle stays visible,
         // hit-testable, and keeps its shadow.
-        className="absolute -right-3.5 top-20 z-10 size-7 bg-sahara-surface shadow-sm hover:text-sahara-primary hover:border-sahara-primary/40 hover:shadow-md"
+        className="absolute -right-4 top-20 z-10 size-7 bg-sahara-surface shadow-sm hover:text-sahara-primary hover:border-sahara-primary/40 hover:shadow-md"
       >
         {isCollapsed ? (
-          <PanelLeftOpen className="size-3.5" />
+          <PanelLeftOpen className="size-4" />
         ) : (
-          <PanelLeftClose className="size-3.5" />
+          <PanelLeftClose className="size-4" />
         )}
       </Button>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
         <div
           className={cn(
             "mb-12 transition-all duration-300",
@@ -99,7 +99,7 @@ export function Sidebar({
               <h1 className="font-serif text-2xl tracking-tight text-sahara-primary">
                 Kairos-Pomodoro
               </h1>
-              <p className="text-[10px] tracking-[0.2em] font-bold text-sahara-text-muted mt-1 uppercase whitespace-nowrap">
+              <p className="text-xs tracking-widest font-bold text-sahara-text-muted mt-1 uppercase whitespace-nowrap">
                 Stay Present
               </p>
             </>
@@ -164,13 +164,13 @@ export function Sidebar({
                 : undefined
             }
             className={cn(
-              "tracking-widest text-[10px] sm:text-xs font-bold shadow-lg shadow-sahara-primary/20 hover:shadow-xl transition-all",
+              "tracking-widest text-xs sm:text-xs font-bold shadow-lg shadow-sahara-primary/20 hover:shadow-xl transition-all",
               isCollapsed ? "h-12" : "py-4 gap-2",
               isRunning && "opacity-50 cursor-not-allowed shadow-none",
             )}
           >
             <Play
-              className={cn("size-4 fill-current", !isCollapsed && "ml-0.5")}
+              className={cn("size-4 fill-current", !isCollapsed && "ml-1")}
             />
             {!isCollapsed && (
               <span>{isRunning ? "SESSION ACTIVE" : "START SESSION"}</span>

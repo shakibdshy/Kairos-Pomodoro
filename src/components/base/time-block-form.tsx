@@ -210,7 +210,7 @@ export function TimeBlockForm({
         <h2 className="font-serif text-xl text-sahara-text">
           {isEdit ? "Edit Focus Time" : "Log Focus Time"}
         </h2>
-        <p className="text-xs text-sahara-text-muted mt-1">
+        <p className="text-sm text-sahara-text-muted mt-1">
           Add focus time to your calendar. It counts toward today's stats.
         </p>
       </div>
@@ -220,7 +220,7 @@ export function TimeBlockForm({
         <div>
           <label
             htmlFor="time-block-title"
-            className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest"
+            className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest"
           >
             Title (optional)
           </label>
@@ -239,7 +239,7 @@ export function TimeBlockForm({
           <div>
             <label
               htmlFor="time-block-start"
-              className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest"
+              className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest"
             >
               Start
             </label>
@@ -255,7 +255,7 @@ export function TimeBlockForm({
           <div>
             <label
               htmlFor="time-block-end"
-              className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest"
+              className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest"
             >
               End
             </label>
@@ -279,7 +279,7 @@ export function TimeBlockForm({
           <div>
             <label
               htmlFor="time-block-task"
-              className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest"
+              className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest"
             >
               Task (optional)
             </label>
@@ -303,14 +303,14 @@ export function TimeBlockForm({
         {/* fieldset/legend label the button group; the reset classes neutralise
             the user-agent fieldset border/padding so the layout is unchanged. */}
         <fieldset className="m-0 min-w-0 border-0 p-0">
-          <legend className="p-0 text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest">
+          <legend className="p-0 text-xs font-bold text-sahara-text-muted uppercase tracking-widest">
             Category (optional)
           </legend>
           <div className="flex flex-wrap gap-2 mt-2">
             <button
               type="button"
               onClick={() => setCategoryId("")}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-all ${
+              className={`px-3 py-2 rounded-full text-xs font-bold border-2 transition-all ${
                 categoryId === ""
                   ? "border-sahara-primary bg-sahara-primary-light"
                   : "border-sahara-border/30 text-sahara-text-muted hover:border-sahara-primary/30"
@@ -323,7 +323,7 @@ export function TimeBlockForm({
                 key={c.id}
                 type="button"
                 onClick={() => setCategoryId(String(c.id))}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-all ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs font-bold border-2 transition-all ${
                   categoryId === String(c.id)
                     ? "border-sahara-primary bg-sahara-primary-light"
                     : "border-sahara-border/30 text-sahara-text-muted hover:border-sahara-primary/30"
@@ -338,7 +338,7 @@ export function TimeBlockForm({
             ))}
           </div>
           {selectedCategoryColor && (
-            <p className="text-[10px] text-sahara-text-muted mt-2">
+            <p className="text-sm text-sahara-text-muted mt-2">
               Block will use this category's color.
             </p>
           )}
@@ -359,7 +359,7 @@ export function TimeBlockForm({
           intent="default"
           size="sm"
           onClick={onClose}
-          className="text-[11px]"
+          className="text-xs"
         >
           Cancel
         </Button>
@@ -369,7 +369,7 @@ export function TimeBlockForm({
           size="sm"
           onClick={handleSubmit}
           disabled={saving || !start || !end}
-          className="text-[11px]"
+          className="text-xs"
         >
           {saving ? "Saving…" : isEdit ? "Save Changes" : "Log Focus Time"}
         </Button>

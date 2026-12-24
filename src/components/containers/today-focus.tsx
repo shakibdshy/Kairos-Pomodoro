@@ -90,14 +90,14 @@ export function TodayFocus() {
 
       {/* Streak + score retention chips */}
       <div className="flex items-center gap-2 md:gap-3">
-        <div className="flex items-center gap-2 bg-sahara-surface/40 backdrop-blur-md rounded-xl border border-sahara-border/10 px-3 py-2">
-          <Flame className="size-4 text-[#c4956a]" />
+        <div className="flex items-center gap-2 bg-sahara-surface/40 rounded-xl border border-sahara-border/10 px-3 py-2">
+          <Flame className="size-4 text-sahara-warning" />
           <span className="text-xs font-bold text-sahara-text tabular-nums">
             {streak} day{streak === 1 ? "" : "s"}
           </span>
         </div>
-        <div className="flex items-center gap-2 bg-sahara-surface/40 backdrop-blur-md rounded-xl border border-sahara-border/10 px-3 py-2">
-          <span className="text-[10px] font-bold text-sahara-text-muted uppercase tracking-widest">
+        <div className="flex items-center gap-2 bg-sahara-surface/40 rounded-xl border border-sahara-border/10 px-3 py-2">
+          <span className="text-xs font-bold text-sahara-text-muted uppercase tracking-widest">
             Score
           </span>
           <span className="text-xs font-bold text-sahara-primary tabular-nums">
@@ -107,12 +107,12 @@ export function TodayFocus() {
       </div>
 
       {hasAnyData && (
-        <div className="bg-sahara-surface/40 backdrop-blur-md rounded-3xl border border-sahara-border/10 p-5 md:p-7 shadow-sm">
+        <div className="bg-sahara-surface/40 rounded-3xl border border-sahara-border/10 p-5 md:p-7 shadow-sm">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-1.5 h-6 bg-sahara-primary rounded-full" />
+            <div className="w-2 h-6 bg-sahara-primary rounded-full" />
             <Text
               variant="body"
-              className="text-[11px] md:text-xs font-black text-sahara-text-secondary uppercase tracking-widest"
+              className="text-xs md:text-xs font-black text-sahara-text-secondary uppercase tracking-widest"
             >
               Category Breakdown
             </Text>

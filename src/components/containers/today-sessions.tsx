@@ -44,14 +44,14 @@ export function TodaySessions() {
             Today's Sessions
           </Text>
           {sessions.length > 0 && (
-            <span className="px-2 py-0.5 md:px-2.5 md:py-1 rounded-full bg-sahara-primary/10 text-sahara-primary text-[9px] md:text-[10px] font-bold tracking-wider">
+            <span className="px-2 py-1 md:px-3 md:py-1 rounded-full bg-sahara-primary/10 text-sahara-primary text-xs md:text-xs font-bold tracking-wider">
               {sessions.length} completed
             </span>
           )}
         </div>
         <div className="flex items-center gap-2 md:gap-3">
           {sessions.length > 0 && !isCollapsed && (
-            <span className="text-[10px] md:text-xs font-medium text-sahara-text-muted hidden sm:block">
+            <span className="text-xs md:text-xs font-medium text-sahara-text-muted hidden sm:block">
               Total Focus: {formatTotalTime(totalFocusSec)}
             </span>
           )}
@@ -70,7 +70,7 @@ export function TodaySessions() {
           <>
             <SessionStatsCards sessions={sessions} />
             <TopCategoryBadge sessions={sessions} />
-            <div className="space-y-1.5 md:space-y-2">
+            <div className="space-y-2 md:space-y-2">
               {[...sessions].reverse().map((session) => (
                 <SessionCard key={session.id} session={session} />
               ))}

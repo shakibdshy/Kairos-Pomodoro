@@ -1,4 +1,4 @@
-import { domMax, LazyMotion } from "framer-motion";
+import { domMax, LazyMotion, MotionConfig } from "framer-motion";
 import { type ReactNode, useEffect, useState } from "react";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { UpdateProvider } from "@/components/providers/update-provider";
@@ -7,6 +7,7 @@ import { useSettingsStore } from "@/features/settings/use-settings-store";
 import { useHotkeys } from "@/features/system/use-hotkeys";
 import { useNativeSystemBars } from "@/features/system/use-native-system-bars";
 import { useNativeUI } from "@/features/system/use-native-ui";
+import { useTimerNotification } from "@/features/system/use-timer-notification";
 import { useTaskStore } from "@/features/tasks/use-task-store";
 import {
   type LiveTimerSnapshot,
@@ -115,6 +116,7 @@ function useDbInit() {
 export function Providers({ children }: ProvidersProps) {
   const { loading, error } = useDbInit();
   useNativeSystemBars();
+  useTimerNotification();
   useNativeUI();
   useHotkeys();
 
@@ -123,7 +125,7 @@ export function Providers({ children }: ProvidersProps) {
       <div className="flex items-center justify-center h-screen bg-sahara-bg">
         <div className="flex flex-col items-center gap-4">
           <div className="size-8 border-2 border-sahara-primary border-t-transparent rounded-full animate-spin" />
-          <p className="text-sahara-text-muted text-sm tracking-widest uppercase font-bold">
+          <p className="text-sahara-text-muted text-xs tracking-widest uppercase font-bold">
             Loading…
           </p>
         </div>
@@ -135,12 +137,14 @@ export function Providers({ children }: ProvidersProps) {
     return (
       <div className="flex items-center justify-center h-screen bg-sahara-bg">
         <div className="flex flex-col items-center gap-4 max-w-md text-center">
-          <p className="text-red-500 text-sm">Failed to initialize database.</p>
-          <p className="text-sahara-text-muted text-xs">{error}</p>
+          <p className="text-sahara-danger text-sm">
+            Failed to initialize database.
+          </p>
+          <p className="text-sahara-text-muted text-sm">{error}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-sahara-primary text-white rounded-xl text-xs font-bold tracking-widest uppercase cursor-pointer"
+            className="px-4 py-2 bg-sahara-primary text-sahara-on-primary rounded-xl text-xs font-bold tracking-widest uppercase cursor-pointer"
           >
             Retry
           </button>
@@ -157,13 +161,15 @@ export function Providers({ children }: ProvidersProps) {
     // static elements and Focus Mode's layout changes silently never applied.
     // strict keeps anyone from reaching for the heavier motion components.
     <LazyMotion features={domMax} strict>
-      <ThemeProvider>
-        {capabilities.hasUpdater ? (
-          <UpdateProvider>{children}</UpdateProvider>
-        ) : (
-          children
-        )}
-      </ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        <ThemeProvider>
+          {capabilities.hasUpdater ? (
+            <UpdateProvider>{children}</UpdateProvider>
+          ) : (
+            children
+          )}
+        </ThemeProvider>
+      </MotionConfig>
     </LazyMotion>
   );
 }

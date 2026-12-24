@@ -97,7 +97,7 @@ export function CategoryManager({
     <div className="fixed inset-0 z-100 flex items-center justify-center kairos-safe-frame">
       <button
         type="button"
-        className="absolute inset-0 bg-black/20 backdrop-blur-sm"
+        className="absolute inset-0 bg-sahara-text/20 backdrop-blur-sm"
         tabIndex={-1}
         onClick={onClose}
         onKeyDown={(e) => {
@@ -202,7 +202,7 @@ export function CategoryManager({
                           handleSaveEdit(category.id, category.color)
                         }
                       >
-                        <Check className="size-3.5" />
+                        <Check className="size-4" />
                       </Button>
                     </div>
                   ) : (
@@ -219,14 +219,14 @@ export function CategoryManager({
                       </div>
                       <div className="flex items-center gap-1">
                         {ui.deleteConfirmId === category.id ? (
-                          <div className="flex items-center gap-1.5 bg-red-50 dark:bg-red-950/30 px-2 py-1 rounded-lg">
-                            <span className="text-sm font-semibold text-red-600 dark:text-red-400 whitespace-nowrap">
+                          <div className="flex items-center gap-2 bg-sahara-danger/10 dark:bg-sahara-danger/10 px-2 py-1 rounded-lg">
+                            <span className="text-sm font-semibold text-sahara-danger dark:text-sahara-danger whitespace-nowrap">
                               Delete?
                             </span>
                             <button
                               type="button"
                               onClick={() => handleDelete(category.id)}
-                              className="text-sm cursor-pointer font-bold text-white px-1.5 py-0.5 rounded bg-red-600 hover:bg-red-700 transition-colors"
+                              className="text-sm cursor-pointer font-bold text-sahara-on-danger px-2 py-1 rounded bg-sahara-danger hover:bg-sahara-danger transition-colors"
                             >
                               Confirm
                             </button>
@@ -235,7 +235,7 @@ export function CategoryManager({
                               onClick={() =>
                                 dispatch({ type: "CANCEL_DELETE" })
                               }
-                              className="text-sm cursor-pointer font-medium text-sahara-text-muted hover:text-sahara-text px-1.5 py-0.5 rounded hover:bg-sahara-border/20 transition-colors"
+                              className="text-sm cursor-pointer font-medium text-sahara-text-muted hover:text-sahara-text px-2 py-1 rounded hover:bg-sahara-border/20 transition-colors"
                             >
                               Cancel
                             </button>
@@ -254,7 +254,7 @@ export function CategoryManager({
                               }}
                               className="opacity-0 group-hover:opacity-100 text-sahara-text-muted hover:text-sahara-text-secondary"
                             >
-                              <Pencil className="size-3.5" />
+                              <Pencil className="size-4" />
                             </Button>
                             <Button
                               variant="ghost"
@@ -265,9 +265,9 @@ export function CategoryManager({
                                   id: category.id,
                                 })
                               }
-                              className="opacity-0 group-hover:opacity-100 text-sahara-text-muted hover:text-red-500"
+                              className="opacity-0 group-hover:opacity-100 text-sahara-text-muted hover:text-sahara-danger"
                             >
-                              <Trash2 className="size-3.5" />
+                              <Trash2 className="size-4" />
                             </Button>
                           </>
                         )}
@@ -285,7 +285,7 @@ export function CategoryManager({
                 intent="green"
                 fullWidth
                 onClick={() => dispatch({ type: "START_ADD" })}
-                className="gap-2 bg-green-500/90 hover:bg-green-500"
+                className="gap-2 bg-sahara-success/90 hover:bg-sahara-success"
               >
                 <Plus className="size-4" />
                 ADD NEW CATEGORY

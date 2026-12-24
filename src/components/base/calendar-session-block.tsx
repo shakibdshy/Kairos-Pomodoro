@@ -34,6 +34,13 @@ export function CalendarSessionBlock({
   const showDescription =
     !isWork && session.intention && session.intention !== title;
   const timeRange = getTimeRange(session);
+  // The card has overflow-hidden, so rows that cannot fit would clip instead
+  // of reflow. Budget (md sizes, 2-line title worst case): label + title ends
+  // ~84px, +time row ~105px, +category badge ~137px. 92–105-minute cards are
+  // 98–112px tall and 113–134-minute cards 120–143px — drop the lower-priority
+  // rows there instead of letting them clip (CodeRabbit finding).
+  const showTime = heightPx >= 112;
+  const showCategory = heightPx >= 144;
 
   const catColor = session.category_color || undefined;
 
@@ -43,7 +50,7 @@ export function CalendarSessionBlock({
   return (
     <div
       className={cn(
-        "absolute left-1 right-1 md:left-1.5 md:right-1.5 rounded-lg md:rounded-xl px-2.5 py-1.5 md:px-3 md:py-2.5 shadow-sm border cursor-pointer z-10 overflow-hidden group transition-shadow hover:shadow-md flex flex-col",
+        "absolute left-1 right-1 md:left-2 md:right-2 rounded-lg md:rounded-xl px-3 py-2 md:px-3 md:py-3 shadow-sm border cursor-pointer z-10 overflow-hidden group transition-shadow hover:shadow-md flex flex-col",
         isWork
           ? "text-white"
           : "bg-sahara-card text-sahara-text border-sahara-border",
@@ -58,7 +65,7 @@ export function CalendarSessionBlock({
       {/* Type Label */}
       <div
         className={cn(
-          "font-bold text-[12px] md:text-sm leading-tight mb-0.5",
+          "font-bold text-xs md:text-sm leading-tight mb-1",
           isWork ? "text-white" : "text-sahara-text",
         )}
       >
@@ -67,29 +74,29 @@ export function CalendarSessionBlock({
 
       {/* Title / Task Name */}
       {title && (
-        <div className="flex items-start justify-between gap-1 md:gap-1 mb-0.5">
+        <div className="flex items-start justify-between gap-1 md:gap-1 mb-1">
           <span
             className={cn(
-              "font-semibold text-[11px] md:text-[13px] leading-tight line-clamp-2",
+              "font-semibold text-xs md:text-xs leading-tight line-clamp-2",
               isWork ? "text-white" : "text-sahara-text",
             )}
           >
             {title}
           </span>
           {isWork && (
-            <CheckCircle2 className="size-3 md:w-4 md:h-4 shrink-0 mt-0.5 text-white/80" />
+            <CheckCircle2 className="size-3 md:w-4 md:h-4 shrink-0 mt-1 text-white/80" />
           )}
         </div>
       )}
 
       {isBreak && (
-        <Circle className="size-3 md:w-3.5 md:h-3.5 mt-auto mb-0.5 md:mb-1 text-sahara-text-muted" />
+        <Circle className="size-3 md:w-4 md:h-4 mt-auto mb-1 md:mb-1 text-sahara-text-muted" />
       )}
 
       {showDescription && (
         <p
           className={cn(
-            "text-[10px] md:text-[11px] leading-snug line-clamp-2 mb-0.5 md:mb-1",
+            "text-sm md:text-sm leading-snug line-clamp-2 mb-1 md:mb-1",
             isWork ? "text-white/80" : "text-sahara-text-muted",
           )}
         >
@@ -97,11 +104,11 @@ export function CalendarSessionBlock({
         </p>
       )}
 
-      {isWork && session.category_name && (
-        <div className="mb-0.5 md:mb-1.5">
+      {isWork && showCategory && session.category_name && (
+        <div className="mb-1 md:mb-2">
           <span
             className={cn(
-              "inline-flex items-center px-2 py-0.5 rounded-md text-[9px] md:text-[10px] font-semibold uppercase tracking-wide",
+              "inline-flex items-center px-2 py-1 rounded-md text-xs md:text-xs font-semibold uppercase tracking-wide",
               catColor ? "text-white" : "bg-white/20 text-white",
             )}
             style={
@@ -118,22 +125,24 @@ export function CalendarSessionBlock({
         </div>
       )}
 
-      {/* Time Range */}
-      <div className="flex items-center gap-1 md:gap-1.5 mt-auto pt-0.5 md:pt-1">
-        {isBreak ? (
-          <Tag className="size-2.5 md:w-3 md:h-3 text-sahara-text-muted" />
-        ) : (
-          <Clock className="size-2.5 md:w-3 md:h-3 text-white/70" />
-        )}
-        <span
-          className={cn(
-            "text-[9px] md:text-[10px] font-medium tabular-nums tracking-wide",
-            isWork ? "text-white/80" : "text-sahara-text-muted",
+      {/* Time Range — hidden on cards too short to fit it without clipping */}
+      {showTime && (
+        <div className="flex items-center gap-1 md:gap-2 mt-auto pt-1 md:pt-1">
+          {isBreak ? (
+            <Tag className="size-3 md:w-3 md:h-3 text-sahara-text-muted" />
+          ) : (
+            <Clock className="size-3 md:w-3 md:h-3 text-white/70" />
           )}
-        >
-          {timeRange}
-        </span>
-      </div>
+          <span
+            className={cn(
+              "text-xs md:text-xs font-medium tabular-nums tracking-wide",
+              isWork ? "text-white/80" : "text-sahara-text-muted",
+            )}
+          >
+            {timeRange}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
