@@ -10,6 +10,8 @@ interface TaskListCardProps {
   onEdit: () => void;
   onDelete: () => void;
   onCompletePomo: () => void;
+  /** Compact tile layout used by the phone/tablet grid view. */
+  gridMode?: boolean;
 }
 
 export function TaskListCard({
@@ -20,8 +22,64 @@ export function TaskListCard({
   onEdit,
   onDelete,
   onCompletePomo,
+  gridMode = false,
 }: TaskListCardProps) {
   const isDone = task.completed_pomos >= task.estimated_pomos;
+
+  const actions = (
+    <>
+      {!isDone && (
+        <>
+          {onFocus && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onFocus();
+              }}
+              className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-primary/10 transition-colors cursor-pointer group/play md:size-auto md:p-1"
+              title="Start Focus"
+            >
+              <Play className="size-4 text-sahara-primary fill-sahara-primary group-hover/play:scale-110 transition-transform" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onCompletePomo();
+            }}
+            className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-card transition-colors cursor-pointer md:size-auto md:p-1"
+            title="Complete pomodoro"
+          >
+            <CheckCircle2 className="size-4 text-sahara-success" />
+          </button>
+        </>
+      )}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onEdit();
+        }}
+        className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-card transition-colors cursor-pointer md:size-auto md:p-1"
+        title="Edit task"
+      >
+        <Edit3 className="size-4 text-sahara-text-muted hover:text-sahara-text" />
+      </button>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete();
+        }}
+        className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-danger/10 transition-colors cursor-pointer md:size-auto md:p-1"
+        title="Delete task"
+      >
+        <Trash2 className="size-4 text-sahara-danger" />
+      </button>
+    </>
+  );
 
   return (
     // A real <button> is unusable here: the card nests its own action buttons
@@ -40,7 +98,8 @@ export function TaskListCard({
         }
       }}
       className={cn(
-        "group relative bg-sahara-surface border border-sahara-border/15 rounded-xl md:rounded-2xl p-3 md:p-5 max-sm:px-2 transition-all cursor-pointer",
+        "group relative bg-sahara-surface border border-sahara-border/15 rounded-xl md:rounded-2xl transition-all cursor-pointer",
+        gridMode ? "flex h-full flex-col p-2 md:p-5" : "p-3 md:p-5 max-sm:px-2",
         isDone
           ? "opacity-60 hover:opacity-80 border-sahara-border/10"
           : "hover:border-sahara-primary/25 hover:shadow-sm",
@@ -49,10 +108,16 @@ export function TaskListCard({
           "border-sahara-primary shadow-lg shadow-sahara-primary/5",
       )}
     >
-      <div className="kairos-task-header flex items-center justify-between gap-0 sm:gap-1 mb-2 md:mb-3">
+      <div
+        className={cn(
+          "kairos-task-header flex items-center justify-between gap-0 sm:gap-1",
+          gridMode ? "mb-1 md:mb-2" : "mb-2 md:mb-3",
+        )}
+      >
         <span
           className={cn(
             "min-w-0 truncate px-2 py-1 rounded-md text-xs font-bold uppercase tracking-tight",
+            gridMode && "max-w-full",
             isActive
               ? "bg-sahara-primary-light text-sahara-primary"
               : "bg-sahara-card text-sahara-text-muted",
@@ -61,96 +126,63 @@ export function TaskListCard({
           {task.project || "General"}
         </span>
         {/* Touch screens keep the row actions visible; only fine-pointer
-            desktops reveal them on hover/focus. */}
-        <div className="kairos-task-actions flex items-center justify-end gap-0 sm:gap-1 transition-opacity shrink-0">
-          {!isDone && (
-            <>
-              {onFocus && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onFocus();
-                  }}
-                  className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-primary/10 transition-colors cursor-pointer group/play md:size-auto md:p-1"
-                  title="Start Focus"
-                >
-                  <Play className="size-4 text-sahara-primary fill-sahara-primary group-hover/play:scale-110 transition-transform" />
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onCompletePomo();
-                }}
-                className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-card transition-colors cursor-pointer md:size-auto md:p-1"
-                title="Complete pomodoro"
-              >
-                <CheckCircle2 className="size-4 text-sahara-success" />
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onEdit();
-            }}
-            className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-card transition-colors cursor-pointer md:size-auto md:p-1"
-            title="Edit task"
-          >
-            <Edit3 className="size-4 text-sahara-text-muted hover:text-sahara-text" />
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete();
-            }}
-            className="flex size-9 items-center justify-center rounded-lg hover:bg-sahara-danger/10 transition-colors cursor-pointer md:size-auto md:p-1"
-            title="Delete task"
-          >
-            <Trash2 className="size-4 text-sahara-danger" />
-          </button>
-        </div>
+            desktops reveal them on hover/focus. In grid tiles the actions
+            anchor to the bottom so neighbouring cards line up. */}
+        {!gridMode && (
+          <div className="kairos-task-actions flex items-center justify-end gap-0 sm:gap-1 transition-opacity shrink-0">
+            {actions}
+          </div>
+        )}
       </div>
 
       <h3
         className={cn(
-          "font-serif text-base md:text-lg leading-snug",
+          "font-serif leading-snug",
+          gridMode
+            ? "line-clamp-2 min-h-[2.6em] break-words text-sm"
+            : "text-base md:text-lg",
           isDone ? "line-through text-sahara-text-muted" : "text-sahara-text",
         )}
       >
         {task.name}
       </h3>
 
-      <div className="flex items-center gap-3 mt-2 md:mt-3 flex-wrap">
+      <div
+        className={cn(
+          "flex items-center flex-wrap",
+          gridMode ? "gap-1 mt-1" : "gap-3 mt-2 md:mt-3",
+        )}
+      >
         <div className="flex items-center gap-2">
           <Target className="size-3 md:w-4 md:h-4 text-sahara-primary" />
-          <span className="text-xs md:text-xs font-bold text-sahara-text-secondary tabular-nums">
+          <span className="text-xs font-bold text-sahara-text-secondary tabular-nums">
             {task.completed_pomos}/{task.estimated_pomos}{" "}
             <span className="text-sahara-text-muted font-normal">pomos</span>
           </span>
         </div>
 
         {isActive && !isDone && (
-          <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-sahara-success/10 text-sahara-success text-xs md:text-xs font-bold uppercase tracking-wider">
-            <Clock className="size-3 md:w-3 md:h-3 animate-pulse" />
+          <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-sahara-success/10 text-sahara-success text-xs font-bold uppercase tracking-wider">
+            <Clock className="size-3 animate-pulse" />
             Active
           </div>
         )}
 
         {isDone && (
-          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-sahara-bg text-sahara-text-muted text-xs md:text-xs font-bold uppercase tracking-wider">
-            <CheckCircle2 className="size-3 md:w-3 md:h-3" />
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-sahara-bg text-sahara-text-muted text-xs font-bold uppercase tracking-wider">
+            <CheckCircle2 className="size-3" />
             Done
           </span>
         )}
       </div>
 
       {task.estimated_pomos > 0 && (
-        <div className="mt-2 md:mt-3 h-2 bg-sahara-bg/60 rounded-full overflow-hidden">
+        <div
+          className={cn(
+            "h-2 bg-sahara-bg/60 rounded-full overflow-hidden",
+            gridMode ? "mt-1" : "mt-2 md:mt-3",
+          )}
+        >
           <div
             className={cn(
               "h-full rounded-full transition-all duration-500",
@@ -163,6 +195,12 @@ export function TaskListCard({
               )}%`,
             }}
           />
+        </div>
+      )}
+
+      {gridMode && (
+        <div className="kairos-task-actions mt-auto pt-2 transition-opacity">
+          {actions}
         </div>
       )}
     </div>

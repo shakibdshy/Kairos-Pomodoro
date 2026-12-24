@@ -793,18 +793,19 @@ input[type="range"]::-webkit-slider-thumb {
   }
 }
 
-/* Compact two-column task grid on phones: the card header wraps so the
-   48dp action buttons sit on their own rows instead of overflowing. */
-@media (max-width: 39.99rem) {
-  .kairos-task-grid .kairos-task-header {
-    flex-wrap: wrap;
-    gap: var(--space-1);
-  }
+/* Grid-view cards anchor their 48dp action buttons at the bottom in a tidy
+   2x2 block on phones, then a single row on wider cards. */
+.kairos-task-grid .kairos-task-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  gap: var(--space-1);
+}
 
+@media (min-width: 40rem) {
   .kairos-task-grid .kairos-task-actions {
-    flex-wrap: wrap;
+    display: flex;
+    flex-wrap: nowrap;
     justify-content: flex-end;
-    width: 100%;
-    gap: var(--space-1);
   }
 }

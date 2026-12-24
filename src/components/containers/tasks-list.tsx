@@ -253,6 +253,7 @@ export function TasksList() {
                   <TaskListCard
                     key={task.id}
                     task={task}
+                    gridMode={viewMode === "grid"}
                     isActive={activeTaskId === task.id}
                     onToggleActive={() =>
                       setActiveTask(activeTaskId === task.id ? null : task.id)
