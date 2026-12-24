@@ -41,6 +41,11 @@ export function CalendarSessionBlock({
   // rows there instead of letting them clip (CodeRabbit finding).
   const showTime = heightPx >= 112;
   const showCategory = heightPx >= 144;
+  // MIN_BLOCK_HEIGHT is 36px (short sessions): padding + type label + title
+  // cannot fit there, so blocks under one hour row show a single-line title
+  // only — the phase color already communicates work vs break.
+  const showLabel = heightPx >= 64;
+  const compactTitle = heightPx < 64;
 
   const catColor = session.category_color || undefined;
 
@@ -63,21 +68,24 @@ export function CalendarSessionBlock({
       }}
     >
       {/* Type Label */}
-      <div
-        className={cn(
-          "font-bold text-xs md:text-sm leading-tight mb-1",
-          isWork ? "text-white" : "text-sahara-text",
-        )}
-      >
-        {isWork ? "Work" : "Break"}
-      </div>
+      {showLabel && (
+        <div
+          className={cn(
+            "font-bold text-xs md:text-sm leading-tight mb-1",
+            isWork ? "text-white" : "text-sahara-text",
+          )}
+        >
+          {isWork ? "Work" : "Break"}
+        </div>
+      )}
 
       {/* Title / Task Name */}
       {title && (
         <div className="flex items-start justify-between gap-1 md:gap-1 mb-1">
           <span
             className={cn(
-              "font-semibold text-xs md:text-xs leading-tight line-clamp-2",
+              "font-semibold text-xs md:text-xs leading-tight",
+              compactTitle ? "min-w-0 truncate" : "line-clamp-2",
               isWork ? "text-white" : "text-sahara-text",
             )}
           >
